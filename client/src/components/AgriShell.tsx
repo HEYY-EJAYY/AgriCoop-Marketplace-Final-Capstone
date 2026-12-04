@@ -623,8 +623,12 @@ export function PublicFooter() {
         <div className="self-end text-sm text-[#57705e] md:text-right">
           <p className="font-bold text-[#315640]">Trade fairly. Grow together.</p>
           <p className="mt-1">Payments are coordinated face-to-face through AgriCoop support.</p>
+          <p className="mt-2"><Link href="/privacy" className="font-bold text-[#1f5a3c] underline">Privacy notice</Link></p>
         </div>
       </div>
+      <p className={`${MARKETING_SHELL} pb-6 text-xs leading-5 text-[#4c5f52]`} data-testid="sample-data-notice">
+        Capstone demonstration: listings, prices, sellers and cooperative details shown here may be sample data prepared for evaluation and do not represent real market activity.
+      </p>
     </footer>
   );
 }

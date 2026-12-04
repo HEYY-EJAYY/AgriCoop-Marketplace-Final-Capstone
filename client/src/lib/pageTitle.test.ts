@@ -10,6 +10,7 @@ describe("pageTitleFor", () => {
     expect(pageTitleFor("/marketplace")).toBe("Marketplace | AgriCoop");
     expect(pageTitleFor("/admin/audit-logs")).toBe("Audit logs | AgriCoop");
     expect(pageTitleFor("/checkout/")).toBe("Checkout | AgriCoop");
+    expect(pageTitleFor("/privacy")).toBe("Privacy notice | AgriCoop");
   });
 
   it("names dynamic routes", () => {

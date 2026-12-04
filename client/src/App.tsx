@@ -14,6 +14,7 @@ const AdminShell = lazy(() => import("@/components/AdminShell"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 
 const About = lazy(() => import("@/pages/About"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const AuditLogs = lazy(() => import("@/pages/AuditLogs"));
 const Checkout = lazy(() => import("@/pages/Checkout"));
@@ -47,6 +48,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home}/>
       <Route path="/about">{() => <LazyPage><About/></LazyPage>}</Route>
+      <Route path="/privacy">{() => <LazyPage><Privacy/></LazyPage>}</Route>
       <Route path="/auth">{() => <LazyPage><Auth/></LazyPage>}</Route>
       <Route path="/checkout">{() => <LazyPage><Checkout/></LazyPage>}</Route>
       <Route path="/marketplace">{() => <LazyPage><Marketplace/></LazyPage>}</Route>

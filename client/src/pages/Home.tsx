@@ -102,7 +102,7 @@ export default function Home() {
                 data-testid="hero-glass-badge"
                 aria-label="Marketplace snapshot"
               >
-                <p className="text-[0.7rem] font-extrabold uppercase tracking-[.12em] text-[#355445]">Live marketplace</p>
+                <p className="text-[0.7rem] font-extrabold uppercase tracking-[.12em] text-[#355445]">Current listings</p>
                 <p className="mt-1 font-display text-xl font-bold leading-tight text-[#163b2a]" aria-live="polite">
                   {!snapshotReady
                     ? "Checking fresh listings…"

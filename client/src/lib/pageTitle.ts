@@ -5,6 +5,7 @@ export const SITE_TITLE = "AgriCoop | Grow fairer local trade";
 
 const STATIC_TITLES: Record<string, string> = {
   "/about": "How AgriCoop works",
+  "/privacy": "Privacy notice",
   "/auth": "Sign in",
   "/checkout": "Checkout",
   "/marketplace": "Marketplace",

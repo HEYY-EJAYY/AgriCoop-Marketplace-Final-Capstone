@@ -570,6 +570,14 @@ export default function Auth() {
           <label className="field-label">Email<input required type="email" className="field-control" value={email} onChange={event => setEmail(event.target.value)} /></label>
           <label className="field-label" htmlFor="auth-password">Password</label>
           <PasswordVisibilityInput id="auth-password" required minLength={6} value={password} onChange={event => setPassword(event.target.value)} autoComplete={register ? "new-password" : "current-password"} />
+          {register && (
+            <label className="flex items-start gap-2 text-sm leading-6 text-[#4c5f52]">
+              <input required type="checkbox" name="privacy-consent" className="mt-1.5 size-4 shrink-0" />
+              <span>
+                I have read the <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-bold text-[#1f5a3c] underline">privacy notice</a> and agree that AgriCoop may process my personal data to run my account and orders.
+              </span>
+            </label>
+          )}
           <button disabled={busy} className="agri-button w-full">{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>
           {!register && <button type="button" className="w-full text-sm font-bold text-[#3c704b]" onClick={() => { setResetStage("request"); setResendNotice(""); }}>Forgot password?</button>}
         </form>}
