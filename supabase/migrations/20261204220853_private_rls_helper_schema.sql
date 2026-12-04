@@ -1,3 +1,7 @@
+-- Version 20261204220853 matches supabase_migrations.schema_migrations on
+-- production (recorded by apply_migration on 2026-12-04). Renamed from
+-- 20261215000000 so the repo and the migration history agree.
+
 -- Move the two SECURITY DEFINER RLS helpers out of the API-exposed `public`
 -- schema so they can no longer be called as /rest/v1/rpc/* endpoints.
 --
