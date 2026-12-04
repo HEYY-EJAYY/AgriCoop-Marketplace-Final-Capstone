@@ -234,7 +234,7 @@ export default function CoopAdminApplication() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card p-5 sm:p-6 text-center">
             <h1 className="font-display text-3xl font-bold text-[#254f37]">Applicant access required</h1>
-            <p className="mt-3 text-[#65766b]">Register as OfficerAdmin, verify your email, then return here.</p>
+            <p className="mt-3 text-[#5a6d5f]">Register as OfficerAdmin, verify your email, then return here.</p>
             <Link href="/dashboard" className="agri-button mt-6 inline-flex min-h-11 no-underline">Back to dashboard</Link>
           </div>
         </main>
@@ -366,7 +366,7 @@ export default function CoopAdminApplication() {
                       accept={DOCUMENT_ACCEPT}
                       onChange={e => void onPick(kind, e.target.files?.[0] ?? null)}
                     />
-                    <span className="mt-1 block text-xs font-normal text-[#6d7d70]">JPEG, PNG, WebP, or PDF · max 5 MB</span>
+                    <span className="mt-1 block text-xs font-normal text-[#5a6d5f]">JPEG, PNG, WebP, or PDF · max 5 MB</span>
                     {doc && (
                       doc.isPdf ? (
                         <p className="mt-3 rounded-xl bg-[#f2f6ef] px-3 py-2 text-sm text-[#315640]">{doc.file.name}</p>

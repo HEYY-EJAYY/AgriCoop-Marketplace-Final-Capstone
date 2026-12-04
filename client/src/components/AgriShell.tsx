@@ -244,7 +244,7 @@ export function NotificationBell() {
           {error ? (
             <NotificationQueryError message="Notifications could not be loaded." isRetrying={isFetching} onRetry={() => { void refetch(); }} />
           ) : isLoading ? (
-            <p className="p-4 text-sm text-[#65766b]">Loading notifications...</p>
+            <p className="p-4 text-sm text-[#5a6d5f]">Loading notifications...</p>
           ) : notifications.length ? (
             visibleNotifications.map(notification => {
               const href =
@@ -262,8 +262,8 @@ export function NotificationBell() {
                     />
                     <span className="block">
                       <span className="block font-bold text-[#315640]">{notification.title}</span>
-                      <span className="mt-1 block text-xs leading-5 text-[#65766b]">{notification.content}</span>
-                      <span className="mt-1 block text-[11px] text-[#8a978d]" title={formatDateTimeManila(notification.createdAt)}>
+                      <span className="mt-1 block text-xs leading-5 text-[#5a6d5f]">{notification.content}</span>
+                      <span className="mt-1 block text-[11px] text-[#5a6d5f]" title={formatDateTimeManila(notification.createdAt)}>
                         {formatRelativeTime(notification.createdAt)} · {formatDateTimeManila(notification.createdAt)}
                       </span>
                     </span>
@@ -301,7 +301,7 @@ export function NotificationBell() {
               );
             })
           ) : (
-            <p className="p-4 text-sm text-[#65766b]">No notifications yet.</p>
+            <p className="p-4 text-sm text-[#5a6d5f]">No notifications yet.</p>
           )}
         </div>
       )}
@@ -662,8 +662,8 @@ export function WorkspaceHeader({ title, description, children }: { title: strin
         <div className="flex min-w-0 items-start gap-3">
           <BrandMark compact />
           <div className="min-w-0">
-            <p className="font-display text-2xl font-bold text-[#174a31]">{title}</p>
-            <p className="mt-1 max-w-xl text-sm text-[#627266]">{description}</p>
+            <h1 className="font-display text-2xl font-bold text-[#174a31]">{title}</h1>
+            <p className="mt-1 max-w-xl text-sm text-[#5a6d5f]">{description}</p>
           </div>
           <div className="ml-auto lg:hidden">
             <MobileMenuToggle open={menuOpen} onToggle={() => setMenuOpen(value => !value)} toggleRef={toggleRef} />

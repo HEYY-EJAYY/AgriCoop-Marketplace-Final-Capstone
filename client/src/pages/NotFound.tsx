@@ -13,7 +13,7 @@ export default function NotFound() {
           <AlertCircle className="mx-auto h-14 w-14 text-[#a34838]" aria-hidden />
           <h1 className="mt-4 font-display text-4xl font-bold text-[#254f37]">404</h1>
           <h2 className="mt-2 text-xl font-semibold text-[#315640]">Page Not Found</h2>
-          <p className="mt-4 text-sm leading-6 text-[#65766b]">
+          <p className="mt-4 text-sm leading-6 text-[#5a6d5f]">
             Sorry, the page you are looking for doesn&apos;t exist. It may have been moved or deleted.
           </p>
           <Button

@@ -219,7 +219,7 @@ export default function OrderDetail() {
           <div className="agri-card mx-auto max-w-xl p-5 sm:p-6 text-center">
             <ClipboardList className="mx-auto text-[#6d9852]" />
             <h1 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Order not found</h1>
-            <p className="mt-3 text-[#65766b]">
+            <p className="mt-3 text-[#5a6d5f]">
               {toUserFacingErrorMessage(
                 error?.message,
                 "This order is unavailable, or you do not have access to view it.",
@@ -241,7 +241,7 @@ export default function OrderDetail() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card mx-auto max-w-xl p-5 sm:p-6 text-center">
             <h1 className="font-display text-3xl font-bold text-[#254f37]">Order details are unavailable</h1>
-            <p role="alert" className="mt-3 text-[#65766b]">{toUserFacingErrorMessage(error.message)}</p>
+            <p role="alert" className="mt-3 text-[#5a6d5f]">{toUserFacingErrorMessage(error.message)}</p>
             <button type="button" className="agri-button mt-5 min-h-11" disabled={isFetching} onClick={() => void refetch()}>
               <Loader2 className={isFetching ? "animate-spin" : ""} size={16} /> Retry
             </button>
@@ -356,19 +356,19 @@ export default function OrderDetail() {
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Buyer</p>
               <p className="mt-1 font-bold text-[#315640]">{buyer?.name || "Buyer"}</p>
-              {buyer?.email && <p className="mt-1 text-sm text-[#65766b]">{buyer.email}</p>}
-              <p className="text-sm text-[#65766b]">{buyer?.contactNumber || buyer?.phone || "No phone on file"}</p>
+              {buyer?.email && <p className="mt-1 text-sm text-[#5a6d5f]">{buyer.email}</p>}
+              <p className="text-sm text-[#5a6d5f]">{buyer?.contactNumber || buyer?.phone || "No phone on file"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Seller</p>
               <p className="mt-1 font-bold text-[#315640]">{seller?.name || "Farm seller"}</p>
-              {seller?.email && <p className="mt-1 text-sm text-[#65766b]">{seller.email}</p>}
-              <p className="text-sm text-[#65766b]">{seller?.contactNumber || seller?.phone || "No phone on file"}</p>
+              {seller?.email && <p className="mt-1 text-sm text-[#5a6d5f]">{seller.email}</p>}
+              <p className="text-sm text-[#5a6d5f]">{seller?.contactNumber || seller?.phone || "No phone on file"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Cooperative</p>
               <p className="mt-1 font-bold text-[#315640]">{cooperative?.name || "Individual / unassigned"}</p>
-              <p className="mt-1 text-sm text-[#65766b]">{cooperative?.location || "Location not listed"}</p>
+              <p className="mt-1 text-sm text-[#5a6d5f]">{cooperative?.location || "Location not listed"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Address</p>
@@ -410,7 +410,7 @@ export default function OrderDetail() {
               );
             })}
           </ul>
-          {!items.length && <p className="py-6 text-center text-sm text-[#6d7d70]">No line items were recorded for this order.</p>}
+          {!items.length && <p className="py-6 text-center text-sm text-[#5a6d5f]">No line items were recorded for this order.</p>}
           {order.buyerNote && (
             <p className="mt-4 rounded-xl bg-[#f2f6ef] p-3 text-sm text-[#45614e]">
               <span className="font-bold">Buyer note:</span> {order.buyerNote}
@@ -489,15 +489,15 @@ export default function OrderDetail() {
             {history.length ? history.map((row, index) => (
               <li key={row.id ?? `${historyLabel(row)}-${index}`} className="rounded-xl border border-[#e2e9dd] p-3">
                 <p className="font-bold text-[#315640]">{historyLabel(row)}</p>
-                <p className="mt-1 text-xs text-[#708074]">
+                <p className="mt-1 text-xs text-[#5a6d5f]">
                   {row.actorName || "System"} · {formatDateTimeManila(historyWhen(row))}
                 </p>
                 {row.note && (
-                  <p className="mt-2 text-sm text-[#65766b]">{row.note}</p>
+                  <p className="mt-2 text-sm text-[#5a6d5f]">{row.note}</p>
                 )}
               </li>
             )) : (
-              <li className="py-4 text-center text-sm text-[#6d7d70]">No timeline events have been recorded yet.</li>
+              <li className="py-4 text-center text-sm text-[#5a6d5f]">No timeline events have been recorded yet.</li>
             )}
           </ol>
         </section>

@@ -703,7 +703,7 @@ export default function Marketplace() {
                 <div>
                   <ShoppingBasket className="mx-auto text-[#7ba15b]" size={34} aria-hidden />
                   <h2 className="mt-4 font-display text-2xl font-bold text-[#2d573d]">No listings match this view.</h2>
-                  <p className="mt-2 text-sm text-[#65766b]">
+                  <p className="mt-2 text-sm text-[#5a6d5f]">
                     Try adjusting your search or filters, or check back as cooperative members add their harvests.
                   </p>
                   {hasActiveFilters && (
@@ -960,7 +960,7 @@ export default function Marketplace() {
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-[.12em] text-[#6d9147]">
+                  <p className="text-xs font-extrabold uppercase tracking-[.12em] text-[#557336]">
                     Formal quotation request
                   </p>
                   <h2 className="mt-1 font-display text-2xl font-bold text-[#214b35]">{quoteProduct.name}</h2>

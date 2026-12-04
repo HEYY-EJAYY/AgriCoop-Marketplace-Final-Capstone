@@ -213,7 +213,7 @@ export default function Activity() {
           <div className="agri-card p-5 sm:p-6 text-center">
             <Leaf className="mx-auto text-[#6d9852]" />
             <h1 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Buyer or Farmer access required</h1>
-            <p className="mt-3 text-[#65766b]">Approved Buyer and Farmer accounts can review outgoing activity here.</p>
+            <p className="mt-3 text-[#5a6d5f]">Approved Buyer and Farmer accounts can review outgoing activity here.</p>
           </div>
         </main>
       </>
@@ -247,7 +247,7 @@ export default function Activity() {
             </button>
           </div>
         ) : (
-          <section className="mt-7 grid gap-7 xl:grid-cols-[1.25fr_.75fr]">
+          <section className="mt-7 grid grid-cols-1 gap-7 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)]">
             <div className="agri-card p-5 sm:p-6">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#edf4e9] text-[#4b814d]">
@@ -354,7 +354,7 @@ export default function Activity() {
                               <Link href={`/orders/${row.order.id}`} className="font-bold text-[#315640] no-underline hover:text-[#1f5a3c]">
                                 Order #{row.order.id} · {row.sellerName || "Farm seller"}
                               </Link>
-                              <p className="mt-1 text-xs text-[#708074]">{formatEnumLabel(row.order.orderType)} Order</p>
+                              <p className="mt-1 text-xs text-[#5a6d5f]">{formatEnumLabel(row.order.orderType)} Order</p>
                             </div>
                             <Status value={row.order.status} />
                           </div>
@@ -367,7 +367,7 @@ export default function Activity() {
                           </div>
                           <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-[#edf0e9] pt-3">
                             <strong className="font-display text-[#27573a]">{peso(row.order.totalCents)}</strong>
-                            <span className="text-xs text-[#6d7d70]">
+                            <span className="text-xs text-[#5a6d5f]">
                               {paymentMethodLabel(row.order.paymentMethod || "f2f")} · <Status value={row.order.paymentStatus} />
                             </span>
                           </div>
@@ -415,7 +415,7 @@ export default function Activity() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-9 text-center text-sm text-[#6d7d70]">
+                  <p className="py-9 text-center text-sm text-[#5a6d5f]">
                     {inboxTab === "archived" ? "No archived orders yet." : "No orders in this status yet."}
                   </p>
                 )}
@@ -491,7 +491,7 @@ export default function Activity() {
                         <div className="flex justify-between gap-2">
                           <div>
                             <p className="font-bold text-[#315640]">{row.productName}</p>
-                            <p className="mt-1 text-xs text-[#708074]">
+                            <p className="mt-1 text-xs text-[#5a6d5f]">
                               {row.quotation.requestedQty} {row.unit} from {row.sellerName || "farm seller"}
                             </p>
                           </div>
@@ -541,7 +541,7 @@ export default function Activity() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-9 text-center text-sm text-[#6d7d70]">
+                  <p className="py-9 text-center text-sm text-[#5a6d5f]">
                     {inboxTab === "deleted" ? "No deleted quotation requests." : inboxTab === "archived" ? "No archived quotation requests." : "No quotation requests yet."}
                   </p>
                 )}

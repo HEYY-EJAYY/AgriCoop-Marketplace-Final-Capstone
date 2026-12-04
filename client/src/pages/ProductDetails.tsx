@@ -26,7 +26,7 @@ export default function ProductDetails() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card p-5 sm:p-6 text-center">
             <h1 className="font-display text-3xl font-bold text-[#254f37]">Listing not found</h1>
-            <p className="mt-3 text-[#65766b]">{toUserFacingErrorMessage(error?.message, "This product is not currently available.")}</p>
+            <p className="mt-3 text-[#5a6d5f]">{toUserFacingErrorMessage(error?.message, "This product is not currently available.")}</p>
             <Link href="/marketplace" className="agri-button mt-5 inline-flex min-h-11 text-sm no-underline"><ArrowLeft size={16}/> Back to marketplace</Link>
           </div>
         </main>
@@ -40,7 +40,7 @@ export default function ProductDetails() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card p-5 sm:p-6 text-center">
             <h1 className="font-display text-3xl font-bold text-[#254f37]">Product details are unavailable</h1>
-            <p role="alert" className="mt-3 text-[#65766b]">{toUserFacingErrorMessage(error.message)}</p>
+            <p role="alert" className="mt-3 text-[#5a6d5f]">{toUserFacingErrorMessage(error.message)}</p>
             <button type="button" className="agri-button mt-5 min-h-11" disabled={isFetching} onClick={() => void refetch()}>
               <Loader2 className={isFetching ? "animate-spin" : ""} size={16}/> Retry
             </button>

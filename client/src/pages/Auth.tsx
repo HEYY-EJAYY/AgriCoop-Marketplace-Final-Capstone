@@ -430,17 +430,17 @@ export default function Auth() {
 
         {(verificationState === "required" || verificationState === "expired") && <section role={verificationState === "expired" ? "alert" : "status"} className="mt-6 rounded-xl border border-[#d6e5cb] bg-[#f2f8ee] p-4">
           <h2 className="font-bold text-[#315640]">{verificationState === "expired" ? "Verification link expired or invalid" : "Verify your email to continue"}</h2>
-          <p className="mt-2 text-sm leading-6 text-[#617467]">
+          <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">
             {verificationEmail.trim()
               ? <>We sent a confirmation request to <strong className="font-semibold text-[#315640]">{verificationEmail.trim()}</strong>. Delivery is not guaranteed from this screen—check your inbox and spam folder.</>
               : "Enter the email that should receive the confirmation link."}
           </p>
-          <p className="mt-2 text-sm leading-6 text-[#617467]">
+          <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">
             {verificationState === "expired"
               ? "Request a fresh confirmation link. Your account cannot use AgriCoop until Supabase confirms the email address."
               : "Confirm the link before signing in. Seller approval and cooperative assignment remain separate."}
           </p>
-          <p className="mt-2 text-xs leading-5 text-[#617467]">Tip: look in spam/junk if nothing arrives within a few minutes. Resend is limited to once every 60 seconds.</p>
+          <p className="mt-2 text-xs leading-5 text-[#5a6d5f]">Tip: look in spam/junk if nothing arrives within a few minutes. Resend is limited to once every 60 seconds.</p>
           <label className="field-label mt-3">Email for confirmation<input required type="email" className="field-control" value={verificationEmail} onChange={event => setVerificationEmail(event.target.value)} /></label>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap items-center gap-2 sm:mr-auto">
@@ -470,13 +470,13 @@ export default function Auth() {
 
         {verificationState === "verified" && <section role="status" className="mt-6 rounded-xl border border-[#d6e5cb] bg-[#f2f8ee] p-4">
           <h2 className="font-bold text-[#315640]">Email verified</h2>
-          <p className="mt-2 text-sm leading-6 text-[#617467]">Your email is confirmed. Sign in to continue if you were not redirected automatically.</p>
+          <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">Your email is confirmed. Sign in to continue if you were not redirected automatically.</p>
           <button type="button" className="agri-button mt-3 text-sm" onClick={returnToSignIn}>Continue to sign in</button>
         </section>}
 
         {resetStage === "request" && <section className="mt-6 rounded-xl border border-[#d6e5cb] bg-[#f2f8ee] p-4">
           <h2 className="font-bold text-[#315640]">Reset your password</h2>
-          <p className="mt-2 text-sm leading-6 text-[#617467]">Enter your account email and we will send a secure reset link.</p>
+          <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">Enter your account email and we will send a secure reset link.</p>
           <label className="field-label mt-3">Email<input required type="email" className="field-control" value={email} onChange={event => setEmail(event.target.value)} /></label>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="agri-ghost text-sm sm:mr-auto" onClick={() => { setResetStage("none"); setResendNotice(""); }}>Back to sign in</button>
@@ -487,7 +487,7 @@ export default function Auth() {
 
         {resetStage === "complete" && <form onSubmit={submitPasswordReset} className="mt-6 space-y-4">
           <h2 className="font-bold text-[#315640]">Choose a new password</h2>
-          <p className="text-sm leading-6 text-[#617467]">Enter a new password for {email || "your account"}. It must be at least 6 characters.</p>
+          <p className="text-sm leading-6 text-[#5a6d5f]">Enter a new password for {email || "your account"}. It must be at least 6 characters.</p>
           <label className="field-label" htmlFor="auth-new-password">New password</label>
           <PasswordVisibilityInput id="auth-new-password" required minLength={6} value={newPassword} onChange={event => setNewPassword(event.target.value)} autoComplete="new-password" />
           <label className="field-label" htmlFor="auth-confirm-password">Confirm new password</label>

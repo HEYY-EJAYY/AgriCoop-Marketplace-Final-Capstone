@@ -129,7 +129,7 @@ export default function Messages() {
             <div className="flex items-center justify-between border-b border-[#e3e9de] p-3">
               <h2 className="font-display text-lg font-bold text-[#264f37]">Conversations</h2>
               <label className="flex items-center gap-2 text-xs font-bold text-[#56705c]">
-                <input type="checkbox" checked={threads.length > 0 && selectedIds.length === threads.length} onChange={toggleAll} />
+                <input type="checkbox" aria-label="Select all conversations" checked={threads.length > 0 && selectedIds.length === threads.length} onChange={toggleAll} />
                 Select all
               </label>
             </div>
@@ -140,7 +140,7 @@ export default function Messages() {
                   const pinned = !!row.inbox?.pinnedAt;
                   return (
                     <div key={row.conversation.id} className={`flex items-start gap-2 border-b border-[#edf0e9] p-3 ${row.conversation.id === activeId ? "bg-[#edf4e9]" : unread ? "bg-[#f7fbf4]" : ""}`}>
-                      <input type="checkbox" className="mt-1" checked={selectedIds.includes(row.conversation.id)} onChange={() => setSelectedIds(ids => ids.includes(row.conversation.id) ? ids.filter(id => id !== row.conversation.id) : [...ids, row.conversation.id])} />
+                      <input type="checkbox" className="mt-1" aria-label={`Select conversation: ${row.conversation.subject ?? `#${row.conversation.id}`}`} checked={selectedIds.includes(row.conversation.id)} onChange={() => setSelectedIds(ids => ids.includes(row.conversation.id) ? ids.filter(id => id !== row.conversation.id) : [...ids, row.conversation.id])} />
                       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => { setSelectedId(row.conversation.id); if (unread) inbox.mutate({ threadIds: [row.conversation.id], action: "read" }); }}>
                         <p className={`flex items-center gap-1 ${unread ? "font-extrabold" : "font-bold"} text-[#315640]`}>
                           {pinned && <Pin size={12} />}
@@ -156,13 +156,13 @@ export default function Messages() {
                   );
                 })}
               </div>
-            ) : <p className="p-5 text-sm text-[#6d7d70]">No order chats yet. Open Message from an order or product.</p>}
+            ) : <p className="p-5 text-sm text-[#5a6d5f]">No order chats yet. Open Message from an order or product.</p>}
           </aside>
           <section className="agri-card flex min-h-[540px] flex-col p-5 sm:p-6">
             {activeId ? (
               <>
                 <div className="border-b border-[#e3e9de] pb-4">
-                  <p className="text-xs font-extrabold uppercase tracking-[.13em] text-[#6d9147]">Order inquiry</p>
+                  <p className="text-xs font-extrabold uppercase tracking-[.13em] text-[#557336]">Order inquiry</p>
                   <h2 className="mt-1 font-display text-2xl font-bold text-[#264f37]">{threads.find(t => t.conversation.id === activeId)?.conversation.subject}</h2>
                 </div>
                 <div className="flex-1 space-y-3 overflow-y-auto py-5">
@@ -175,8 +175,8 @@ export default function Messages() {
                   ))}
                 </div>
                 <form onSubmit={e => { e.preventDefault(); send.mutate({ conversationId: activeId, body: reply }); }} className="flex gap-2 border-t border-[#e3e9de] pt-4">
-                  <textarea required maxLength={2000} className="field-control min-h-12 flex-1 resize-none" value={reply} onChange={e => setReply(e.target.value)} placeholder="Write a message…" />
-                  <button className="agri-button min-h-11 self-end" disabled={send.isPending}>{send.isPending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}</button>
+                  <textarea required maxLength={2000} aria-label="Message" className="field-control min-h-12 flex-1 resize-none" value={reply} onChange={e => setReply(e.target.value)} placeholder="Write a message…" />
+                  <button className="agri-button min-h-11 self-end" aria-label="Send message" disabled={send.isPending || !reply.trim()}>{send.isPending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}</button>
                 </form>
               </>
             ) : (
@@ -184,7 +184,7 @@ export default function Messages() {
                 <div>
                   <MessageCircle className="mx-auto text-[#7ba15b]" size={38} />
                   <h2 className="mt-4 font-display text-2xl font-bold text-[#264f37]">Your message inbox</h2>
-                  <p className="mt-2 text-sm text-[#6d7d70]">Buyer–seller chats for orders and listings appear here.</p>
+                  <p className="mt-2 text-sm text-[#5a6d5f]">Buyer–seller chats for orders and listings appear here.</p>
                 </div>
               </div>
             )}

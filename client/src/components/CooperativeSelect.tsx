@@ -306,7 +306,7 @@ export function CooperativeSelect({
         )}
       </div>
       {selected && !open && (
-        <p className="text-xs text-[#617467]">
+        <p className="text-xs text-[#5a6d5f]">
           Selected: {selected.name}
           {selected.address ? ` · ${selected.address}` : ""}
           {selected.location ? ` · ${selected.location}` : ""}

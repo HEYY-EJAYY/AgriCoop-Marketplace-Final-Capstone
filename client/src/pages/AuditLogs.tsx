@@ -21,7 +21,7 @@ export default function AuditLogs() {
     enabled: !!user && (user.role === "admin" || user.role === "superadmin"),
   });
 
-  if (loading) return <div className="grid min-h-screen place-items-center text-sm text-[#65766b]">Loading…</div>;
+  if (loading) return <div className="grid min-h-screen place-items-center text-sm text-[#5a6d5f]">Loading…</div>;
   if (!user) return <Redirect to="/auth" />;
   if (user.role !== "admin" && user.role !== "superadmin") return <Redirect to="/dashboard" />;
 
@@ -82,7 +82,7 @@ export default function AuditLogs() {
           </table>
         </div>
       ) : (
-        <p className="agri-card p-5 sm:p-6 text-center text-sm text-[#6d7d70]">No audit events match these filters.</p>
+        <p className="agri-card p-5 sm:p-6 text-center text-sm text-[#5a6d5f]">No audit events match these filters.</p>
       )}
     </div>
   </>;

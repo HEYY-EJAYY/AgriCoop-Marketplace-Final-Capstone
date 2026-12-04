@@ -123,7 +123,6 @@ function AdminShellContent({ role, children }: { role: "admin" | "superadmin"; c
               <button
                 type="button"
                 className="flex w-full items-center gap-3 rounded-lg px-1 py-1 text-left hover:bg-[#edf3e9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4e8257] group-data-[collapsible=icon]:justify-center"
-                aria-label="Account menu"
               >
                 <Avatar className="h-9 w-9 shrink-0 border">
                   <AvatarFallback className="text-xs font-medium">

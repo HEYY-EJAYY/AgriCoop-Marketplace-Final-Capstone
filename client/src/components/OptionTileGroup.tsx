@@ -62,7 +62,7 @@ export function OptionTileGroup({
               {option.icon}
               <span className="text-sm font-bold leading-5">{option.label}</span>
               {option.sublabel && (
-                <span className="text-xs font-normal leading-4 text-[#6d7d70]">{option.sublabel}</span>
+                <span className="text-xs font-normal leading-4 text-[#5a6d5f]">{option.sublabel}</span>
               )}
               {selected && (
                 <span

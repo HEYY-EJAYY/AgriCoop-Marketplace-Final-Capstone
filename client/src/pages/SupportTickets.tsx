@@ -188,13 +188,13 @@ export default function SupportTickets() {
                 </button>
               </div>
             );
-          }) : <p className="p-5 text-sm text-[#6d7d70]">No tickets yet.</p>}
+          }) : <p className="p-5 text-sm text-[#5a6d5f]">No tickets yet.</p>}
         </div>
       </aside>
       <section className="agri-card flex min-h-[560px] flex-col p-5 sm:p-6">
         {activeTicket ? <>
           <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e3e9de] pb-4">
-            <div><p className="text-xs font-extrabold uppercase tracking-[.13em] text-[#6d9147]">Ticket #{activeTicket.id}</p><h1 className="mt-1 font-display text-2xl font-bold text-[#264f37]">{activeTicket.subject}</h1><p className="mt-1 text-sm text-[#65766b]">{activeTicket.category} · {formatEnumLabel(activeTicket.priority)}</p></div>
+            <div><p className="text-xs font-extrabold uppercase tracking-[.13em] text-[#557336]">Ticket #{activeTicket.id}</p><h1 className="mt-1 font-display text-2xl font-bold text-[#264f37]">{activeTicket.subject}</h1><p className="mt-1 text-sm text-[#5a6d5f]">{activeTicket.category} · {formatEnumLabel(activeTicket.priority)}</p></div>
             {isStaff && <div className="flex flex-wrap gap-3">
               <label className="field-label mt-0">Status<SupportTicketStatusSelect
                 status={activeTicket.status}
@@ -213,7 +213,7 @@ export default function SupportTickets() {
           <div className="flex-1 space-y-3 overflow-y-auto py-5">
             {messages.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]"/> : messages.error ? <div className="text-sm text-[#a34838]"><p role="alert">{messages.error.message}</p><button type="button" className="agri-ghost mt-2 text-xs" disabled={messages.isFetching} onClick={() => void messages.refetch()}>Retry</button></div> : messages.data?.length ? messages.data.map(row => <article key={row.message.id} className={`max-w-[85%] rounded-2xl p-4 ${row.message.senderId === user.id ? "ml-auto bg-[#e7f1df]" : "bg-[#f2f6ef]"}`}>
               <p className="text-xs font-bold text-[#52725a]">{row.senderName || "Support"}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#385644]">{row.message.body}</p><p className="mt-2 text-[11px] text-[#78907d]">{formatDateTimeManila(row.message.createdAt)}</p>
-            </article>) : <p className="text-sm text-[#6d7d70]">No messages yet.</p>}
+            </article>) : <p className="text-sm text-[#5a6d5f]">No messages yet.</p>}
           </div>
           <form className="flex gap-2 border-t border-[#e3e9de] pt-4" onSubmit={event => {
             event.preventDefault();
@@ -222,7 +222,7 @@ export default function SupportTickets() {
             <textarea required maxLength={2000} className="field-control min-h-12 flex-1 resize-none" value={reply} onChange={event => setReply(event.target.value)} placeholder="Reply to this ticket…" disabled={activeTicket.status === "closed"}/>
             <button className="agri-button self-end" disabled={sendReply.isPending || activeTicket.status === "closed"} aria-label="Send ticket reply"><Send size={16}/></button>
           </form>
-        </> : <div className="grid flex-1 place-items-center text-center"><div><MessageSquareText className="mx-auto text-[#7ba15b]" size={38}/><h2 className="mt-4 font-display text-2xl font-bold text-[#264f37]">{isStaff ? "Ticket management" : "Support inbox"}</h2><p className="mt-2 text-sm text-[#6d7d70]">Replies and ticket status are kept with the support request.</p></div></div>}
+        </> : <div className="grid flex-1 place-items-center text-center"><div><MessageSquareText className="mx-auto text-[#7ba15b]" size={38}/><h2 className="mt-4 font-display text-2xl font-bold text-[#264f37]">{isStaff ? "Ticket management" : "Support inbox"}</h2><p className="mt-2 text-sm text-[#5a6d5f]">Replies and ticket status are kept with the support request.</p></div></div>}
       </section>
     </main>
   </>;

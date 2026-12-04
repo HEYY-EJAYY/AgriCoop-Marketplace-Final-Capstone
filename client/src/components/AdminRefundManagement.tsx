@@ -78,8 +78,8 @@ export default function AdminRefundManagement() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="font-bold text-[#315640]">Order #{payment.orderId} · Payment #{payment.id}</p>
-              <p className="mt-1 text-xs text-[#6d7d70]">{paymentMethodLabel(payment.paymentMethod)} · Verified amount {peso(Number(payment.amountCents))}</p>
-              <p className="mt-1 text-xs text-[#6d7d70]">Refunded {peso(completed)} · Remaining refundable {peso(refundable)}</p>
+              <p className="mt-1 text-xs text-[#5a6d5f]">{paymentMethodLabel(payment.paymentMethod)} · Verified amount {peso(Number(payment.amountCents))}</p>
+              <p className="mt-1 text-xs text-[#5a6d5f]">Refunded {peso(completed)} · Remaining refundable {peso(refundable)}</p>
             </div>
             <span className="rounded-full bg-[#edf3e9] px-3 py-1 text-xs font-bold text-[#315640]">{formatEnumLabel(payment.status)}</span>
           </div>
@@ -88,8 +88,8 @@ export default function AdminRefundManagement() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-bold text-[#315640]">{peso(refund.amountCents)} · {formatEnumLabel(refund.status)}</p>
-                  <p className="mt-1 text-xs text-[#6d7d70]">{refund.reason}</p>
-                  {refund.confirmationReference && <p className="mt-1 text-xs text-[#6d7d70]">Confirmation: {refund.confirmationReference}</p>}
+                  <p className="mt-1 text-xs text-[#5a6d5f]">{refund.reason}</p>
+                  {refund.confirmationReference && <p className="mt-1 text-xs text-[#5a6d5f]">Confirmation: {refund.confirmationReference}</p>}
                 </div>
                 {refund.status !== "completed" && refund.status !== "cancelled" && <div className="flex flex-wrap gap-2">
                   {refund.status === "recorded" && <button type="button" className="agri-ghost px-3 py-2 text-xs" disabled={updateRefundStatus.isPending} onClick={() => updateRefundStatus.mutate({ paymentId: payment.id, refundId: refund.refundId, status: "pending" })}>Mark pending</button>}
@@ -109,6 +109,6 @@ export default function AdminRefundManagement() {
           </form>}
         </article>;
       })}
-    </div> : <p className="py-6 text-center text-sm text-[#6d7d70]">No verified payments are available for refund management.</p>}
+    </div> : <p className="py-6 text-center text-sm text-[#5a6d5f]">No verified payments are available for refund management.</p>}
   </section>;
 }

@@ -359,16 +359,16 @@ function SellerCheckoutGroup({
     <section className="rounded-2xl border border-[#e1e9dd] bg-[#f7faf4] p-4">
       <h3 className="font-display text-xl font-bold text-[#264f37]">{sellerName}</h3>
       {cooperativeName && (
-        <p className="mt-0.5 text-xs font-bold text-[#5f7a5f]">Sold by {cooperativeName}</p>
+        <p className="mt-0.5 text-xs font-bold text-[#5a6d5f]">Sold by {cooperativeName}</p>
       )}
-      <p className="mt-1 text-xs text-[#6d7d70]">
+      <p className="mt-1 text-xs text-[#5a6d5f]">
         {items.length} listing{items.length === 1 ? "" : "s"} · {peso(groupTotal)}
       </p>
       <ul className="mt-3 space-y-2 text-sm text-[#526858]">
         {items.map(item => (
           <li key={item.productId} className="flex justify-between gap-2 border-b border-[#edf0e9] pb-2">
             <span>
-              {item.name} × {item.quantity} {item.unit} <span className="text-xs text-[#6d7d70]">@ {peso(item.priceCents)}/{item.unit}</span>
+              {item.name} × {item.quantity} {item.unit} <span className="text-xs text-[#5a6d5f]">@ {peso(item.priceCents)}/{item.unit}</span>
             </span>
             <span className="font-bold text-[#315640]">{peso(item.priceCents * item.quantity)}</span>
           </li>
@@ -494,7 +494,7 @@ function SellerCheckoutGroup({
                             className="h-[184px] w-[184px] object-contain sm:h-56 sm:w-56"
                             onError={() => setQrImgFailed(true)}
                           />
-                          <span className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#6d7d70]">
+                          <span className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#5a6d5f]">
                             <ZoomIn size={12} /> Tap to enlarge
                           </span>
                         </button>
@@ -750,7 +750,7 @@ function PickupLocationCard({
           {info.pickupInstructions && <p>Pickup instructions: {info.pickupInstructions}</p>}
           {info.operatingHours && <p>Hours: {info.operatingHours}</p>}
           {!info.address && !info.pickupContactNumber && (
-            <p className="text-xs text-[#6d7d70]">
+            <p className="text-xs text-[#5a6d5f]">
               You can also reach the cooperative through AgriCoop Messages.
             </p>
           )}
@@ -1018,7 +1018,7 @@ export default function Checkout() {
             {needsDeliveryAddress && (
               <div className="agri-card h-fit p-5 sm:p-6">
                 <h3 className="font-display text-lg font-bold text-[#264f37]">Delivery address</h3>
-                <p className="mt-1 text-xs text-[#6c7c70]">Required before you can submit. This address is saved with the order.</p>
+                <p className="mt-1 text-xs text-[#5a6d5f]">Required before you can submit. This address is saved with the order.</p>
                 <div className="mt-3 grid gap-3">
                   <label className="field-label text-xs">Recipient name
                     <input className="field-control" value={delivery.recipientName} onChange={event => setDelivery({ ...delivery, recipientName: event.target.value })} />
@@ -1054,7 +1054,7 @@ export default function Checkout() {
               {cart.items.map(item => (
                 <div key={item.productId} className="flex justify-between gap-3 border-b border-[#edf0e9] pb-3 text-sm">
                   <span className="text-[#526858]">
-                    {item.name} × {item.quantity} {item.unit} <span className="text-xs text-[#6d7d70]">@ {peso(item.priceCents)}/{item.unit}</span>
+                    {item.name} × {item.quantity} {item.unit} <span className="text-xs text-[#5a6d5f]">@ {peso(item.priceCents)}/{item.unit}</span>
                   </span>
                   <span className="font-bold text-[#315640]">{peso(item.priceCents * item.quantity)}</span>
                 </div>

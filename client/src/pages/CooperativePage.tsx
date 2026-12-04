@@ -81,7 +81,7 @@ export default function CooperativePage() {
           <div className="agri-card mx-auto max-w-xl p-5 sm:p-6 text-center">
             <Leaf className="mx-auto text-[#6d9852]" />
             <h1 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Cooperative not found</h1>
-            <p className="mt-3 text-[#65766b]">
+            <p className="mt-3 text-[#5a6d5f]">
               {toUserFacingErrorMessage(
                 error?.message,
                 "We could not find a cooperative for this link. It may be inactive or the address is incorrect.",
@@ -102,7 +102,7 @@ export default function CooperativePage() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card mx-auto max-w-xl p-5 sm:p-6 text-center">
             <h1 className="font-display text-3xl font-bold text-[#254f37]">Cooperative page unavailable</h1>
-            <p role="alert" className="mt-3 text-[#65766b]">{toUserFacingErrorMessage(error.message)}</p>
+            <p role="alert" className="mt-3 text-[#5a6d5f]">{toUserFacingErrorMessage(error.message)}</p>
             <button type="button" className="agri-button mt-5 min-h-11" disabled={isFetching} onClick={() => void refetch()}>
               <Loader2 className={isFetching ? "animate-spin" : ""} size={16} /> Retry
             </button>
@@ -141,7 +141,7 @@ export default function CooperativePage() {
         <section className="agri-card p-5 sm:p-6">
           <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#48703a]">Cooperative</p>
           <h1 className="mt-1 font-display text-3xl font-bold text-[#244e36]">{cooperative.name}</h1>
-          <p className="mt-2 text-[#65766b]">{cooperative.location}</p>
+          <p className="mt-2 text-[#5a6d5f]">{cooperative.location}</p>
           {cooperative.description && (
             <p className="mt-4 max-w-3xl leading-7 text-[#66766b]">{cooperative.description}</p>
           )}
@@ -215,7 +215,7 @@ export default function CooperativePage() {
               <div>
                 <Leaf className="mx-auto text-[#6d9852]" />
                 <h3 className="mt-3 font-display text-2xl font-bold text-[#254f37]">No listings yet</h3>
-                <p className="mt-2 text-sm text-[#65766b]">
+                <p className="mt-2 text-sm text-[#5a6d5f]">
                   This cooperative does not have published products available right now. Check back soon or browse the full marketplace.
                 </p>
                 <Link href="/marketplace" className="agri-button mt-5 inline-flex min-h-11 text-sm no-underline">

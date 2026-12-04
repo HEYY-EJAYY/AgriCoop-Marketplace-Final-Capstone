@@ -95,22 +95,26 @@ function Meter({ label, value, hint, color = AGRI.primary }: { label: string; va
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#eef2ea]">
         {pct != null && <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />}
       </div>
-      <p className="mt-1.5 text-[11px] leading-4 text-[#8a978d]">{hint}</p>
+      <p className="mt-1.5 text-[11px] leading-4 text-[#5a6d5f]">{hint}</p>
     </div>
   );
 }
 
 function Donut({ data, height = 180 }: { data: { name: string; value: number }[]; height?: number }) {
-  if (!data.length) return <p className="grid h-full place-items-center text-xs text-[#8a978d]">No data in range.</p>;
+  if (!data.length) return <p className="grid h-full place-items-center text-xs text-[#5a6d5f]">No data in range.</p>;
+  const summary = data.map(entry => `${entry.name}: ${entry.value}`).join(", ");
   return (
+    <figure className="m-0" aria-label={summary}>
     <ResponsiveContainer width="100%" height={height}>
-      <PieChart>
+      <PieChart role="presentation">
         <Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={70} paddingAngle={2}>
           {data.map((entry, i) => <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
         </Pie>
         <Tooltip formatter={(v: number, name: string) => [`${v}`, name]} />
       </PieChart>
     </ResponsiveContainer>
+    <figcaption className="sr-only">{summary}</figcaption>
+    </figure>
   );
 }
 
@@ -219,7 +223,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
             <input type="date" className="rounded-md border border-[#d7dfd1] bg-white px-2 py-1" value={customEnd} onChange={e => setCustomEnd(e.target.value)} aria-label="End date" />
           </span>
         )}
-        <span className="ml-auto text-xs text-[#8a978d]">Asia/Manila · {rangeLabel}</span>
+        <span className="ml-auto text-xs text-[#5a6d5f]">Asia/Manila · {rangeLabel}</span>
       </div>
 
       {/* KPI strip */}
@@ -233,7 +237,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
           ["Transactions", filteredTransactions.length],
         ].map(([label, value]) => (
           <div key={label as string} className="rounded-xl border border-[#e2e9dd] bg-white p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8a978d]">{label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5a6d5f]">{label}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#264f37]">{value}</p>
           </div>
         ))}

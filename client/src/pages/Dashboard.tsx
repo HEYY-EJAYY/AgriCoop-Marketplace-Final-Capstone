@@ -162,7 +162,7 @@ async function uploadProductImageFiles(
 }
 
 function Empty({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
-  return <div className="py-9 text-center"><Icon className="mx-auto text-[#a0b796]" size={29}/><h3 className="mt-3 font-bold text-[#3d5e49]">{title}</h3><p className="mx-auto mt-1 max-w-xs text-sm leading-6 text-[#6d7d70]">{body}</p></div>;
+  return <div className="py-9 text-center"><Icon className="mx-auto text-[#a0b796]" size={29}/><h3 className="mt-3 font-bold text-[#3d5e49]">{title}</h3><p className="mx-auto mt-1 max-w-xs text-sm leading-6 text-[#5a6d5f]">{body}</p></div>;
 }
 
 function QueryErrorState({ message, onRetry, isFetching }: { message: string; onRetry: () => void; isFetching: boolean }) {
@@ -305,13 +305,13 @@ function SellerAssociationRequestPanel() {
 
   return <section className="mt-6 rounded-xl border border-[#dce4d6] bg-[#f5f8f2] p-4 text-left">
     <h2 className="font-display text-xl font-bold text-[#264f37]">Request cooperative association</h2>
-    <p className="mt-1 text-sm leading-6 text-[#65766b]">An authorized cooperative Admin must review your request. Include a reason; approval changes your cooperative assignment, while account approval remains a separate step.</p>
+    <p className="mt-1 text-sm leading-6 text-[#5a6d5f]">An authorized cooperative Admin must review your request. Include a reason; approval changes your cooperative assignment, while account approval remains a separate step.</p>
     {(cooperativesError || requestsError) && <p role="alert" className="mt-3 text-sm text-[#a34838]">{cooperativesError?.message || requestsError?.message}</p>}
-    {(cooperativesLoading || requestsLoading) && <p className="mt-3 text-sm text-[#65766b]">Loading cooperative options…</p>}
+    {(cooperativesLoading || requestsLoading) && <p className="mt-3 text-sm text-[#5a6d5f]">Loading cooperative options…</p>}
     {requests.map(({ request: row, cooperativeName }) => <div key={row.id} className="mt-3 rounded-lg bg-white p-3 text-sm">
       <p className="font-bold text-[#315640]">{cooperativeName} · {formatEnumLabel(row.status)}</p>
-      {row.message && <p className="mt-1 text-[#65766b]">{row.message}</p>}
-      {row.reviewNote && <p className="mt-1 text-[#65766b]">Admin note: {row.reviewNote}</p>}
+      {row.message && <p className="mt-1 text-[#5a6d5f]">{row.message}</p>}
+      {row.reviewNote && <p className="mt-1 text-[#5a6d5f]">Admin note: {row.reviewNote}</p>}
     </div>)}
     {!pendingRequest && !cooperativesLoading && !cooperativesError && <form className="mt-4 space-y-3" onSubmit={event => {
       event.preventDefault();
@@ -321,7 +321,7 @@ function SellerAssociationRequestPanel() {
       <label className="field-label">Reason for this cooperative request<textarea required maxLength={600} className="field-control min-h-20" value={message} onChange={event => setMessage(event.target.value)}/></label>
       <button className="agri-button text-sm" disabled={request.isPending || !coop.cooperativeId || !cooperatives.length || !message.trim()}>Submit association request</button>
     </form>}
-    {!cooperativesLoading && !cooperativesError && !cooperatives.length && <p className="mt-3 text-sm text-[#65766b]">No active cooperatives are currently accepting requests.</p>}
+    {!cooperativesLoading && !cooperativesError && !cooperatives.length && <p className="mt-3 text-sm text-[#5a6d5f]">No active cooperatives are currently accepting requests.</p>}
   </section>;
 }
 
@@ -344,9 +344,9 @@ function AssociationRequestsManager() {
   return <section className="mt-8 agri-card p-5 sm:p-6">
     <h2 className="font-display text-2xl font-bold text-[#264f37]">Seller cooperative requests</h2>
     <p className="mt-1 text-sm text-[#5a6d5f]">Add a review note for every decision. On approval, choose whether to also move the Seller's existing listings; account approval remains separate.</p>
-    {isLoading && <p className="mt-4 text-sm text-[#65766b]">Loading requests…</p>}
+    {isLoading && <p className="mt-4 text-sm text-[#5a6d5f]">Loading requests…</p>}
     {error && <p role="alert" className="mt-4 text-sm text-[#a34838]">{error.message}</p>}
-    {!isLoading && !error && !requests.length && <p className="mt-4 text-sm text-[#65766b]">No pending association requests.</p>}
+    {!isLoading && !error && !requests.length && <p className="mt-4 text-sm text-[#5a6d5f]">No pending association requests.</p>}
     <div className="mt-4 space-y-3">{requests.map(({ request: row, sellerName, sellerEmail, cooperativeName }) => <article key={row.id} className="rounded-xl border border-[#e2e9dd] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><p className="font-bold text-[#315640]">{sellerName || "Seller"} · {cooperativeName}</p><p className="text-xs text-[#5a6d5f]">{sellerEmail || "No email"} · Request #{row.id}</p></div>
@@ -376,7 +376,7 @@ function AssociationRequestsManager() {
           </button>
         </div>
       </div>
-      {row.message && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#65766b]">{row.message}</p>}
+      {row.message && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#5a6d5f]">{row.message}</p>}
       <label className="field-label mt-3">Review note (required)<textarea required maxLength={600} className="field-control min-h-16" value={reviewNotes[row.id] ?? ""} onChange={event => setReviewNotes(current => ({ ...current, [row.id]: event.target.value }))}/></label>
       <label className="mt-3 flex items-center gap-2 text-sm text-[#315640]">
         <input type="checkbox" checked={moveListings[row.id] ?? false} onChange={event => setMoveListings(current => ({ ...current, [row.id]: event.target.checked }))}/>
@@ -507,9 +507,9 @@ function ProfileVerificationPanel() {
             <ol className="mt-3 space-y-3">{verificationQuery.data.submissions.map(submission => <li key={submission.id} className="rounded-lg bg-[#f5f7f3] p-3">
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">Submitted {when(submission.submittedAt)}</span><Status value={submission.status}/></div>
               {submission.reviewedAt && <p className="mt-1 text-xs text-[#5a6d5f]">Reviewed {when(submission.reviewedAt)}</p>}
-              {submission.reviewNote && <p className="mt-2 whitespace-pre-wrap text-sm text-[#65766b]">Review note: {submission.reviewNote}</p>}
+              {submission.reviewNote && <p className="mt-2 whitespace-pre-wrap text-sm text-[#5a6d5f]">Review note: {submission.reviewNote}</p>}
             </li>)}</ol>
-          </div> : <div className="rounded-xl border border-[#e2e9dd] p-4"><h3 className="font-bold text-[#315640]">Submission history</h3><p className="mt-2 text-sm text-[#6d7d70]">No verification submissions yet.</p></div>}
+          </div> : <div className="rounded-xl border border-[#e2e9dd] p-4"><h3 className="font-bold text-[#315640]">Submission history</h3><p className="mt-2 text-sm text-[#5a6d5f]">No verification submissions yet.</p></div>}
           {canSubmit && <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
             <label className="field-label">Birthdate<input required type="date" className="field-control" value={birthdate} onChange={event => setBirthdate(event.target.value)} disabled={isPending}/></label>
             <label className="field-label">Contact number<input required type="tel" minLength={7} maxLength={40} className="field-control" value={phone} onChange={event => setPhone(event.target.value)} disabled={isPending}/></label>
@@ -520,7 +520,7 @@ function ProfileVerificationPanel() {
               {fileError && <span role="alert" className="mt-1 block text-xs text-[#a34838]">{fileError}</span>}
             </label>
             <label className="field-label md:col-span-2">Note for the reviewer (optional)<textarea maxLength={600} className="field-control min-h-20" value={note} onChange={event => setNote(event.target.value)} disabled={isPending}/></label>
-            <label className="flex items-start gap-2 text-xs leading-5 text-[#65766b] md:col-span-2"><input required type="checkbox" className="mt-1" disabled={isPending}/>I consent to sharing this document and profile details with authorized AgriCoop reviewers for verification. The file is stored privately and is not published.</label>
+            <label className="flex items-start gap-2 text-xs leading-5 text-[#5a6d5f] md:col-span-2"><input required type="checkbox" className="mt-1" disabled={isPending}/>I consent to sharing this document and profile details with authorized AgriCoop reviewers for verification. The file is stored privately and is not published.</label>
             <button type="submit" className="agri-button justify-self-start text-sm" disabled={!file || !birthdate || !phone.trim() || Boolean(fileError) || isPending}>
               {isPending && <Loader2 className="animate-spin" size={16}/>} {stageLabel}
             </button>
@@ -577,7 +577,7 @@ function BuyerPaymentProof({ payment, onSubmitted }: { payment: any; onSubmitted
         : "Submit proof";
   return <article className="rounded-xl border border-[#e3e9de] p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><p className="font-bold text-[#315640]">Order #{payment.orderId} · {peso(payment.amountCents)}</p><p className="mt-1 text-xs text-[#6d7d70]">{paymentMethodLabel(payment.paymentMethod)} payment · Transaction #{payment.id}</p></div>
+      <div><p className="font-bold text-[#315640]">Order #{payment.orderId} · {peso(payment.amountCents)}</p><p className="mt-1 text-xs text-[#5a6d5f]">{paymentMethodLabel(payment.paymentMethod)} payment · Transaction #{payment.id}</p></div>
       <Status value={payment.status}/>
     </div>
     {payment.reviewNote && <p className="mt-3 rounded-lg bg-[#f7f5ef] p-3 text-sm text-[#66766b]">Admin review note: {payment.reviewNote}</p>}
@@ -676,7 +676,7 @@ function BuyerDashboard() {
           <div className="flex items-center justify-between"><div><h2 className="font-display text-2xl font-bold text-[#264f37]">Your orders</h2><p className="mt-1 text-sm text-[#5a6d5f]">Seller confirmations and fulfillment updates appear here.</p></div><Link href="/marketplace" className="agri-ghost text-sm no-underline">Browse listings</Link></div>
           <div className="mt-5 space-y-3">
             {isLoading ? <Loader2 className="mx-auto my-10 animate-spin text-[#5d8a5e]"/> : orders.length ? orders.map(row => <div className="rounded-2xl border border-[#e3e9de] p-4" key={row.order.id}>
-              <div className="flex flex-wrap items-start justify-between gap-2"><div><Link href={`/orders/${row.order.id}`} className="font-bold text-[#30573e] no-underline hover:text-[#1f5a3c]">Order #{row.order.id} · {row.sellerName || "Farm seller"}</Link>{row.cooperativeName && <p className="mt-0.5 text-[11px] font-bold text-[#5f7a5f]">{row.cooperativeName}</p>}<p className="mt-1 text-xs text-[#6d7d70]">{formatEnumLabel(row.order.orderType)} Order · {fulfillmentLabel(row.order.fulfillmentMethod)} · {paymentMethodLabel(row.order.paymentMethod)} · {when(row.order.createdAt)}</p></div><Status value={row.order.status}/></div>
+              <div className="flex flex-wrap items-start justify-between gap-2"><div><Link href={`/orders/${row.order.id}`} className="font-bold text-[#30573e] no-underline hover:text-[#1f5a3c]">Order #{row.order.id} · {row.sellerName || "Farm seller"}</Link>{row.cooperativeName && <p className="mt-0.5 text-[11px] font-bold text-[#5a6d5f]">{row.cooperativeName}</p>}<p className="mt-1 text-xs text-[#5a6d5f]">{formatEnumLabel(row.order.orderType)} Order · {fulfillmentLabel(row.order.fulfillmentMethod)} · {paymentMethodLabel(row.order.paymentMethod)} · {when(row.order.createdAt)}</p></div><Status value={row.order.status}/></div>
               <div className="mt-3 flex flex-wrap gap-2">{row.items.map(item => <span key={item.item.id} className="rounded-lg bg-[#f0f5ed] px-2.5 py-1.5 text-xs text-[#45614e]">{item.productName} × {item.item.quantity} {item.unit}</span>)}</div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf0e9] pt-3"><p className="font-display font-bold text-[#27573a]">{peso(row.order.totalCents)}</p><button type="button" className="agri-ghost min-h-11 px-3 text-xs" disabled={openOrderChat.isPending} onClick={() => openOrderChat.mutate({ orderId: row.order.id })}>{openOrderChat.isPending ? <Loader2 className="animate-spin" size={14}/> : <MessageCircle size={14}/>} Message</button></div>
             </div>) : <Empty icon={ClipboardList} title="No orders yet" body="Explore local cooperative listings and submit your first order when ready."/>}
@@ -747,7 +747,7 @@ function SellerProductCard({ product, listingTab }: { product: any; listingTab: 
     }
   };
   if (editing) return <form onSubmit={save} className="rounded-2xl border-2 border-[#abd19e] bg-[#f2f8ef] p-4"><label className="field-label">Product name<input required className="field-control" value={values.name} onChange={e => setValues({ ...values, name: e.target.value })}/></label><label className="field-label mt-3">Classification<input required className="field-control" value={values.category} onChange={e => setValues({ ...values, category: e.target.value })}/></label><label className="field-label mt-3">Variety<input required list={`product-varieties-${product.id}`} className="field-control" value={values.variety} onChange={e => setValues({ ...values, variety: e.target.value })}/><datalist id={`product-varieties-${product.id}`}>{getProductVarieties(values.name).map(variety => <option value={variety} key={variety}/>)}</datalist></label><label className="field-label mt-3">Description<textarea required className="field-control min-h-24" value={values.description} onChange={e => setValues({ ...values, description: e.target.value })}/></label><div className="mt-3 grid grid-cols-2 gap-2"><label className="field-label">Price per unit (PHP)<input required className="field-control" type="number" min="0.01" step="0.01" value={values.price} onChange={e => setValues({ ...values, price: e.target.value })}/></label><label className="field-label">Unit<select required className="field-control" value={values.unit} onChange={e => setValues({ ...values, unit: e.target.value })}>{PRODUCT_UNITS.map(unit => <option value={unit} key={unit}>{unit === "kg" ? "kilogram (kg)" : unit}</option>)}</select></label><label className="field-label">Available stock ({values.unit})<input required className="field-control" type="number" min="0" step="1" value={values.stock} onChange={e => setValues({ ...values, stock: e.target.value })}/></label><label className="field-label">Minimum order ({values.unit})<input required className="field-control" type="number" min="1" step="1" max={Number(values.stock) > 0 ? values.stock : undefined} value={values.minOrderQty} onChange={e => setValues({ ...values, minOrderQty: e.target.value })}/>{Number(values.stock) > 0 && Number(values.minOrderQty) > Number(values.stock) && <span role="alert" className="mt-1 block text-xs text-[#a34838]">Minimum order cannot exceed available stock.</span>}</label></div><ListingPaymentFlagFields allowsPickup={values.allowsPickup} allowsDelivery={values.allowsDelivery} onlinePaymentEnabled={values.onlinePaymentEnabled} onChange={patch => setValues({ ...values, ...patch })}/><ProductImagePicker imageUrls={imageUrls} files={imageFiles} onImageUrlsChange={setImageUrls} onFilesChange={setImageFiles} error={imageError} onError={setImageError} disabled={update.isPending || uploadImage.isPending}/><label className="field-label mt-3">Quality grade<select className="field-control" value={values.qualityGrade} onChange={e => setValues({ ...values, qualityGrade: e.target.value as typeof values.qualityGrade })}><option value="premium">Premium</option><option value="standard">Standard</option><option value="imperfect">Imperfect / value-grade</option></select></label><label className="field-label mt-3">Fulfillment<select className="field-control" value={values.fulfillmentType} onChange={e => setValues({ ...values, fulfillmentType: e.target.value as "on_hand" | "order_based" })}><option value="on_hand">On-Hand · Ready Stock</option><option value="order_based">Order-Based · Prepared After Order</option></select></label><label className="field-label mt-3">Status<select className="field-control" value={values.status} onChange={e => setValues({ ...values, status: e.target.value as "published" | "archived" })}><option value="published">Published</option><option value="archived">Archived</option></select></label><div className="mt-4 flex flex-wrap items-center justify-between gap-2"><button type="button" className="agri-ghost px-3 py-2 text-xs" onClick={() => setEditing(false)}>Cancel</button><button className="agri-button min-h-11 px-3 py-2 text-xs" disabled={update.isPending || uploadImage.isPending}>Save changes</button></div></form>;
-  return <div className="rounded-2xl border border-[#e2e9dd] p-4"><div className="flex justify-between gap-3"><span className="rounded-full bg-[#eef5ea] px-2 py-1 text-xs font-bold text-[#4d784c]">{product.category}</span><Status value={product.verificationStatus || product.status}/></div>{product.cooperativeName && <p className="mt-2 text-xs font-bold text-[#5f7a5f]">{product.cooperativeName}</p>}<h3 className="mt-4 font-display text-xl font-bold text-[#28523a]">{product.name}</h3><p className="mt-1 text-sm text-[#647468]">{product.variety} · {peso(product.priceCents)} per {product.unit}</p><div className="mt-4 flex items-center justify-between border-t border-[#edf0e9] pt-3"><span className="text-xs font-bold text-[#607363]">Stock: {product.stockQty} {product.unit} · Minimum: {product.minOrderQty} {product.unit}</span><span className="text-xs text-[#688068]">{formatEnumLabel(product.qualityGrade)}</span></div><div className="mt-4 flex flex-wrap gap-3"><button onClick={() => setEditing(true)} className="agri-ghost px-3 py-2 text-xs">Edit listing</button>{product.verificationStatus !== "pending" && product.verificationStatus !== "approved" && <button onClick={() => submitProduct.mutate({ id: product.id })} className="agri-button px-3 py-2 text-xs">Submit for verification</button>}{listingTab === "active" && <button type="button" onClick={() => archive.mutate({ id: product.id })} disabled={archive.isPending} className="agri-danger">Archive</button>}{listingTab === "archived" && <button type="button" onClick={() => unarchive.mutate({ id: product.id })} disabled={unarchive.isPending} className="agri-ghost px-3 py-2 text-xs">Unarchive</button>}<button type="button" onClick={() => confirm({ title: "Delete listing?", description: `Delete “${product.name}”? It will leave Active and Archived.`, confirmLabel: "Delete", destructive: true, onConfirm: () => softDelete.mutate({ id: product.id }) })} disabled={softDelete.isPending} className="agri-danger">Delete</button></div>{confirmDialog}</div>;
+  return <div className="rounded-2xl border border-[#e2e9dd] p-4"><div className="flex justify-between gap-3"><span className="rounded-full bg-[#eef5ea] px-2 py-1 text-xs font-bold text-[#4d784c]">{product.category}</span><Status value={product.verificationStatus || product.status}/></div>{product.cooperativeName && <p className="mt-2 text-xs font-bold text-[#5a6d5f]">{product.cooperativeName}</p>}<h3 className="mt-4 font-display text-xl font-bold text-[#28523a]">{product.name}</h3><p className="mt-1 text-sm text-[#5a6d5f]">{product.variety} · {peso(product.priceCents)} per {product.unit}</p><div className="mt-4 flex items-center justify-between border-t border-[#edf0e9] pt-3"><span className="text-xs font-bold text-[#5a6d5f]">Stock: {product.stockQty} {product.unit} · Minimum: {product.minOrderQty} {product.unit}</span><span className="text-xs text-[#5a6d5f]">{formatEnumLabel(product.qualityGrade)}</span></div><div className="mt-4 flex flex-wrap gap-3"><button onClick={() => setEditing(true)} className="agri-ghost px-3 py-2 text-xs">Edit listing</button>{product.verificationStatus !== "pending" && product.verificationStatus !== "approved" && <button onClick={() => submitProduct.mutate({ id: product.id })} className="agri-button px-3 py-2 text-xs">Submit for verification</button>}{listingTab === "active" && <button type="button" onClick={() => archive.mutate({ id: product.id })} disabled={archive.isPending} className="agri-danger">Archive</button>}{listingTab === "archived" && <button type="button" onClick={() => unarchive.mutate({ id: product.id })} disabled={unarchive.isPending} className="agri-ghost px-3 py-2 text-xs">Unarchive</button>}<button type="button" onClick={() => confirm({ title: "Delete listing?", description: `Delete “${product.name}”? It will leave Active and Archived.`, confirmLabel: "Delete", destructive: true, onConfirm: () => softDelete.mutate({ id: product.id }) })} disabled={softDelete.isPending} className="agri-danger">Delete</button></div>{confirmDialog}</div>;
 }
 function QuotationResponse({ row, onRespond }: { row: any; onRespond: (price: number, note: string | undefined, status: "responded" | "declined") => void }) {
   const [price, setPrice] = useState("");
@@ -763,7 +763,7 @@ function QuotationResponse({ row, onRespond }: { row: any; onRespond: (price: nu
     <div className="flex justify-between gap-2">
       <div>
         <p className="font-bold text-[#315640]">{row.productName}</p>
-        <p className="mt-1 text-xs text-[#6d7d70]">{row.buyerName || "Buyer"} requests {row.quotation.requestedQty} {row.unit}</p>
+        <p className="mt-1 text-xs text-[#5a6d5f]">{row.buyerName || "Buyer"} requests {row.quotation.requestedQty} {row.unit}</p>
       </div>
       <Status value={row.quotation.status}/>
     </div>
@@ -810,7 +810,7 @@ function SellerAvailabilityResponse({ orderId, onDone }: { orderId: number; onDo
       <input aria-label="Availability note" className="field-control min-w-40 flex-1 text-xs" placeholder={needsNote ? "Explain for the officer (required)" : "Optional note for the officer"} value={note} onChange={event => setNote(event.target.value)} />
       <button type="button" className="agri-button px-3 py-1.5 text-xs" disabled={respond.isPending || (needsNote && !note.trim())} onClick={() => respond.mutate({ orderId, response, note: note.trim() || undefined })}>{respond.isPending ? "Sending…" : "Send response"}</button>
     </div>
-    <p className="mt-1 text-[11px] text-[#6c7c70]">Confirming availability tells the officer you can prepare the requested quantity; the officer still reviews and approves the order.</p>
+    <p className="mt-1 text-[11px] text-[#5a6d5f]">Confirming availability tells the officer you can prepare the requested quantity; the officer still reviews and approves the order.</p>
   </div>;
 }
 
@@ -930,7 +930,7 @@ function SellerDashboard({ onExitSellerMode }: { onExitSellerMode?: () => void }
   if (productsQuery.isLoading || (user?.role === "seller" && (ordersQuery.isLoading || quotationsQuery.isLoading))) {
     return <LoadingWorkspace/>;
   }
-  return <>{confirmDialog}<WorkspaceHeader title={onExitSellerMode ? "Seller workspace (acting as seller)" : "Farmer workspace"} description="Manage harvest listings, quotations, inventory, and fulfillment."/>{onExitSellerMode && <div className={`${shellContainerClass} pt-5`}><button className="agri-ghost text-sm" onClick={onExitSellerMode}>Return to Admin workspace</button></div>}<main className={`${shellContainerClass} py-8`}><div className="grid gap-4 md:grid-cols-3"><Metric label="Active listings" value={String(activeListings.length)} icon={Package}/><Metric label="Incoming orders" value={String(orders.filter(row => row.order.status === "submitted").length)} icon={ClipboardList}/><Metric label="Waiting quotations" value={String(quotations.filter(row => row.quotation.status === "requested").length)} icon={FileText}/></div><section className="mt-8 agri-card p-5 sm:p-6"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="font-display text-2xl font-bold text-[#264f37]">Your produce listings</h2><p className="mt-1 text-sm text-[#5a6d5f]">Edit product details, manually update stock, or archive unavailable listings.</p>{needsCooperative && <p className="mt-2 text-sm font-semibold text-[#a34838]" role="alert">Your cooperative was removed or is not assigned. Choose another before publishing new listings.</p>}</div><button className="agri-button text-sm" disabled={needsCooperative} onClick={() => setOpenForm(!openForm)}><Plus size={17}/>{openForm ? "Close form" : "Add harvest"}</button></div>{needsCooperative && <div className="mt-4"><SellerAssociationRequestPanel/></div>}{openForm && !needsCooperative && <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl bg-[#f1f6ee] p-5 md:grid-cols-2"><label className="field-label">Product name<input required className="field-control" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/></label><label className="field-label">Classification<input required className="field-control" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}/></label><label className="field-label">Cooperative<input readOnly className="field-control bg-white/70" value={sellerCooperativeName} aria-label="Listing cooperative"/></label><label className="field-label">Variety<input required list="new-product-varieties" className="field-control" value={form.variety} onChange={e => setForm({ ...form, variety: e.target.value })}/><datalist id="new-product-varieties">{getProductVarieties(form.name).map(variety => <option value={variety} key={variety}/>)}</datalist></label><label className="field-label">Price per chosen unit (PHP)<input required min="0.01" step="0.01" type="number" className="field-control" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}/></label><label className="field-label">Unit of measurement<select required className="field-control" value={form.unit} onChange={e => setForm({ ...form, unit: e.target.value })}>{PRODUCT_UNITS.map(unit => <option value={unit} key={unit}>{unit === "kg" ? "kilogram (kg)" : unit}</option>)}</select></label><label className="field-label">Available stock ({form.unit})<input required min="1" step="1" type="number" className="field-control" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })}/></label><label className="field-label">Minimum order quantity ({form.unit})<input required min="1" max={form.stock} step="1" type="number" className="field-control" value={form.minOrderQty} onChange={e => setForm({ ...form, minOrderQty: e.target.value })}/>{Number(form.minOrderQty) > Number(form.stock) && <span role="alert" className="mt-1 block text-xs text-[#a34838]">Minimum order cannot exceed available stock.</span>}</label><ListingPaymentFlagFields allowsPickup={form.allowsPickup} allowsDelivery={form.allowsDelivery} onlinePaymentEnabled={form.onlinePaymentEnabled} onChange={patch => setForm({ ...form, ...patch })}/><ProductImagePicker imageUrls={[]} files={imageFiles} onImageUrlsChange={() => undefined} onFilesChange={setImageFiles} error={imageError} onError={setImageError} disabled={create.isPending || uploadImage.isPending}/><label className="field-label">Quality grade<select className="field-control" value={form.qualityGrade} onChange={e => setForm({ ...form, qualityGrade: e.target.value as typeof form.qualityGrade })}><option value="premium">Premium</option><option value="standard">Standard</option><option value="imperfect">Imperfect / value-grade</option></select></label><label className="field-label md:col-span-2">Fulfillment<select className="field-control" value={form.fulfillmentType} onChange={e => setForm({ ...form, fulfillmentType: e.target.value as "on_hand" | "order_based" })}><option value="on_hand">On-Hand · Ready Stock</option><option value="order_based">Order-Based · Prepared After Order</option></select></label><label className="field-label md:col-span-2">Description<textarea required className="field-control min-h-29" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}/></label><div className="md:col-span-2 flex justify-center pt-1"><button disabled={create.isPending || uploadImage.isPending || Boolean(imageError)} className="agri-button text-sm">{create.isPending || uploadImage.isPending ? <Loader2 className="animate-spin" size={15}/> : null} Submit listing</button></div></form>}<div className="mt-6 flex gap-2" role="tablist" aria-label="Listing status"><button type="button" role="tab" aria-selected={listingTab === "active"} className={`min-h-11 rounded-xl px-3 text-sm font-bold ${listingTab === "active" ? "bg-[#1f4f36] text-white" : "bg-[#edf3e9] text-[#315640]"}`} onClick={() => setListingTab("active")}>Active ({activeListings.length})</button><button type="button" role="tab" aria-selected={listingTab === "archived"} className={`min-h-11 rounded-xl px-3 text-sm font-bold ${listingTab === "archived" ? "bg-[#1f4f36] text-white" : "bg-[#edf3e9] text-[#315640]"}`} onClick={() => setListingTab("archived")}>Archived ({archivedListings.length})</button></div><div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{isLoading ? <Loader2 className="m-8 animate-spin text-[#5d8a5e]"/> : visibleListings.length ? visibleListings.map(product => <SellerProductCard key={product.id} product={product} listingTab={listingTab}/>) : <Empty icon={Package} title={listingTab === "archived" ? "No archived listings" : "No products published"} body={listingTab === "archived" ? "Archived harvests appear here until you unarchive or delete them." : "Add your first harvest to begin reaching buyers."}/>}</div></section><section className="mt-8 grid gap-8 xl:grid-cols-2"><div className="agri-card p-5 sm:p-6"><h2 className="font-display text-2xl font-bold text-[#264f37]">Fulfillment queue</h2>{actionOnly && <p className="mt-1 text-xs font-semibold text-[#4c5f52]">Showing {visibleOrderGroups.length} order{visibleOrderGroups.length === 1 ? "" : "s"} awaiting action.</p>}<div className="mt-3 flex gap-2" role="tablist" aria-label="Queue filter"><button type="button" role="tab" aria-selected={queueTab==="active"} className={`agri-ghost px-3 py-1.5 text-xs ${queueTab==="active"?"bg-[#edf3e9]":""}`} onClick={()=>setQueueTab("active")}>Active ({sellerOrderCounts.data?.active ?? 0})</button><button type="button" role="tab" aria-selected={queueTab==="archived"} className={`agri-ghost px-3 py-1.5 text-xs ${queueTab==="archived"?"bg-[#edf3e9]":""}`} onClick={()=>setQueueTab("archived")}>Archived ({sellerOrderCounts.data?.archived ?? 0})</button></div>{removableOrders.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#e2e9dd] bg-[#f7faf5] px-3 py-2 text-xs text-[#4c5f52]"><label className="flex items-center gap-1.5"><input type="checkbox" checked={allRemovableSelected} onChange={() => setSelectedOrders(allRemovableSelected ? new Set() : new Set(removableOrders.map(g => g.order.id)))} aria-label="Select all removable orders" />Select all</label>{selectedOrders.size > 0 && <><span className="font-semibold">{selectedOrders.size} selected</span><button type="button" className="font-semibold text-[#a34838] hover:underline disabled:opacity-50" disabled={sellerArchive.isPending} onClick={bulkDeleteOrders}>Delete selected</button></>}</div>}<div className="mt-5 space-y-3">{visibleOrderGroups.length ? visibleOrderGroups.map(group => { const row = group.items[0]; const removableOrder = queueTab === "archived" || row.order.status === "completed" || row.order.status === "cancelled"; return <div key={group.order.id} className="rounded-xl bg-[#f2f6ef] p-4"><div className="flex flex-wrap justify-between gap-2"><div className="flex items-start gap-2.5">{removableOrder && <input type="checkbox" className="mt-1 shrink-0" checked={selectedOrders.has(row.order.id)} onChange={() => toggleOrderSelected(row.order.id)} aria-label={`Select order ${row.order.id}`} />}<div><Link href={`/orders/${row.order.id}`} className="font-bold text-[#315640] no-underline hover:text-[#1f5a3c]">Order #{row.order.id} · {row.buyerName || "Buyer"}</Link><p className="mt-0.5 text-[11px] font-semibold text-[#4c5f52]">{fulfillmentLabel(row.order.fulfillmentMethod)} · {paymentMethodLabel(row.order.paymentMethod)}</p>{group.items.map(itemRow => <p key={itemRow.item.id} className="mt-1 text-xs text-[#6f7d72]">{itemRow.productName} × {itemRow.item.quantity} {itemRow.unit} · {peso(itemRow.item.unitPriceCents * itemRow.item.quantity)}</p>)}</div></div><Status value={row.order.status}/></div><div className="mt-3 flex flex-wrap gap-2"><button type="button" className="agri-ghost min-h-11 px-3 py-2 text-xs" disabled={openOrderChat.isPending} onClick={() => openOrderChat.mutate({ orderId: row.order.id })}><MessageCircle size={14}/> Message</button>{row.order.cooperativeId != null && <button type="button" className="agri-ghost min-h-11 px-3 py-2 text-xs" disabled={openOfficerChat.isPending} onClick={() => openOfficerChat.mutate({ orderId: row.order.id })}><MessageCircle size={14}/> Message officer</button>}</div>{row.order.sellerConfirmationStatus && row.order.sellerConfirmationStatus !== "pending" && <p className="mt-2 text-[11px] font-semibold text-[#4c5f52]">Availability response sent: {formatEnumLabel(row.order.sellerConfirmationStatus)} — awaiting officer review.</p>}{row.order.status !== "completed" && row.order.status !== "cancelled" && <div className="mt-4 flex flex-wrap gap-2">{row.order.status === "submitted" && <p className="self-center text-xs text-[#617467]">Awaiting cooperative officer approval.</p>}{row.order.status === "confirmed" && <button onClick={() => updateStatus.mutate({ orderId: row.order.id, status: "ready" })} className="agri-ghost px-3 py-2 text-xs">Mark ready</button>}{row.order.status === "ready" && <p className="self-center text-xs text-[#617467]">Ready for the cooperative officer to complete after fulfillment and payment.</p>}<button type="button" className="agri-ghost px-3 py-2 text-xs" onClick={() => sellerArchive.mutate({ orderIds: [row.order.id], action: queueTab === "active" ? "archive" : "unarchive" })}>{queueTab === "active" ? "Archive" : "Unarchive"}</button><button type="button" className="agri-danger" onClick={() => sellerArchive.mutate({ orderIds: [row.order.id], action: "delete" })}>Delete</button><button onClick={() => updateStatus.mutate({ orderId: row.order.id, status: "cancelled" })} className="agri-danger">Cancel</button></div>}{row.order.sellerConfirmationStatus === "pending" && <SellerAvailabilityResponse orderId={row.order.id} onDone={() => { void utils.orders.sellerMine.invalidate(); void utils.orders.sellerMineCounts.invalidate(); }}/>}</div>; }) : <Empty icon={ClipboardList} title="No incoming orders" body="New buyer orders will appear here."/>}</div></div><div className="agri-card p-5 sm:p-6"><h2 className="font-display text-2xl font-bold text-[#264f37]">Quotation requests</h2><div className="mt-2 text-sm text-[#5a6d5f]">{queueTab === "archived" ? "Archived" : "Active"} · {quotationCounts.data?.active ?? 0} active / {quotationCounts.data?.archived ?? 0} archived</div><div className="mt-2 flex gap-2" role="tablist" aria-label="Quotation queue filter"><button type="button" role="tab" className="agri-ghost px-3 py-1.5 text-xs" onClick={() => setQueueTab("active")}>Active</button><button type="button" role="tab" className="agri-ghost px-3 py-1.5 text-xs" onClick={() => setQueueTab("archived")}>Archived</button></div>{quotations.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#e2e9dd] bg-[#f7faf5] px-3 py-2 text-xs text-[#4c5f52]"><label className="flex items-center gap-1.5"><input type="checkbox" checked={allQuotationsSelected} onChange={() => setSelectedQuotations(allQuotationsSelected ? new Set() : new Set(quotations.map(r => r.quotation.id)))} aria-label="Select all quotations" />Select all</label>{selectedQuotations.size > 0 && <><span className="font-semibold">{selectedQuotations.size} selected</span><button type="button" className="font-semibold text-[#a34838] hover:underline disabled:opacity-50" disabled={quotationArchive.isPending} onClick={bulkDeleteQuotations}>Delete selected</button></>}</div>}<div className="mt-5 space-y-3">{quotations.length ? quotations.map(row => <div key={row.quotation.id} className="flex items-start gap-2.5"><input type="checkbox" className="mt-2 shrink-0" checked={selectedQuotations.has(row.quotation.id)} onChange={() => toggleQuotationSelected(row.quotation.id)} aria-label={`Select quotation ${row.quotation.id}`} /><div className="min-w-0 flex-1"><QuotationResponse row={row} onRespond={(quotedPriceCents, sellerNote, status) => respond.mutate({ quotationId: row.quotation.id, quotedPriceCents, sellerNote, status })}/></div></div>) : <Empty icon={FileText} title="No quotation requests" body="Buyer quotation requests will be shown here."/>}</div></div></section></main></>;
+  return <>{confirmDialog}<WorkspaceHeader title={onExitSellerMode ? "Seller workspace (acting as seller)" : "Farmer workspace"} description="Manage harvest listings, quotations, inventory, and fulfillment."/>{onExitSellerMode && <div className={`${shellContainerClass} pt-5`}><button className="agri-ghost text-sm" onClick={onExitSellerMode}>Return to Admin workspace</button></div>}<main className={`${shellContainerClass} py-8`}><div className="grid gap-4 md:grid-cols-3"><Metric label="Active listings" value={String(activeListings.length)} icon={Package}/><Metric label="Incoming orders" value={String(orders.filter(row => row.order.status === "submitted").length)} icon={ClipboardList}/><Metric label="Waiting quotations" value={String(quotations.filter(row => row.quotation.status === "requested").length)} icon={FileText}/></div><section className="mt-8 agri-card p-5 sm:p-6"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="font-display text-2xl font-bold text-[#264f37]">Your produce listings</h2><p className="mt-1 text-sm text-[#5a6d5f]">Edit product details, manually update stock, or archive unavailable listings.</p>{needsCooperative && <p className="mt-2 text-sm font-semibold text-[#a34838]" role="alert">Your cooperative was removed or is not assigned. Choose another before publishing new listings.</p>}</div><button className="agri-button text-sm" disabled={needsCooperative} onClick={() => setOpenForm(!openForm)}><Plus size={17}/>{openForm ? "Close form" : "Add harvest"}</button></div>{needsCooperative && <div className="mt-4"><SellerAssociationRequestPanel/></div>}{openForm && !needsCooperative && <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl bg-[#f1f6ee] p-5 md:grid-cols-2"><label className="field-label">Product name<input required className="field-control" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/></label><label className="field-label">Classification<input required className="field-control" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}/></label><label className="field-label">Cooperative<input readOnly className="field-control bg-white/70" value={sellerCooperativeName} aria-label="Listing cooperative"/></label><label className="field-label">Variety<input required list="new-product-varieties" className="field-control" value={form.variety} onChange={e => setForm({ ...form, variety: e.target.value })}/><datalist id="new-product-varieties">{getProductVarieties(form.name).map(variety => <option value={variety} key={variety}/>)}</datalist></label><label className="field-label">Price per chosen unit (PHP)<input required min="0.01" step="0.01" type="number" className="field-control" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}/></label><label className="field-label">Unit of measurement<select required className="field-control" value={form.unit} onChange={e => setForm({ ...form, unit: e.target.value })}>{PRODUCT_UNITS.map(unit => <option value={unit} key={unit}>{unit === "kg" ? "kilogram (kg)" : unit}</option>)}</select></label><label className="field-label">Available stock ({form.unit})<input required min="1" step="1" type="number" className="field-control" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })}/></label><label className="field-label">Minimum order quantity ({form.unit})<input required min="1" max={form.stock} step="1" type="number" className="field-control" value={form.minOrderQty} onChange={e => setForm({ ...form, minOrderQty: e.target.value })}/>{Number(form.minOrderQty) > Number(form.stock) && <span role="alert" className="mt-1 block text-xs text-[#a34838]">Minimum order cannot exceed available stock.</span>}</label><ListingPaymentFlagFields allowsPickup={form.allowsPickup} allowsDelivery={form.allowsDelivery} onlinePaymentEnabled={form.onlinePaymentEnabled} onChange={patch => setForm({ ...form, ...patch })}/><ProductImagePicker imageUrls={[]} files={imageFiles} onImageUrlsChange={() => undefined} onFilesChange={setImageFiles} error={imageError} onError={setImageError} disabled={create.isPending || uploadImage.isPending}/><label className="field-label">Quality grade<select className="field-control" value={form.qualityGrade} onChange={e => setForm({ ...form, qualityGrade: e.target.value as typeof form.qualityGrade })}><option value="premium">Premium</option><option value="standard">Standard</option><option value="imperfect">Imperfect / value-grade</option></select></label><label className="field-label md:col-span-2">Fulfillment<select className="field-control" value={form.fulfillmentType} onChange={e => setForm({ ...form, fulfillmentType: e.target.value as "on_hand" | "order_based" })}><option value="on_hand">On-Hand · Ready Stock</option><option value="order_based">Order-Based · Prepared After Order</option></select></label><label className="field-label md:col-span-2">Description<textarea required className="field-control min-h-29" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}/></label><div className="md:col-span-2 flex justify-center pt-1"><button disabled={create.isPending || uploadImage.isPending || Boolean(imageError)} className="agri-button text-sm">{create.isPending || uploadImage.isPending ? <Loader2 className="animate-spin" size={15}/> : null} Submit listing</button></div></form>}<div className="mt-6 flex gap-2" role="tablist" aria-label="Listing status"><button type="button" role="tab" aria-selected={listingTab === "active"} className={`min-h-11 rounded-xl px-3 text-sm font-bold ${listingTab === "active" ? "bg-[#1f4f36] text-white" : "bg-[#edf3e9] text-[#315640]"}`} onClick={() => setListingTab("active")}>Active ({activeListings.length})</button><button type="button" role="tab" aria-selected={listingTab === "archived"} className={`min-h-11 rounded-xl px-3 text-sm font-bold ${listingTab === "archived" ? "bg-[#1f4f36] text-white" : "bg-[#edf3e9] text-[#315640]"}`} onClick={() => setListingTab("archived")}>Archived ({archivedListings.length})</button></div><div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{isLoading ? <Loader2 className="m-8 animate-spin text-[#5d8a5e]"/> : visibleListings.length ? visibleListings.map(product => <SellerProductCard key={product.id} product={product} listingTab={listingTab}/>) : <Empty icon={Package} title={listingTab === "archived" ? "No archived listings" : "No products published"} body={listingTab === "archived" ? "Archived harvests appear here until you unarchive or delete them." : "Add your first harvest to begin reaching buyers."}/>}</div></section><section className="mt-8 grid gap-8 xl:grid-cols-2"><div className="agri-card p-5 sm:p-6"><h2 className="font-display text-2xl font-bold text-[#264f37]">Fulfillment queue</h2>{actionOnly && <p className="mt-1 text-xs font-semibold text-[#4c5f52]">Showing {visibleOrderGroups.length} order{visibleOrderGroups.length === 1 ? "" : "s"} awaiting action.</p>}<div className="mt-3 flex gap-2" role="tablist" aria-label="Queue filter"><button type="button" role="tab" aria-selected={queueTab==="active"} className={`agri-ghost px-3 py-1.5 text-xs ${queueTab==="active"?"bg-[#edf3e9]":""}`} onClick={()=>setQueueTab("active")}>Active ({sellerOrderCounts.data?.active ?? 0})</button><button type="button" role="tab" aria-selected={queueTab==="archived"} className={`agri-ghost px-3 py-1.5 text-xs ${queueTab==="archived"?"bg-[#edf3e9]":""}`} onClick={()=>setQueueTab("archived")}>Archived ({sellerOrderCounts.data?.archived ?? 0})</button></div>{removableOrders.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#e2e9dd] bg-[#f7faf5] px-3 py-2 text-xs text-[#4c5f52]"><label className="flex items-center gap-1.5"><input type="checkbox" checked={allRemovableSelected} onChange={() => setSelectedOrders(allRemovableSelected ? new Set() : new Set(removableOrders.map(g => g.order.id)))} aria-label="Select all removable orders" />Select all</label>{selectedOrders.size > 0 && <><span className="font-semibold">{selectedOrders.size} selected</span><button type="button" className="font-semibold text-[#a34838] hover:underline disabled:opacity-50" disabled={sellerArchive.isPending} onClick={bulkDeleteOrders}>Delete selected</button></>}</div>}<div className="mt-5 space-y-3">{visibleOrderGroups.length ? visibleOrderGroups.map(group => { const row = group.items[0]; const removableOrder = queueTab === "archived" || row.order.status === "completed" || row.order.status === "cancelled"; return <div key={group.order.id} className="rounded-xl bg-[#f2f6ef] p-4"><div className="flex flex-wrap justify-between gap-2"><div className="flex items-start gap-2.5">{removableOrder && <input type="checkbox" className="mt-1 shrink-0" checked={selectedOrders.has(row.order.id)} onChange={() => toggleOrderSelected(row.order.id)} aria-label={`Select order ${row.order.id}`} />}<div><Link href={`/orders/${row.order.id}`} className="font-bold text-[#315640] no-underline hover:text-[#1f5a3c]">Order #{row.order.id} · {row.buyerName || "Buyer"}</Link><p className="mt-0.5 text-[11px] font-semibold text-[#4c5f52]">{fulfillmentLabel(row.order.fulfillmentMethod)} · {paymentMethodLabel(row.order.paymentMethod)}</p>{group.items.map(itemRow => <p key={itemRow.item.id} className="mt-1 text-xs text-[#5a6d5f]">{itemRow.productName} × {itemRow.item.quantity} {itemRow.unit} · {peso(itemRow.item.unitPriceCents * itemRow.item.quantity)}</p>)}</div></div><Status value={row.order.status}/></div><div className="mt-3 flex flex-wrap gap-2"><button type="button" className="agri-ghost min-h-11 px-3 py-2 text-xs" disabled={openOrderChat.isPending} onClick={() => openOrderChat.mutate({ orderId: row.order.id })}><MessageCircle size={14}/> Message</button>{row.order.cooperativeId != null && <button type="button" className="agri-ghost min-h-11 px-3 py-2 text-xs" disabled={openOfficerChat.isPending} onClick={() => openOfficerChat.mutate({ orderId: row.order.id })}><MessageCircle size={14}/> Message officer</button>}</div>{row.order.sellerConfirmationStatus && row.order.sellerConfirmationStatus !== "pending" && <p className="mt-2 text-[11px] font-semibold text-[#4c5f52]">Availability response sent: {formatEnumLabel(row.order.sellerConfirmationStatus)} — awaiting officer review.</p>}{row.order.status !== "completed" && row.order.status !== "cancelled" && <div className="mt-4 flex flex-wrap gap-2">{row.order.status === "submitted" && <p className="self-center text-xs text-[#5a6d5f]">Awaiting cooperative officer approval.</p>}{row.order.status === "confirmed" && <button onClick={() => updateStatus.mutate({ orderId: row.order.id, status: "ready" })} className="agri-ghost px-3 py-2 text-xs">Mark ready</button>}{row.order.status === "ready" && <p className="self-center text-xs text-[#5a6d5f]">Ready for the cooperative officer to complete after fulfillment and payment.</p>}<button type="button" className="agri-ghost px-3 py-2 text-xs" onClick={() => sellerArchive.mutate({ orderIds: [row.order.id], action: queueTab === "active" ? "archive" : "unarchive" })}>{queueTab === "active" ? "Archive" : "Unarchive"}</button><button type="button" className="agri-danger" onClick={() => sellerArchive.mutate({ orderIds: [row.order.id], action: "delete" })}>Delete</button><button onClick={() => updateStatus.mutate({ orderId: row.order.id, status: "cancelled" })} className="agri-danger">Cancel</button></div>}{row.order.sellerConfirmationStatus === "pending" && <SellerAvailabilityResponse orderId={row.order.id} onDone={() => { void utils.orders.sellerMine.invalidate(); void utils.orders.sellerMineCounts.invalidate(); }}/>}</div>; }) : <Empty icon={ClipboardList} title="No incoming orders" body="New buyer orders will appear here."/>}</div></div><div className="agri-card p-5 sm:p-6"><h2 className="font-display text-2xl font-bold text-[#264f37]">Quotation requests</h2><div className="mt-2 text-sm text-[#5a6d5f]">{queueTab === "archived" ? "Archived" : "Active"} · {quotationCounts.data?.active ?? 0} active / {quotationCounts.data?.archived ?? 0} archived</div><div className="mt-2 flex gap-2" role="tablist" aria-label="Quotation queue filter"><button type="button" role="tab" className="agri-ghost px-3 py-1.5 text-xs" onClick={() => setQueueTab("active")}>Active</button><button type="button" role="tab" className="agri-ghost px-3 py-1.5 text-xs" onClick={() => setQueueTab("archived")}>Archived</button></div>{quotations.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#e2e9dd] bg-[#f7faf5] px-3 py-2 text-xs text-[#4c5f52]"><label className="flex items-center gap-1.5"><input type="checkbox" checked={allQuotationsSelected} onChange={() => setSelectedQuotations(allQuotationsSelected ? new Set() : new Set(quotations.map(r => r.quotation.id)))} aria-label="Select all quotations" />Select all</label>{selectedQuotations.size > 0 && <><span className="font-semibold">{selectedQuotations.size} selected</span><button type="button" className="font-semibold text-[#a34838] hover:underline disabled:opacity-50" disabled={quotationArchive.isPending} onClick={bulkDeleteQuotations}>Delete selected</button></>}</div>}<div className="mt-5 space-y-3">{quotations.length ? quotations.map(row => <div key={row.quotation.id} className="flex items-start gap-2.5"><input type="checkbox" className="mt-2 shrink-0" checked={selectedQuotations.has(row.quotation.id)} onChange={() => toggleQuotationSelected(row.quotation.id)} aria-label={`Select quotation ${row.quotation.id}`} /><div className="min-w-0 flex-1"><QuotationResponse row={row} onRespond={(quotedPriceCents, sellerNote, status) => respond.mutate({ quotationId: row.quotation.id, quotedPriceCents, sellerNote, status })}/></div></div>) : <Empty icon={FileText} title="No quotation requests" body="Buyer quotation requests will be shown here."/>}</div></div></section></main></>;
 }
 
 function SellerVerificationWorkspace() {
@@ -981,7 +981,7 @@ function AdminUserRow({
         <p className="text-xs text-[#5a6d5f]">{user.email || "No email"}</p>
       </td>
       <td className="p-3">
-        <select className="rounded border border-[#d5e0d1] bg-white p-1.5" value={role} disabled={isDeleted} onChange={e => setRole(e.target.value)}>
+        <select aria-label={`Role for ${user.name || user.email || "user"}`} className="rounded border border-[#d5e0d1] bg-white p-1.5" value={role} disabled={isDeleted} onChange={e => setRole(e.target.value)}>
           <option value="buyer">Buyer</option>
           <option value="seller">Seller</option>
           <option value="admin" disabled={currentUserRole !== "superadmin" && user.role !== "admin"}>Officer</option>
@@ -989,14 +989,14 @@ function AdminUserRow({
         </select>
       </td>
       <td className="p-3">
-        <select className="max-w-40 rounded border border-[#d5e0d1] bg-white p-1.5" value={cooperativeId} disabled={isDeleted} onChange={e => setCooperativeId(e.target.value)}>
+        <select aria-label={`Cooperative for ${user.name || user.email || "user"}`} className="max-w-40 rounded border border-[#d5e0d1] bg-white p-1.5" value={cooperativeId} disabled={isDeleted} onChange={e => setCooperativeId(e.target.value)}>
           <option value="">None</option>
           {cooperatives.map(cooperative => <option key={cooperative.id} value={cooperative.id}>{cooperative.name}</option>)}
         </select>
         {cooperativeName && <p className="mt-1 text-xs text-[#5a6d5f]">Current: {cooperativeName}</p>}
       </td>
       <td className="p-3">
-        <select className="rounded border border-[#d5e0d1] bg-white p-1.5" value={approvalStatus} disabled={isDeleted} onChange={e => setApprovalStatus(e.target.value)}>
+        <select aria-label={`Approval status for ${user.name || user.email || "user"}`} className="rounded border border-[#d5e0d1] bg-white p-1.5" value={approvalStatus} disabled={isDeleted} onChange={e => setApprovalStatus(e.target.value)}>
           <option value="approved">Approved</option>
           <option value="pending">Pending</option>
           <option value="suspended">Suspended</option>
@@ -1124,7 +1124,7 @@ function AdminOrderCard({ orderId }: { orderId: number }) {
   const cancelOrder = () => setCancelOpen(true);
   const isRemoved = Boolean(thread?.deletedAt || thread?.archivedAt);
 
-  if (isLoading) return <div className="rounded-xl bg-[#f2f6ef] p-4 text-sm text-[#6c7c70]">Loading order #{orderId}…</div>;
+  if (isLoading) return <div className="rounded-xl bg-[#f2f6ef] p-4 text-sm text-[#5a6d5f]">Loading order #{orderId}…</div>;
   if (error || !data) return <AdminOrderDetailsQueryError
     orderId={orderId}
     message={error?.message ?? "Order details are unavailable."}
@@ -1145,7 +1145,7 @@ function AdminOrderCard({ orderId }: { orderId: number }) {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="font-bold text-[#315640]">Order #{orderId} · {data.buyer?.name || "Buyer"}</p>
-        <p className="mt-1 text-sm text-[#6c7c70]">{peso(data.order.totalCents)} · {when(data.order.createdAt)}</p>
+        <p className="mt-1 text-sm text-[#5a6d5f]">{peso(data.order.totalCents)} · {when(data.order.createdAt)}</p>
       </div>
       <Status value={data.order.status}/>
     </div>
@@ -1165,7 +1165,7 @@ function AdminOrderCard({ orderId }: { orderId: number }) {
           Payment: {data.order.paymentStatus === "paid" ? "Paid" : data.order.paymentStatus === "awaiting_verification" ? "Awaiting verification" : "Unpaid"} · {paymentMethodLabel(data.order.paymentMethod)} · {fulfillmentLabel(data.order.fulfillmentMethod)}
         </span>
       )}
-      {data.order.status === "ready" && data.payment && data.order.paymentStatus !== "paid" && (data.order.paymentMethod === "cash_pickup" || data.order.paymentMethod === "cash_delivery") && <div><p className="mb-1 text-xs text-[#6c7c70]">Record only after the full cash amount is received.</p><button type="button" className="agri-ghost px-3 py-2 text-xs" disabled={recordCashReceipt.isPending} onClick={() => recordCashReceipt.mutate({ orderId: data.order.id })}>Record cash received</button></div>}
+      {data.order.status === "ready" && data.payment && data.order.paymentStatus !== "paid" && (data.order.paymentMethod === "cash_pickup" || data.order.paymentMethod === "cash_delivery") && <div><p className="mb-1 text-xs text-[#5a6d5f]">Record only after the full cash amount is received.</p><button type="button" className="agri-ghost px-3 py-2 text-xs" disabled={recordCashReceipt.isPending} onClick={() => recordCashReceipt.mutate({ orderId: data.order.id })}>Record cash received</button></div>}
       {data.order.status === "submitted" && <button type="button" className="agri-button px-3 py-2 text-xs" disabled={updateStatus.isPending} onClick={() => updateStatus.mutate({ orderId: data.order.id, status: "confirmed" })}>Approve order</button>}
       {data.order.status === "confirmed" && <button type="button" className="agri-button px-3 py-2 text-xs" disabled={updateStatus.isPending} onClick={() => updateStatus.mutate({ orderId: data.order.id, status: "ready" })}>Mark ready</button>}
       {data.order.status === "ready" && <button type="button" className="agri-button px-3 py-2 text-xs" onClick={startCompletion}>Complete</button>}
@@ -1180,11 +1180,11 @@ function AdminOrderCard({ orderId }: { orderId: number }) {
         <button type="button" className="agri-ghost px-3 py-2 text-xs text-[#a34838]" onClick={() => setRemoveOpen(true)}>Remove from list</button>
       )}
     </div>
-    {isRemoved && <p className="mt-3 text-xs text-[#6c7c70]">This order was removed from the operational list. Its records remain preserved for accountability.</p>}
+    {isRemoved && <p className="mt-3 text-xs text-[#5a6d5f]">This order was removed from the operational list. Its records remain preserved for accountability.</p>}
     {completionOpen && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-4" onMouseDown={event => { if (event.target === event.currentTarget) setCompletionOpen(false); }}>
       <form role="dialog" aria-modal="true" aria-labelledby={`complete-order-title-${orderId}`} onSubmit={confirmCompletion} className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
         <h3 id={`complete-order-title-${orderId}`} className="font-display text-2xl font-bold text-[#264f37]">Complete order #{orderId}</h3>
-        <p className="mt-1 text-sm text-[#6c7c70]">Enter the final delivered quantity for each item. Values cannot exceed current stock.</p>
+        <p className="mt-1 text-sm text-[#5a6d5f]">Enter the final delivered quantity for each item. Values cannot exceed current stock.</p>
         <div className="mt-5 space-y-4">
           {validQuantities.map(({ item, value, error: itemError }) => {
             const productItem = items.find(row => row.item.id === item.id)!;
@@ -1192,9 +1192,9 @@ function AdminOrderCard({ orderId }: { orderId: number }) {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-bold text-[#315640]">{productItem.productName}</p>
-                  <p className="mt-1 text-xs text-[#6c7c70]">Ordered: {item.quantity} {productItem.unit} · Price: {peso(item.unitPriceCents)} per {productItem.unit}</p>
+                  <p className="mt-1 text-xs text-[#5a6d5f]">Ordered: {item.quantity} {productItem.unit} · Price: {peso(item.unitPriceCents)} per {productItem.unit}</p>
                 </div>
-                <p className="text-xs text-[#6c7c70]">Stock: {productItem.stockQty} {productItem.unit}</p>
+                <p className="text-xs text-[#5a6d5f]">Stock: {productItem.stockQty} {productItem.unit}</p>
               </div>
               <label className="field-label mt-3">Final delivered quantity
                 <div className="flex items-center gap-2">
@@ -1380,7 +1380,7 @@ function AdminOrdersPanel() {
             </button>
           )}
           {selected.size > 0 && tab === "pending" && (
-            <span className="text-[#6c7c70]">Only completed or cancelled orders can be removed.</span>
+            <span className="text-[#5a6d5f]">Only completed or cancelled orders can be removed.</span>
           )}
         </div>
       )}
@@ -1398,7 +1398,7 @@ function AdminOrdersPanel() {
           </div>
         ))}
         {!listedOrders.length && (
-          <p className="py-5 text-center text-sm text-[#6d7d70]">
+          <p className="py-5 text-center text-sm text-[#5a6d5f]">
             {tab === "pending" ? "No orders are waiting for fulfillment." : tab === "complete" ? "No completed orders yet." : "No cancelled orders."}
           </p>
         )}
@@ -1455,14 +1455,14 @@ function AdminPaymentReviewQueue() {
       <h2 className="font-display text-2xl font-bold text-[#264f37]">Online receipt verification</h2>
       <p className="mt-1 text-sm text-[#5a6d5f]">Review private receipt images before marking a payment verified or rejected.</p>
       {error ? <div className="mt-4 text-sm text-[#a34838]"><p role="alert">{error.message}</p><button type="button" className="agri-ghost mt-2 text-xs" disabled={isFetching} onClick={() => void refetch()}>Retry</button></div> : isLoading ? <Loader2 className="mx-auto my-6 animate-spin text-[#5d8a5e]"/> : proofs.length ? <div className="mt-5 space-y-4">{proofs.map(row => <article key={row.proof.id} className="rounded-xl border border-[#e3e9de] p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold text-[#315640]">Order #{row.order.id} · {peso(Number(row.order.totalCents))}</p><p className="mt-1 text-xs text-[#6d7d70]">Proof #{row.proof.id} · {row.proof.originalFileName ?? "Receipt image"}</p></div><Status value={row.proof.verificationStatus}/></div>
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold text-[#315640]">Order #{row.order.id} · {peso(Number(row.order.totalCents))}</p><p className="mt-1 text-xs text-[#5a6d5f]">Proof #{row.proof.id} · {row.proof.originalFileName ?? "Receipt image"}</p></div><Status value={row.proof.verificationStatus}/></div>
         {row.evidenceUrl ? <a href={row.evidenceUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-bold text-[#397549] underline">Open private receipt image</a> : <p className="mt-3 text-sm text-[#a34838]">{row.evidenceUnavailable ? "The private receipt is unavailable. Check Storage configuration; reject this attempt with a reason so the buyer can resubmit." : "No valid private receipt is available for this payment."}</p>}
         {row.proof.verificationStatus === "pending" && <div className="mt-4 flex flex-wrap items-end gap-3">
           <label className="field-label min-w-56 flex-1">Review note (required when rejecting)<textarea maxLength={600} className="field-control min-h-16" value={reasons[row.proof.id] ?? ""} onChange={event => setReasons(current => ({ ...current, [row.proof.id]: event.target.value }))}/></label>
           <button className="agri-button" disabled={review.isPending || !row.evidenceUrl} onClick={() => review.mutate({ proofId: row.proof.id, decision: "verified", reviewNote: reasons[row.proof.id]?.trim() || undefined })}>Verify payment</button>
           <button className="agri-ghost text-[#a34838]" disabled={review.isPending || !reasons[row.proof.id]?.trim()} onClick={() => review.mutate({ proofId: row.proof.id, decision: "rejected", reviewNote: reasons[row.proof.id]?.trim() })}>Reject proof</button>
         </div>}
-      </article>)}</div> : <p className="py-6 text-center text-sm text-[#6d7d70]">No online payments are waiting for review.</p>}
+      </article>)}</div> : <p className="py-6 text-center text-sm text-[#5a6d5f]">No online payments are waiting for review.</p>}
     </section>
     <section className="agri-card p-5 sm:p-6">
       <h2 className="font-display text-2xl font-bold text-[#264f37]">Cash awaiting confirmation</h2>
@@ -1470,10 +1470,10 @@ function AdminPaymentReviewQueue() {
       {isLoading ? <Loader2 className="mx-auto my-6 animate-spin text-[#5d8a5e]"/> : cashAwaitingReceived.length ? <div className="mt-5 space-y-3">{cashAwaitingReceived.map(order => <article key={order.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e3e9de] p-4">
         <div>
           <p className="font-bold text-[#315640]">Order #{order.id} · {peso(Number(order.totalCents))}</p>
-          <p className="mt-1 text-xs text-[#6d7d70]">{fulfillmentLabel(order.fulfillmentMethod)} · {paymentMethodLabel(order.paymentMethod)} · {formatEnumLabel(order.status)}</p>
+          <p className="mt-1 text-xs text-[#5a6d5f]">{fulfillmentLabel(order.fulfillmentMethod)} · {paymentMethodLabel(order.paymentMethod)} · {formatEnumLabel(order.status)}</p>
         </div>
         <button type="button" className="agri-button text-sm" disabled={recordCash.isPending} onClick={() => recordCash.mutate({ orderId: order.id })}>Record cash received</button>
-      </article>)}</div> : <p className="py-6 text-center text-sm text-[#6d7d70]">No cash orders are waiting to be marked received.</p>}
+      </article>)}</div> : <p className="py-6 text-center text-sm text-[#5a6d5f]">No cash orders are waiting to be marked received.</p>}
     </section>
   </div>;
 }
@@ -1592,7 +1592,7 @@ function AdminSystemPaymentsPanel() {
                 <div>
                   <p className="font-bold text-[#315640]">{account.label}{account.isActive ? " · Active" : ""}</p>
                   <p className="mt-1 text-sm text-[#5f7264]">{account.accountName} · {account.accountNumber}</p>
-                  {account.instructions && <p className="mt-2 text-xs text-[#6d7d70]">{account.instructions}</p>}
+                  {account.instructions && <p className="mt-2 text-xs text-[#5a6d5f]">{account.instructions}</p>}
                 </div>
                 {account.qrImageUrl ? <img src={account.qrImageUrl} alt="" className="h-20 w-20 rounded-lg border border-[#e2e9dd] object-contain" /> : <div className="grid h-20 w-20 place-items-center rounded-lg bg-[#edf3e9] text-[#82987a]"><QrCode /></div>}
               </div>
@@ -1606,7 +1606,7 @@ function AdminSystemPaymentsPanel() {
               </div>
             </article>
           ))}
-          {!accountsQuery.isLoading && !accounts.some(account => !account.archivedAt) && <p className="py-4 text-center text-sm text-[#6d7d70]">No online account yet.</p>}
+          {!accountsQuery.isLoading && !accounts.some(account => !account.archivedAt) && <p className="py-4 text-center text-sm text-[#5a6d5f]">No online account yet.</p>}
         </div>
       </section>
       <AdminPaymentReviewQueue />
@@ -1636,7 +1636,7 @@ function AdminProfileVerificationQueue() {
       : isLoading ? <Loader2 className="mx-auto my-6 animate-spin text-[#5d8a5e]"/>
         : queue.length ? <div className="mt-5 space-y-4">{queue.map(row => <article key={row.submissionId} className="rounded-xl border border-[#e3e9de] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><p className="font-bold text-[#315640]">{row.name || "Unnamed applicant"} · User #{row.userId}</p><p className="mt-1 text-xs capitalize text-[#6d7d70]">{row.role} · Cooperative {row.cooperativeId ?? "unassigned"} · Submitted {when(row.submittedAt)}</p></div>
+            <div><p className="font-bold text-[#315640]">{row.name || "Unnamed applicant"} · User #{row.userId}</p><p className="mt-1 text-xs capitalize text-[#5a6d5f]">{row.role} · Cooperative {row.cooperativeId ?? "unassigned"} · Submitted {when(row.submittedAt)}</p></div>
             <Status value="pending"/>
           </div>
           <dl className="mt-3 grid gap-2 rounded-lg bg-[#f5f7f3] p-3 text-sm sm:grid-cols-2">
@@ -1653,7 +1653,7 @@ function AdminProfileVerificationQueue() {
             <button type="button" className="agri-ghost text-[#a34838]" disabled={review.isPending || !reasons[row.submissionId]?.trim()} onClick={() => review.mutate({ submissionId: row.submissionId, decision: "rejected", note: reasons[row.submissionId]?.trim() })}>Reject</button>
           </div>
         </article>)}</div>
-          : <p className="py-6 text-center text-sm text-[#6d7d70]">No profiles are waiting for review.</p>}
+          : <p className="py-6 text-center text-sm text-[#5a6d5f]">No profiles are waiting for review.</p>}
   </section>;
 }
 
@@ -1680,7 +1680,7 @@ function RoleConflictsPanel() {
           <button type="button" className="agri-ghost px-3 py-2 text-xs" disabled={reconcile.isPending} onClick={() => reconcile.mutate({ userId: row.userId, prefer: "profile" })}>Override app with profile role</button>
         </div>
       </div>)}</div>
-      : <p className="mt-4 text-sm text-[#6d7d70]">No role conflicts detected.</p>}
+      : <p className="mt-4 text-sm text-[#5a6d5f]">No role conflicts detected.</p>}
   </section>;
 }
 
@@ -1854,7 +1854,7 @@ function CooperativesAdminPanel({ canCreateCooperative }: { canCreateCooperative
         </div>
       </form>}
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Cooperatives table">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-[#e2e9dd] text-xs uppercase text-[#5a6d5f]">
             <tr>
@@ -1869,7 +1869,7 @@ function CooperativesAdminPanel({ canCreateCooperative }: { canCreateCooperative
             {visibleCooperatives.map(row => (
               <tr key={row.id} className={`border-t border-[#edf0e9] ${row.deletedAt ? "opacity-70" : ""}`}>
                 <td className="py-2 font-semibold text-[#315640]">{row.name}{row.deletedAt ? " (deleted)" : ""}</td>
-                <td className="py-2 text-[#65766b]">{[row.address, row.location].filter(Boolean).join(" · ")}</td>
+                <td className="py-2 text-[#5a6d5f]">{[row.address, row.location].filter(Boolean).join(" · ")}</td>
                 <td className="px-4 py-2 text-center">{row.sellerCount}</td>
                 <td className="px-4 py-2 text-center">{row.listingCount}</td>
                 <td className="py-2 text-right">
@@ -1914,7 +1914,7 @@ function CooperativesAdminPanel({ canCreateCooperative }: { canCreateCooperative
           </tbody>
         </table>
         {!manageQuery.isLoading && !visibleCooperatives.length && (
-          <p className="py-4 text-sm text-[#6d7d70]">{showDeleted ? "No cooperatives to show." : "No active cooperatives yet."}</p>
+          <p className="py-4 text-sm text-[#5a6d5f]">{showDeleted ? "No cooperatives to show." : "No active cooperatives yet."}</p>
         )}
       </div>
     </section>
@@ -2029,14 +2029,14 @@ function OfficerCooperativePanel() {
       {manageQuery.isLoading && <Loader2 className="mx-auto my-6 animate-spin text-[#5d8a5e]" />}
       {manageQuery.error && <p role="alert" className="mt-3 text-sm text-[#a34838]">{manageQuery.error.message}</p>}
       {!manageQuery.isLoading && !cooperative && (
-        <p className="mt-4 text-sm text-[#6d7d70]">No cooperative is assigned to your account yet.</p>
+        <p className="mt-4 text-sm text-[#5a6d5f]">No cooperative is assigned to your account yet.</p>
       )}
       {cooperative && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl bg-[#f2f6ef] p-4 sm:col-span-2">
             <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Cooperative</p>
             <p className="mt-1 font-bold text-[#315640]">{cooperative.name}</p>
-            <p className="mt-1 text-sm text-[#65766b]">{[cooperative.address, cooperative.location].filter(Boolean).join(" · ")}</p>
+            <p className="mt-1 text-sm text-[#5a6d5f]">{[cooperative.address, cooperative.location].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="rounded-xl border border-[#e2e9dd] bg-white p-4 sm:col-span-2">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -2161,7 +2161,7 @@ function MemberManagementPanel({ scope }: { scope: "buyer" | "seller" }) {
           Add account
         </button>
       </div>
-      <div className="overflow-x-auto border-t border-[#e3e9de]">
+      <div className="overflow-x-auto border-t border-[#e3e9de]" tabIndex={0} role="region" aria-label="Members table">
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="bg-[#f1f6ee] text-xs uppercase tracking-wide text-[#5a6d5f]">
             <tr>
@@ -2196,7 +2196,7 @@ function MemberManagementPanel({ scope }: { scope: "buyer" | "seller" }) {
           </tbody>
         </table>
         {!visibleUsers.length && (
-          <p className="p-8 text-center text-sm text-[#6d7d70]">
+          <p className="p-8 text-center text-sm text-[#5a6d5f]">
             {`No ${scope} accounts are available yet.`}
           </p>
         )}
@@ -2487,7 +2487,7 @@ function AdminDashboard() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-bold text-[#315640]">{row.productName}</p>
-                <p className="mt-1 text-xs text-[#6d7d70]">
+                <p className="mt-1 text-xs text-[#5a6d5f]">
                   {row.quotation.requestedQty} {row.unit} · {row.buyerName || "Buyer"} · Request #{row.quotation.id}
                 </p>
               </div>
@@ -2498,7 +2498,7 @@ function AdminDashboard() {
             )}
           </article>
         ))}
-        {!overview?.quotations.length && <p className="py-5 text-center text-sm text-[#6d7d70]">No quotation requests are recorded for this scope.</p>}
+        {!overview?.quotations.length && <p className="py-5 text-center text-sm text-[#5a6d5f]">No quotation requests are recorded for this scope.</p>}
       </div>
     </section>
   );
@@ -2515,7 +2515,7 @@ function AdminDashboard() {
                     <div key={product.id} className="min-w-0 rounded-2xl border border-[#e2e9dd] p-4">
                       <p className="break-words font-display text-xl font-bold text-[#28523a]">{product.name}</p>
                       <p className="mt-1 break-words text-xs text-[#4c5f52]">{listingIdentity(product, (product.sellerId != null ? sellerNames.get(product.sellerId) : undefined))}</p>
-                      <p className="mt-1 text-xs text-[#6d7d70]">{product.category}</p>
+                      <p className="mt-1 text-xs text-[#5a6d5f]">{product.category}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button className="agri-button px-3 py-2 text-xs" onClick={() => reviewProduct.mutate({ productId: product.id, decision: "approved" })}>Approve</button>
                         <button className="agri-ghost px-3 py-2 text-xs text-[#a34838]" onClick={() => { setRejectingProductId(product.id); setRejectionReason(""); }}>Reject</button>
@@ -2538,7 +2538,7 @@ function AdminDashboard() {
                       )}
                     </div>
                   ))}
-                  {!pendingProducts.length && <p className="col-span-full py-6 text-center text-sm text-[#6d7d70]">No products are waiting for review.</p>}
+                  {!pendingProducts.length && <p className="col-span-full py-6 text-center text-sm text-[#5a6d5f]">No products are waiting for review.</p>}
                 </div>
                 <div className="border-t border-[#e3e9de] p-5 sm:p-6">
                   <h3 className="font-display text-xl font-bold text-[#264f37]">All listings</h3>
@@ -2571,7 +2571,7 @@ function AdminDashboard() {
                         <div className="min-w-0">
                           <p className="break-words font-bold text-[#315640]">{product.name}</p>
                           <p className="mt-0.5 break-words text-xs text-[#4c5f52]">{listingIdentity(product, (product.sellerId != null ? sellerNames.get(product.sellerId) : undefined))}</p>
-                          <p className="text-xs text-[#6d7d70]">{formatCombinedEnumLabels(product.status, product.verificationStatus)} · {product.deletedAt ? "Deleted" : formatEnumLabel(product.visibility)}</p>
+                          <p className="text-xs text-[#5a6d5f]">{formatCombinedEnumLabels(product.status, product.verificationStatus)} · {product.deletedAt ? "Deleted" : formatEnumLabel(product.visibility)}</p>
                           {!product.deletedAt && (
                             <div className="mt-2 grid gap-2">
                               <label className="grid min-w-0 gap-1 text-xs text-[#4c5f52]">
@@ -2617,7 +2617,7 @@ function AdminDashboard() {
                             </button>
                           )}
                           {product.deletedAt ? (
-                            <span className="text-xs font-bold text-[#6d7d70]">Deleted</span>
+                            <span className="text-xs font-bold text-[#5a6d5f]">Deleted</span>
                           ) : (
                             <button
                               type="button"
@@ -2634,7 +2634,7 @@ function AdminDashboard() {
                         </div>
                       </div>
                     ))}
-                    {!managedListings.length && <p className="col-span-full py-4 text-center text-sm text-[#6d7d70]">No listings to manage.</p>}
+                    {!managedListings.length && <p className="col-span-full py-4 text-center text-sm text-[#5a6d5f]">No listings to manage.</p>}
                   </div>
                 </div>
               </section>
@@ -2698,7 +2698,7 @@ function AdminDashboard() {
                       </tbody>
                     </table>
                     {!overview?.users.filter(row => !row.user.deletedAt).length && (
-                      <p className="p-8 text-center text-sm text-[#6d7d70]">
+                      <p className="p-8 text-center text-sm text-[#5a6d5f]">
                         {"No user accounts are available yet."}
                       </p>
                     )}

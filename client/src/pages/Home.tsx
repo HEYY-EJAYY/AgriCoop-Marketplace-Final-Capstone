@@ -145,7 +145,7 @@ export default function Home() {
                     <Icon size={21} aria-hidden />
                   </span>
                   <h3 className="mt-5 font-display text-xl font-bold text-[#214b35]">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#627266]">{body}</p>
+                  <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">{body}</p>
                 </article>
               ))}
             </div>
@@ -171,7 +171,7 @@ export default function Home() {
                 <div key={role} className="rounded-2xl border border-[#d9e5d3] bg-[#fffdf8] p-5">
                   <BadgeCheck className="text-[#3f5f28]" size={20} aria-hidden />
                   <h3 className="mt-3 font-bold text-[#28543b]">{role}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#627266]">{body}</p>
+                  <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">{body}</p>
                 </div>
               ))}
             </div>
@@ -199,7 +199,7 @@ export default function Home() {
             </div>
             <div className="rounded-2xl border border-[#d9e5d3] bg-[#f5f9f1] p-6">
               <h3 className="font-display text-xl font-bold text-[#214b35]">Interested in joining?</h3>
-              <p className="mt-2 text-sm leading-6 text-[#627266]">
+              <p className="mt-2 text-sm leading-6 text-[#5a6d5f]">
                 Contact our team to discuss onboarding your cooperative.
               </p>
               <div className="mt-5 flex flex-col gap-3">

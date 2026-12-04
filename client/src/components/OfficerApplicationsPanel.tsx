@@ -183,7 +183,7 @@ export function OfficerApplicationsPanel() {
               <div className="flex flex-wrap justify-between gap-2">
                 <div>
                   <p className="font-bold text-[#315640]">{row.fullName}</p>
-                  <p className="text-xs text-[#6d7d70]">{row.email} · {row.contactNumber ?? "no contact"} · {row.cooperativeName}</p>
+                  <p className="text-xs text-[#5a6d5f]">{row.email} · {row.contactNumber ?? "no contact"} · {row.cooperativeName}</p>
                   <p className="mt-1 text-sm text-[#45614e]">{row.positionTitle}{row.idType ? ` · ${row.idType.replace(/_/g, " ")}` : ""}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -207,13 +207,13 @@ export function OfficerApplicationsPanel() {
             </div>
           </article>
         ))}
-        {active.kind === "requests" && !visibleRequests.length && <p className="py-6 text-center text-sm text-[#6d7d70]">No pending OfficerAdmin applications.</p>}
+        {active.kind === "requests" && !visibleRequests.length && <p className="py-6 text-center text-sm text-[#5a6d5f]">No pending OfficerAdmin applications.</p>}
         {active.kind === "cooperative" && visibleOfficers.map(row => (
           <article key={row.user.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e2e9dd] p-4">
             <input type="checkbox" checked={selected.has(`user-${row.user.id}`)} onChange={() => toggle(`user-${row.user.id}`)} aria-label={`Select ${row.user.name || row.user.email}`} />
             <div className="min-w-0 flex-1">
               <p className="font-bold text-[#315640]">{row.user.name || "Unnamed"}{row.user.deletedAt ? " (deleted)" : ""}</p>
-              <p className="text-xs text-[#6d7d70]">{row.user.email || "No email"} · {row.cooperativeName || "No cooperative"}</p>
+              <p className="text-xs text-[#5a6d5f]">{row.user.email || "No email"} · {row.cooperativeName || "No cooperative"}</p>
             </div>
             <span className="rounded-full bg-[#eef5ea] px-2 py-1 text-xs font-bold text-[#4d784c]">{row.user.approvalStatus}</span>
             <div className="flex flex-wrap gap-2">
@@ -229,7 +229,7 @@ export function OfficerApplicationsPanel() {
             </div>
           </article>
         ))}
-        {active.kind === "cooperative" && !visibleOfficers.length && <p className="py-6 text-center text-sm text-[#6d7d70]">No OfficerAdmins are assigned to this cooperative.</p>}
+        {active.kind === "cooperative" && !visibleOfficers.length && <p className="py-6 text-center text-sm text-[#5a6d5f]">No OfficerAdmins are assigned to this cooperative.</p>}
       </div>
       <ConfirmDialog
         open={deleteRequest !== null}

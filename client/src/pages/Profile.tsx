@@ -226,7 +226,7 @@ export default function Profile() {
                   />
                   <label className="field-label">Reason for joining or changing cooperatives<textarea required maxLength={600} className="field-control min-h-20" value={associationReason} onChange={event => setAssociationReason(event.target.value)} /></label>
                   {pendingAssociation && (
-                    <p className="text-sm text-[#65766b]" role="status">
+                    <p className="text-sm text-[#5a6d5f]" role="status">
                       You already have a pending request for {pendingAssociation.cooperativeName}. Wait for a decision before submitting another.
                     </p>
                   )}
@@ -234,7 +234,7 @@ export default function Profile() {
                     <p className="text-sm text-[#a34838]" role="alert">Suspended Sellers cannot request a cooperative change. Contact an Admin for help.</p>
                   )}
                   {sellerCoop.cooperativeId === user.cooperativeId && user.cooperativeId != null && !pendingAssociation && (
-                    <p className="text-sm text-[#65766b]" role="status">You are already assigned to this cooperative. Choose a different active cooperative.</p>
+                    <p className="text-sm text-[#5a6d5f]" role="status">You are already assigned to this cooperative. Choose a different active cooperative.</p>
                   )}
                   <button
                     type="button"
