@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { RealtimeInvalidator } from "./lib/useRealtimeInvalidation";
+import { RouteTitle } from "./lib/pageTitle";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { PageFrame, marketingShellClass } from "@/components/AgriShell";
 import Home from "@/pages/Home";
@@ -74,6 +75,7 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <RealtimeInvalidator/>
+          <RouteTitle/>
           <Toaster richColors position="top-right" closeButton toastOptions={{ closeButtonAriaLabel: "Dismiss notification" }}/>
           <Router/>
         </TooltipProvider>

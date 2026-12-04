@@ -1038,10 +1038,10 @@ describe.skipIf(!testDatabaseUrl)("RLS and concurrency against TEST_DATABASE_URL
               select agricoop_app.can_review_profile_verification_user(${sellerAId}) as allowed
             `;
             expect(canReview.allowed).toBe(false);
-            const [publicRole] = await tx`select public.get_my_role() as role`;
+            const [publicRole] = await tx`select agricoop_private.get_my_role() as role`;
             expect(publicRole.role).toBeNull();
             const [profileVisible] = await tx`
-              select public.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
+              select agricoop_private.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
             `;
             expect(profileVisible.visible).toBe(false);
           });
@@ -1068,28 +1068,28 @@ describe.skipIf(!testDatabaseUrl)("RLS and concurrency against TEST_DATABASE_URL
           }, "42501");
         }
         await asAuth(adminAuth, async () => {
-          const [role] = await tx`select public.get_my_role() as role`;
+          const [role] = await tx`select agricoop_private.get_my_role() as role`;
           expect(role.role).toBe("coop_officer");
           const [visibility] = await tx`
-            select public.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
+            select agricoop_private.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
           `;
           expect(visibility.visible).toBe(true);
         });
         await asAuth(deletedAdminAuth, async () => {
-          const [role] = await tx`select public.get_my_role() as role`;
+          const [role] = await tx`select agricoop_private.get_my_role() as role`;
           expect(role.role).toBeNull();
           const [visibility] = await tx`
-            select public.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
+            select agricoop_private.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
           `;
           expect(visibility.visible).toBe(false);
           const [selfVisibility] = await tx`
-            select public.agricoop_profile_visible(${deletedAdminAuth}::uuid) as visible
+            select agricoop_private.agricoop_profile_visible(${deletedAdminAuth}::uuid) as visible
           `;
           expect(selfVisibility.visible).toBe(false);
         });
         await asAuth(sellerAAuth, async () => {
           const [selfVisibility] = await tx`
-            select public.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
+            select agricoop_private.agricoop_profile_visible(${sellerAAuth}::uuid) as visible
           `;
           expect(selfVisibility.visible).toBe(true);
         });
