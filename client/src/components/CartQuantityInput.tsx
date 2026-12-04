@@ -101,7 +101,7 @@ export function CartQuantityInput({
           }
         }}
       />
-      <span className="text-xs font-bold text-[#66806b]">{unit}</span>
+      <span className="text-xs font-bold text-[#55705a]">{unit}</span>
       <button
         type="button"
         className="grid h-6 w-6 place-items-center rounded bg-white font-bold"

@@ -146,7 +146,7 @@ export default function Messages() {
                           {pinned && <Pin size={12} />}
                           {row.conversation.subject}
                         </p>
-                        <p className="mt-1 text-xs text-[#718074]">
+                        <p className="mt-1 text-xs text-[#5a6d5f]">
                           {row.conversation.orderId ? `Order #${row.conversation.orderId} · ` : ""}
                           {row.productName ? `${row.productName} · ` : ""}
                           {formatDateTimeManila(row.conversation.updatedAt)}

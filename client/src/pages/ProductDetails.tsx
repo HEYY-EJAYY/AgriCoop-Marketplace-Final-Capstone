@@ -73,10 +73,10 @@ export default function ProductDetails() {
   return (
     <PageFrame>
     <main className={`${shellContainerClass} py-8`}>
-      <nav className="mb-5 text-xs font-bold text-[#66806b]" aria-label="Breadcrumb">
-        <Link href="/" className="no-underline hover:text-[#1f5a3c]">Home</Link>
+      <nav className="mb-5 text-xs font-bold text-[#55705a]" aria-label="Breadcrumb">
+        <Link href="/" className="inline-flex min-h-6 items-center no-underline hover:text-[#1f5a3c]">Home</Link>
         <span className="mx-2">/</span>
-        <Link href="/marketplace" className="no-underline hover:text-[#1f5a3c]">Marketplace</Link>
+        <Link href="/marketplace" className="inline-flex min-h-6 items-center no-underline hover:text-[#1f5a3c]">Marketplace</Link>
         <span className="mx-2">/</span>
         <span className="text-[#214b35]">{product.name}</span>
       </nav>
@@ -104,16 +104,16 @@ export default function ProductDetails() {
           <p className="mt-3 text-lg font-semibold text-[#57715e]">Variety: {product.variety}</p>
           <p className="mt-5 whitespace-pre-wrap leading-7 text-[#66766b]">{product.description}</p>
           <div className="mt-7 grid gap-4 rounded-2xl bg-[#f2f6ef] p-5 sm:grid-cols-2">
-            <div><p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Price</p><p className="mt-1 font-display text-2xl font-bold text-[#1d5639]">{peso(product.priceCents)} <span className="font-sans text-sm">per {product.unit}</span></p></div>
-            <div><p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Available stock</p><p className="mt-1 font-display text-2xl font-bold text-[#1d5639]">{product.stockQty} {product.unit}</p></div>
-            <div><p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Minimum order</p><p className="mt-1 font-display text-2xl font-bold text-[#1d5639]">{product.minOrderQty} {product.unit}</p></div>
-            <div><p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Seller</p><p className="mt-1 font-bold text-[#315640]">{sellerName || "Verified seller"}</p><p className="text-sm text-[#718174]">{cooperativeName || "Individual seller"}</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Price</p><p className="mt-1 font-display text-2xl font-bold text-[#1d5639]">{peso(product.priceCents)} <span className="font-sans text-sm">per {product.unit}</span></p></div>
+            <div><p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Available stock</p><p className="mt-1 font-display text-2xl font-bold text-[#1d5639]">{product.stockQty} {product.unit}</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Minimum order</p><p className="mt-1 font-display text-2xl font-bold text-[#1d5639]">{product.minOrderQty} {product.unit}</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Seller</p><p className="mt-1 font-bold text-[#315640]">{sellerName || "Verified seller"}</p><p className="text-sm text-[#5a6d5f]">{cooperativeName || "Individual seller"}</p></div>
           </div>
           <div className="mt-7 hidden gap-3 sm:flex">
             <Link href="/marketplace#order" className={`agri-button inline-flex min-h-11 flex-1 justify-center text-sm no-underline ${outOfStock ? "pointer-events-none opacity-50" : ""}`}><Package size={16}/> Add via marketplace basket</Link>
             <Link href="/marketplace" className={`agri-ghost inline-flex min-h-11 flex-1 justify-center text-sm no-underline ${outOfStock ? "pointer-events-none opacity-50" : ""}`}><ShoppingBag size={16}/> Buy from listings</Link>
           </div>
-          <p className="mt-3 text-xs leading-5 text-[#6a796e]">Orders are prepared in the marketplace basket so quantity rules and single-seller bulk constraints stay consistent.</p>
+          <p className="mt-3 text-xs leading-5 text-[#5a6d5f]">Orders are prepared in the marketplace basket so quantity rules and single-seller bulk constraints stay consistent.</p>
         </div>
       </article>
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-[#dce4d6] bg-[#fffdf8]/97 p-3 backdrop-blur sm:hidden">

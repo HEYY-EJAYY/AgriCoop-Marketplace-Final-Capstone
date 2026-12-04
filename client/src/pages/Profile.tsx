@@ -207,7 +207,7 @@ export default function Profile() {
           <div className="grid w-full gap-6">
             <section className="agri-card w-full p-5 sm:p-6">
               <h2 className="font-display text-xl font-bold text-[#264f37]">Cooperative</h2>
-              <p className="mt-1 text-sm text-[#6a796e]">
+              <p className="mt-1 text-sm text-[#5a6d5f]">
                 {user.role === "seller"
                   ? "Request a different cooperative. An officer must approve before assignments change."
                   : "Your linked cooperative (read-only here)."}
@@ -273,7 +273,7 @@ export default function Profile() {
             </section>
             <section className="agri-card w-full p-5 sm:p-6">
               <h2 className="font-display text-xl font-bold text-[#264f37]">Change password</h2>
-              <p className="mt-1 text-sm text-[#6a796e]">Leave blank to keep your current password.</p>
+              <p className="mt-1 text-sm text-[#5a6d5f]">Leave blank to keep your current password.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="field-label" htmlFor="profile-new-password">New password</label>

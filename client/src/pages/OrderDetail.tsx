@@ -324,14 +324,14 @@ export default function OrderDetail() {
         description="Who is involved, what was ordered, how payment works, and when status changed."
       />
       <main className={`${shellContainerClass} py-8`}>
-        <nav className="mb-5 text-xs font-bold text-[#66806b]" aria-label="Breadcrumb">
+        <nav className="mb-5 text-xs font-bold text-[#55705a]" aria-label="Breadcrumb">
           <Link href="/dashboard" className="no-underline hover:text-[#1f5a3c]">Dashboard</Link>
           <span className="mx-2">/</span>
           <span className="text-[#214b35]">Order #{order.id}</span>
         </nav>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-[#6a796e]">
+          <p className="text-sm text-[#5a6d5f]">
             Placed {formatDateTimeManila(order.createdAt)} · {peso(order.totalCents)}
           </p>
           <div className="flex items-center gap-2">
@@ -351,27 +351,27 @@ export default function OrderDetail() {
 
         <section className="agri-card p-5 sm:p-6">
           <h2 className="font-display text-2xl font-bold text-[#264f37]">Who</h2>
-          <p className="mt-1 text-sm text-[#6a796e]">Buyer, seller, cooperative, and delivery or pickup address.</p>
+          <p className="mt-1 text-sm text-[#5a6d5f]">Buyer, seller, cooperative, and delivery or pickup address.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Buyer</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Buyer</p>
               <p className="mt-1 font-bold text-[#315640]">{buyer?.name || "Buyer"}</p>
               {buyer?.email && <p className="mt-1 text-sm text-[#65766b]">{buyer.email}</p>}
               <p className="text-sm text-[#65766b]">{buyer?.contactNumber || buyer?.phone || "No phone on file"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Seller</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Seller</p>
               <p className="mt-1 font-bold text-[#315640]">{seller?.name || "Farm seller"}</p>
               {seller?.email && <p className="mt-1 text-sm text-[#65766b]">{seller.email}</p>}
               <p className="text-sm text-[#65766b]">{seller?.contactNumber || seller?.phone || "No phone on file"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Cooperative</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Cooperative</p>
               <p className="mt-1 font-bold text-[#315640]">{cooperative?.name || "Individual / unassigned"}</p>
               <p className="mt-1 text-sm text-[#65766b]">{cooperative?.location || "Location not listed"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Address</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Address</p>
               <p className="mt-1 text-sm leading-6 text-[#45614e]">
                 {buyer?.address || seller?.address || "No address on file for this order."}
               </p>
@@ -381,7 +381,7 @@ export default function OrderDetail() {
 
         <section className="mt-8 agri-card p-5 sm:p-6">
           <h2 className="font-display text-2xl font-bold text-[#264f37]">What</h2>
-          <p className="mt-1 text-sm text-[#6a796e]">Line items included in this order.</p>
+          <p className="mt-1 text-sm text-[#5a6d5f]">Line items included in this order.</p>
           <ul className="mt-5 space-y-3">
             {items.map(row => {
               const name = row.productName || "Product";
@@ -399,7 +399,7 @@ export default function OrderDetail() {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-[#315640]">{name}</p>
                     {row.item.fulfillmentType && <FulfillmentBadge type={row.item.fulfillmentType} className="mt-1" />}
-                    <p className="mt-1 text-sm text-[#6a796e]">
+                    <p className="mt-1 text-sm text-[#5a6d5f]">
                       {row.item.quantity} {row.unit || "unit"} · {peso(row.item.unitPriceCents)} each
                     </p>
                     <p className="mt-1 font-display text-lg font-bold text-[#1d5639]">
@@ -433,7 +433,7 @@ export default function OrderDetail() {
               {pickupDetails.instructions && <p className="mt-1">Instructions: {pickupDetails.instructions}</p>}
               {pickupDetails.operatingHours && <p className="mt-1">Hours: {pickupDetails.operatingHours}</p>}
               {pickupDetails.capturedAt && (
-                <p className="mt-1 text-xs text-[#718174]">Saved when the order was placed · {formatDateTimeManila(pickupDetails.capturedAt)}</p>
+                <p className="mt-1 text-xs text-[#5a6d5f]">Saved when the order was placed · {formatDateTimeManila(pickupDetails.capturedAt)}</p>
               )}
             </div>
           )}
@@ -441,18 +441,18 @@ export default function OrderDetail() {
 
         <section className="mt-8 agri-card p-5 sm:p-6">
           <h2 className="font-display text-2xl font-bold text-[#264f37]">How</h2>
-          <p className="mt-1 text-sm text-[#6a796e]">Fulfillment and payment for this order.</p>
+          <p className="mt-1 text-sm text-[#5a6d5f]">Fulfillment and payment for this order.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Fulfillment</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Fulfillment</p>
               <p className="mt-1 font-bold text-[#315640]">{fulfillmentLabel(fulfillment)}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Payment method</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Payment method</p>
               <p className="mt-1 font-bold text-[#315640]">{paymentMethodLabel(paymentMethod)}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Payment status</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Payment status</p>
               <p className="mt-1 font-bold text-[#315640]">{paymentStatusLabel(paymentStatus)}</p>
               {showWaitingForConfirmation && (
                 <p className="mt-2 text-sm font-bold text-[#315640]">Waiting for payment confirmation</p>
@@ -467,7 +467,7 @@ export default function OrderDetail() {
                 {paymentOption.accountName ? ` · ${paymentOption.accountName}` : ""}
                 {paymentOption.accountNumber ? ` · ${paymentOption.accountNumber}` : ""}
               </p>
-              <p className="mt-1 text-xs text-[#718174]">
+              <p className="mt-1 text-xs text-[#5a6d5f]">
                 The QR/account details shown here are the cooperative payment option recorded for this order.
               </p>
             </div>
@@ -477,13 +477,13 @@ export default function OrderDetail() {
               View payment receipt
             </a>
           ) : (
-            <p className="mt-4 text-sm text-[#6a796e]">No payment receipt is attached to this order yet.</p>
+            <p className="mt-4 text-sm text-[#5a6d5f]">No payment receipt is attached to this order yet.</p>
           )}
         </section>
 
         <section className="mt-8 agri-card p-5 sm:p-6">
           <h2 className="font-display text-2xl font-bold text-[#264f37]">When</h2>
-          <p className="mt-1 text-sm text-[#6a796e]">Order placed and later status or payment updates.</p>
+          <p className="mt-1 text-sm text-[#5a6d5f]">Order placed and later status or payment updates.</p>
           <p className="mt-4 text-sm font-bold text-[#315640]">Placed {formatDateTimeManila(order.createdAt)}</p>
           <ol className="mt-4 space-y-3">
             {history.length ? history.map((row, index) => (
@@ -504,7 +504,7 @@ export default function OrderDetail() {
 
         <section className="mt-8 agri-card p-5 sm:p-6">
           <h2 className="font-display text-2xl font-bold text-[#264f37]">Actions</h2>
-          <p className="mt-1 text-sm text-[#6a796e]">Actions available for your role on this order.</p>
+          <p className="mt-1 text-sm text-[#5a6d5f]">Actions available for your role on this order.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {showRecordCash && (
               <button
@@ -555,7 +555,7 @@ export default function OrderDetail() {
               </div>
             )}
             {!showRecordCash && !showReviewProof && (
-              <p className="text-sm text-[#6a796e]">
+              <p className="text-sm text-[#5a6d5f]">
                 {paymentStatusLabel(paymentStatus)}
                 {!canRecordCash && !canReviewProof
                   ? " · Payment actions are not available in this build."

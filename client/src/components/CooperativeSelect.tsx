@@ -279,7 +279,7 @@ export function CooperativeSelect({
                       onClick={() => pickExisting(row.id)}
                     >
                       <span className="font-semibold text-[#315640]">{row.name}</span>
-                      <span className="mt-0.5 block text-xs text-[#6a796e]">
+                      <span className="mt-0.5 block text-xs text-[#5a6d5f]">
                         {[row.address, row.location].filter(Boolean).join(" · ")}
                       </span>
                     </button>

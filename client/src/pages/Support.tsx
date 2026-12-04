@@ -195,7 +195,7 @@ export default function Support() {
               className="agri-card p-5"
             >
               <h2 className="font-display text-xl font-bold text-[#264f37]">New inquiry</h2>
-              <p className="mt-1 text-xs text-[#718074]">Platform help only — not for messaging sellers about an order.</p>
+              <p className="mt-1 text-xs text-[#5a6d5f]">Platform help only — not for messaging sellers about an order.</p>
               <label className="field-label mt-4">
                 Subject
                 <input required maxLength={180} className="field-control" value={subject} onChange={event => setSubject(event.target.value)} placeholder="e.g. Account access" />
@@ -216,7 +216,7 @@ export default function Support() {
                   Select all
                 </label>
               </div>
-              <p className="border-b border-[#e3e9de] px-4 pb-3 text-xs text-[#718074]">Admins can see and reply to platform inquiries.</p>
+              <p className="border-b border-[#e3e9de] px-4 pb-3 text-xs text-[#5a6d5f]">Admins can see and reply to platform inquiries.</p>
               {threadsQuery.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" /> : threads.length ? (
                 <div>
                   {threads.map(row => {
@@ -242,7 +242,7 @@ export default function Support() {
                             {pinned && <Pin size={12} />}
                             {row.conversation.subject}
                           </p>
-                          <p className="mt-1 text-xs text-[#718074]">
+                          <p className="mt-1 text-xs text-[#5a6d5f]">
                             {row.ownerName || "Member"} · {formatDateTimeManila(row.conversation.updatedAt)}
                           </p>
                         </button>

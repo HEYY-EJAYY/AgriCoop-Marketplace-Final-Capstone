@@ -29,7 +29,7 @@ export default function AuditLogs() {
     <div className={`${shellContainerClass} space-y-6`}>
       <div>
         <h1 className="font-display text-2xl font-bold text-[#264f37]">Security &amp; audit logs</h1>
-        <p className="mt-1 text-sm text-[#6a796e]">{user.role === "superadmin"
+        <p className="mt-1 text-sm text-[#5a6d5f]">{user.role === "superadmin"
           ? "Platform-wide append-only activity for SuperAdmin review."
           : "Cooperative-scoped append-only activity for your assigned cooperative."}</p>
       </div>
@@ -59,7 +59,7 @@ export default function AuditLogs() {
       ) : query.data?.items.length ? (
         <div className="agri-card overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-[#f1f6ee] text-xs uppercase tracking-wide text-[#718174]">
+            <thead className="bg-[#f1f6ee] text-xs uppercase tracking-wide text-[#5a6d5f]">
               <tr>
                 <th className="p-3">When</th>
                 <th className="p-3">Actor</th>

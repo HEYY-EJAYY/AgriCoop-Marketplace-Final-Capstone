@@ -226,7 +226,7 @@ export default function Activity() {
       <main className={`${shellContainerClass} py-8`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#668d49]">Outgoing activity</p>
+            <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#48703a]">Outgoing activity</p>
             <h1 className="mt-1 font-display text-3xl font-bold text-[#244e36]">Orders and quotations</h1>
           </div>
           <Link href="/marketplace" className="agri-button min-h-11 text-sm no-underline">
@@ -255,7 +255,7 @@ export default function Activity() {
                 </span>
                 <div>
                   <h2 className="font-display text-2xl font-bold text-[#264f37]">My Orders</h2>
-                  <p className="text-sm text-[#6a796e]">Track fulfillment the way marketplace status tabs do.</p>
+                  <p className="text-sm text-[#5a6d5f]">Track fulfillment the way marketplace status tabs do.</p>
                 </div>
               </div>
 
@@ -429,7 +429,7 @@ export default function Activity() {
                 </span>
                 <div>
                   <h2 className="font-display text-2xl font-bold text-[#264f37]">Quotation requests</h2>
-                  <p className="text-sm text-[#6a796e]">
+                  <p className="text-sm text-[#5a6d5f]">
                     {inboxTab === "deleted" ? "Deleted" : inboxTab === "archived" ? "Archived" : "Active"} · {quotationCountsQuery.data?.active ?? 0} active / {quotationCountsQuery.data?.archived ?? 0} archived / {quotationCountsQuery.data?.deleted ?? 0} deleted
                   </p>
                 </div>

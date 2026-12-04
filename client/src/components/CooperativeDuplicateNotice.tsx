@@ -55,7 +55,7 @@ export function CooperativeDuplicateNotice(props: CooperativeDuplicateNoticeProp
         {props.matches.map(match => (
           <li key={match.id} className="rounded-xl border border-[#d6e5cb] bg-white p-3">
             <p className="font-semibold">{match.name}</p>
-            <p className="text-xs text-[#6a796e]">
+            <p className="text-xs text-[#5a6d5f]">
               {[match.address, match.location].filter(Boolean).join(" · ")}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">

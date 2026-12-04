@@ -158,7 +158,7 @@ export default function SupportTickets() {
             <option value="">Platform-wide support</option>
             {(cooperatives.data ?? []).map(cooperative => <option key={cooperative.id} value={cooperative.id}>{cooperative.name}</option>)}
           </select></label>
-          <p className="mt-1 text-xs text-[#718074]">Choose the cooperative related to your request. Platform-wide tickets are handled by SuperAdmins.</p>
+          <p className="mt-1 text-xs text-[#5a6d5f]">Choose the cooperative related to your request. Platform-wide tickets are handled by SuperAdmins.</p>
           {cooperatives.error && <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#a34838]"><span role="alert">Cooperative queues could not be loaded: {cooperatives.error.message}</span><button type="button" className="agri-ghost px-2 py-1" disabled={cooperatives.isFetching} onClick={() => void cooperatives.refetch()}>Retry</button></div>}
           <label className="field-label mt-3">Describe the issue<textarea required maxLength={5000} className="field-control min-h-24" value={description} onChange={event => setDescription(event.target.value)}/></label>
           <button className="agri-button mt-4 w-full text-sm" disabled={create.isPending}>{create.isPending ? <Loader2 className="animate-spin" size={16}/> : <Send size={16}/>} Submit ticket</button>
@@ -183,8 +183,8 @@ export default function SupportTickets() {
                 />
                 <button type="button" className="min-w-0 flex-1 text-left hover:bg-[#f1f6ee]" onClick={() => setSelectedId(ticket.id)}>
                   <p className="flex items-center gap-1 font-bold text-[#315640]">{pinned && <Pin size={12} />}{ticket.subject}</p>
-                  <p className="mt-1 text-xs text-[#718074]">{isStaff ? ticket.userName || "Member" : ticket.category} · {formatEnumLabel(ticket.status)}</p>
-                  <p className="mt-1 text-xs text-[#718074]">{formatDateTimeManila(ticket.updatedAt)}</p>
+                  <p className="mt-1 text-xs text-[#5a6d5f]">{isStaff ? ticket.userName || "Member" : ticket.category} · {formatEnumLabel(ticket.status)}</p>
+                  <p className="mt-1 text-xs text-[#5a6d5f]">{formatDateTimeManila(ticket.updatedAt)}</p>
                 </button>
               </div>
             );

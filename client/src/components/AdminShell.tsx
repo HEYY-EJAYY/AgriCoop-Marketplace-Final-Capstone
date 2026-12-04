@@ -132,7 +132,7 @@ function AdminShellContent({ role, children }: { role: "admin" | "superadmin"; c
                 </Avatar>
                 <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
                   <p className="truncate text-sm font-medium leading-none">{user?.name || "-"}</p>
-                  <p className="mt-1 truncate text-xs text-[#6a796e]">
+                  <p className="mt-1 truncate text-xs text-[#5a6d5f]">
                     {role === "superadmin" ? "SuperAdmin" : "OfficerAdmin"}
                   </p>
                 </div>

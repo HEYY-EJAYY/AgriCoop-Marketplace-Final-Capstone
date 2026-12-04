@@ -136,7 +136,7 @@ export function OfficerApplicationsPanel() {
     <section className="agri-card overflow-hidden" data-testid="admin-applications-content">
       <div className="border-b border-[#e3e9de] p-5 sm:p-6">
         <h2 className="font-display text-2xl font-bold text-[#264f37]">OfficerAdmin Management</h2>
-        <p className="mt-1 text-sm text-[#6a796e]">Review OfficerAdmin applications and manage approved officers by cooperative.</p>
+        <p className="mt-1 text-sm text-[#5a6d5f]">Review OfficerAdmin applications and manage approved officers by cooperative.</p>
       </div>
       <div className="flex flex-wrap gap-2 border-b border-[#e3e9de] bg-[#f7faf5] px-5 py-3" role="tablist" aria-label="OfficerAdmin categories">
         {categories.map(category => (

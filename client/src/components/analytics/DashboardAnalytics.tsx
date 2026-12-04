@@ -78,7 +78,7 @@ function ChartCard({ title, subtitle, children, className = "" }: { title: strin
   return (
     <section className={`agri-card p-4 sm:p-5 ${className}`}>
       <h3 className="font-display text-base font-bold text-[#264f37]">{title}</h3>
-      {subtitle && <p className="mt-0.5 text-xs text-[#6a796e]">{subtitle}</p>}
+      {subtitle && <p className="mt-0.5 text-xs text-[#5a6d5f]">{subtitle}</p>}
       <div className="mt-3 h-56 w-full">{children}</div>
     </section>
   );
@@ -201,7 +201,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
     <div className="space-y-5">
       {/* Range filter */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-[#6a796e]">Range</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-[#5a6d5f]">Range</span>
         {(["today", "7d", "30d", "90d", "custom"] as RangeKey[]).map(key => (
           <button
             key={key}
@@ -344,7 +344,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
       {/* Performance meters */}
       <section>
         <h3 className="font-display text-lg font-bold text-[#264f37]">Performance indicators</h3>
-        <p className="mt-0.5 text-xs text-[#6a796e]">Calculated from live records in the selected range. Deleted records are excluded from active counts.</p>
+        <p className="mt-0.5 text-xs text-[#5a6d5f]">Calculated from live records in the selected range. Deleted records are excluded from active counts.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <Meter label="Order completion rate" value={completionRate == null ? null : completionRate * 100} hint="Completed ÷ (completed + cancelled) orders" />
           <Meter label="Payment verification progress" value={paymentVerificationRate == null ? null : paymentVerificationRate * 100} hint="Paid or refunded ÷ all orders" color={AGRI.secondary} />

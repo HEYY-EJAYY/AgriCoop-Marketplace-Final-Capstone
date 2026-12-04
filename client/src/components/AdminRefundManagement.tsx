@@ -66,7 +66,7 @@ export default function AdminRefundManagement() {
 
   return <section className="mt-8 agri-card p-5 sm:p-6">
     <h2 className="font-display text-2xl font-bold text-[#264f37]">Refund management</h2>
-    <p className="mt-1 text-sm leading-6 text-[#6a796e]">
+    <p className="mt-1 text-sm leading-6 text-[#5a6d5f]">
       A refund is recorded first, then marked pending while it is processed. This app does not initiate or verify external refunds; mark one completed only after the money is actually returned and enter its confirmation reference.
     </p>
     {error ? <div className="mt-4 text-sm text-[#a34838]"><p role="alert">{error.message}</p><button type="button" className="agri-ghost mt-2 text-xs" disabled={isFetching} onClick={() => void refetch()}>Retry</button></div> : isLoading ? <Loader2 className="mx-auto my-6 animate-spin text-[#5d8a5e]"/> : queue.length ? <div className="mt-5 space-y-4">

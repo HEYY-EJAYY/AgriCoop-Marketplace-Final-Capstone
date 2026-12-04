@@ -100,7 +100,7 @@ export function AddAccountDialog({ open, onClose }: AddAccountDialogProps) {
         }}
       >
         <h2 id="add-account-title" className="font-display text-2xl font-bold text-[#264f37]">Add account</h2>
-        <p className="text-sm text-[#6a796e]">Creates a confirmed Auth user and emails a set-password link. No password is shown here.</p>
+        <p className="text-sm text-[#5a6d5f]">Creates a confirmed Auth user and emails a set-password link. No password is shown here.</p>
         {inviteLink && (
           <div className="rounded-xl bg-[#fff8e8] p-3 text-sm text-[#7a5a18]" role="status">
             <p>Email delivery may have failed. Copy this one-time set-password link now (it is not stored):</p>

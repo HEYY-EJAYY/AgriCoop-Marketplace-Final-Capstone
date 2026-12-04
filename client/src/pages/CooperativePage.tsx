@@ -130,16 +130,16 @@ export default function CooperativePage() {
   return (
     <PageFrame>
       <main className={`${shellContainerClass} py-8`}>
-        <nav className="mb-5 text-xs font-bold text-[#66806b]" aria-label="Breadcrumb">
-          <Link href="/" className="no-underline hover:text-[#1f5a3c]">Home</Link>
+        <nav className="mb-5 text-xs font-bold text-[#55705a]" aria-label="Breadcrumb">
+          <Link href="/" className="inline-flex min-h-6 items-center no-underline hover:text-[#1f5a3c]">Home</Link>
           <span className="mx-2">/</span>
-          <Link href="/marketplace" className="no-underline hover:text-[#1f5a3c]">Marketplace</Link>
+          <Link href="/marketplace" className="inline-flex min-h-6 items-center no-underline hover:text-[#1f5a3c]">Marketplace</Link>
           <span className="mx-2">/</span>
           <span className="text-[#214b35]">{cooperative.name}</span>
         </nav>
 
         <section className="agri-card p-5 sm:p-6">
-          <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#668d49]">Cooperative</p>
+          <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#48703a]">Cooperative</p>
           <h1 className="mt-1 font-display text-3xl font-bold text-[#244e36]">{cooperative.name}</h1>
           <p className="mt-2 text-[#65766b]">{cooperative.location}</p>
           {cooperative.description && (
@@ -165,7 +165,7 @@ export default function CooperativePage() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl font-bold text-[#264f37]">Listings</h2>
-              <p className="mt-1 text-sm text-[#6a796e]">Products currently available from this cooperative.</p>
+              <p className="mt-1 text-sm text-[#5a6d5f]">Products currently available from this cooperative.</p>
             </div>
             <Link href="/marketplace" className="agri-ghost min-h-11 text-sm no-underline">Browse full marketplace</Link>
           </div>

@@ -206,7 +206,7 @@ function FilterFields({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-2.5 text-[#66806b]" size={15} aria-hidden />
+          <ChevronDown className="pointer-events-none absolute right-3 top-2.5 text-[#55705a]" size={15} aria-hidden />
         </div>
       </label>
       <label className="field-label mt-3" htmlFor={`${idPrefix}-cooperative`}>
@@ -225,7 +225,7 @@ function FilterFields({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-2.5 text-[#66806b]" size={15} aria-hidden />
+          <ChevronDown className="pointer-events-none absolute right-3 top-2.5 text-[#55705a]" size={15} aria-hidden />
         </div>
       </label>
       <label className="field-label mt-3" htmlFor={`${idPrefix}-sort`}>
@@ -243,7 +243,7 @@ function FilterFields({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-2.5 text-[#66806b]" size={15} aria-hidden />
+          <ChevronDown className="pointer-events-none absolute right-3 top-2.5 text-[#55705a]" size={15} aria-hidden />
         </div>
       </label>
   </>
@@ -471,8 +471,8 @@ export default function Marketplace() {
         </section>
 
         <div className={`${shellContainerClass} py-6 sm:py-8`}>
-        <nav className="mt-0 text-xs font-bold text-[#66806b]" aria-label="Breadcrumb">
-          <Link href="/" className="no-underline hover:text-[#1f5a3c]">
+        <nav className="mt-0 text-xs font-bold text-[#55705a]" aria-label="Breadcrumb">
+          <Link href="/" className="inline-flex min-h-6 items-center no-underline hover:text-[#1f5a3c]">
             Home
           </Link>
           <span className="mx-2">/</span>
@@ -584,7 +584,7 @@ export default function Marketplace() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 lg:hidden">
                 {totalCount > 0 && (
-                  <p className="text-xs text-[#718174]">
+                  <p className="text-xs text-[#5a6d5f]">
                     Page {safePage} of {totalPages}
                   </p>
                 )}
@@ -632,12 +632,12 @@ export default function Marketplace() {
                           <span className="rounded-full bg-[#edf3e9] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#487249]">
                             {product.category}
                           </span>
-                          <span className="text-[10px] font-bold text-[#66806b]">
+                          <span className="text-[10px] font-bold text-[#55705a]">
                             {product.stockQty} {product.unit}
                           </span>
                         </div>
                         <h2 className="mt-2 font-display text-lg font-bold leading-tight text-[#214b35] sm:text-xl">
-                          <Link href={`/products/${product.id}`} className="text-inherit no-underline">
+                          <Link href={`/products/${product.id}`} className="inline-block min-h-6 text-inherit no-underline">
                             {product.name}
                           </Link>
                         </h2>
@@ -654,9 +654,9 @@ export default function Marketplace() {
                         <div className="mt-3 border-t border-[#edf0e9] pt-3">
                           <p className="font-display text-xl font-bold text-[#1d5639]">
                             {peso(product.priceCents)}{" "}
-                            <span className="font-sans text-[10px] font-bold text-[#66806b]">/{product.unit}</span>
+                            <span className="font-sans text-[10px] font-bold text-[#55705a]">/{product.unit}</span>
                           </p>
-                          <p className="mt-1 line-clamp-1 text-[10px] text-[#718174]">
+                          <p className="mt-1 line-clamp-1 text-[10px] text-[#5a6d5f]">
                             By {sellerName || "Verified seller"}
                             {cooperativeName && cooperativeSlug ? (
                               <>
@@ -747,7 +747,7 @@ export default function Marketplace() {
               </span>
             </div>
             {isCartLoading ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm text-[#66806b]" role="status">
+              <div className="flex items-center justify-center gap-2 py-10 text-sm text-[#55705a]" role="status">
                 <Loader2 className="animate-spin" size={18} aria-hidden />
                 Loading your order…
               </div>
@@ -768,7 +768,7 @@ export default function Marketplace() {
                           <X size={16} />
                         </button>
                       </div>
-                      <p className="mt-0.5 text-[10px] font-semibold text-[#718174]">
+                      <p className="mt-0.5 text-[10px] font-semibold text-[#5a6d5f]">
                         By {item.sellerName || "Verified seller"}
                         {item.cooperativeName ? ` · ${item.cooperativeName}` : ""}
                       </p>
@@ -810,7 +810,7 @@ export default function Marketplace() {
             ) : (
               <div className="py-8 text-center">
                 <ClipboardList className="mx-auto text-[#a1b594]" size={30} aria-hidden />
-                <p className="mt-3 text-sm leading-6 text-[#718074]">
+                <p className="mt-3 text-sm leading-6 text-[#5a6d5f]">
                   Add products from one or more farmers. Checkout creates one order per seller.
                 </p>
               </div>
@@ -845,7 +845,7 @@ export default function Marketplace() {
                 <h2 className="font-display text-xl font-bold text-[#214b35]">Your order</h2>
                 <button
                   type="button"
-                  className="rounded-lg p-1 text-[#66806b] hover:bg-[#edf3e9]"
+                  className="rounded-lg p-1 text-[#55705a] hover:bg-[#edf3e9]"
                   onClick={() => setMobileOrderOpen(false)}
                   aria-label="Close"
                 >
@@ -853,7 +853,7 @@ export default function Marketplace() {
                 </button>
               </div>
               {isCartLoading ? (
-                <p className="mt-6 text-sm text-[#66806b]" role="status">Loading your order…</p>
+                <p className="mt-6 text-sm text-[#55705a]" role="status">Loading your order…</p>
               ) : cart.length ? (
                 <div className="mt-4 space-y-3">
                   {cart.map(item => (
@@ -869,7 +869,7 @@ export default function Marketplace() {
                           <X size={16} />
                         </button>
                       </div>
-                      <p className="mt-0.5 text-[10px] font-semibold text-[#718174]">
+                      <p className="mt-0.5 text-[10px] font-semibold text-[#5a6d5f]">
                         By {item.sellerName || "Verified seller"}
                         {item.cooperativeName ? ` · ${item.cooperativeName}` : ""}
                       </p>
@@ -896,7 +896,7 @@ export default function Marketplace() {
                   </button>
                 </div>
               ) : (
-                <p className="mt-6 text-sm text-[#718074]">Your order is empty. Add listings from the marketplace.</p>
+                <p className="mt-6 text-sm text-[#5a6d5f]">Your order is empty. Add listings from the marketplace.</p>
               )}
             </div>
           </div>
@@ -915,7 +915,7 @@ export default function Marketplace() {
                 <h2 className="font-display text-xl font-bold text-[#214b35]">Filters</h2>
                 <button
                   type="button"
-                  className="rounded-lg p-1 text-[#66806b] hover:bg-[#edf3e9]"
+                  className="rounded-lg p-1 text-[#55705a] hover:bg-[#edf3e9]"
                   onClick={() => setMobileFiltersOpen(false)}
                   aria-label="Close"
                 >
@@ -967,7 +967,7 @@ export default function Marketplace() {
                 </div>
                 <button
                   type="button"
-                  className="rounded-lg p-1 text-[#66806b] hover:bg-[#edf3e9]"
+                  className="rounded-lg p-1 text-[#55705a] hover:bg-[#edf3e9]"
                   onClick={() => setQuoteProduct(null)}
                   aria-label="Close quotation form"
                 >
@@ -992,7 +992,7 @@ export default function Marketplace() {
                     {quoteProduct.unit}.
                   </span>
                 )}
-                <span className="mt-1 block normal-case tracking-normal text-[#718174]">Unit: {quoteProduct.unit}</span>
+                <span className="mt-1 block normal-case tracking-normal text-[#5a6d5f]">Unit: {quoteProduct.unit}</span>
               </label>
               <label className="field-label mt-4">
                 Note for the farmer

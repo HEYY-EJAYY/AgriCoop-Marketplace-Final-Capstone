@@ -478,7 +478,7 @@ function MobileBottomNav() {
               <Link
                 href={item.href}
                 className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-bold no-underline ${
-                  active ? "text-[#1f5a3c]" : "text-[#6a796e]"
+                  active ? "text-[#1f5a3c]" : "text-[#5a6d5f]"
                 }`}
               >
                 <span className="relative">
