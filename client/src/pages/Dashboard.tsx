@@ -40,6 +40,7 @@ import { AlertCircle, BarChart3, Check, ClipboardList, Download, FileText, Leaf,
 import { FormEvent, lazy, ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useSearch } from "wouter";
+import { listingIdentity } from "@/lib/listingIdentity";
 
 const DashboardAnalytics = lazy(() => import("@/components/analytics/DashboardAnalytics").then(m => ({ default: m.DashboardAnalytics })));
 const peso = (cents: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(cents / 100);
@@ -2443,6 +2444,7 @@ function AdminDashboard() {
     if (listingTab === "hidden") return product.visibility === "hidden";
     return product.verificationStatus === listingTab;
   });
+  const sellerNames = new Map((overview?.users ?? []).map(row => [row.user.id, row.user.name]));
   const openOrders = overview?.orders.filter(order => order.status !== "completed" && order.status !== "cancelled") ?? [];
 
   const overviewSection = (
@@ -2510,10 +2512,11 @@ function AdminDashboard() {
                 </div>
                 <div className="grid gap-3 border-t border-[#e3e9de] p-5 sm:grid-cols-2 lg:grid-cols-3">
                   {pendingProducts.map(product => (
-                    <div key={product.id} className="rounded-2xl border border-[#e2e9dd] p-4">
-                      <p className="font-display text-xl font-bold text-[#28523a]">{product.name}</p>
-                      <p className="mt-1 text-xs text-[#6d7d70]">{product.category} · {peso(product.priceCents)} / {product.unit}</p>
-                      <div className="mt-4 flex gap-2">
+                    <div key={product.id} className="min-w-0 rounded-2xl border border-[#e2e9dd] p-4">
+                      <p className="break-words font-display text-xl font-bold text-[#28523a]">{product.name}</p>
+                      <p className="mt-1 break-words text-xs text-[#4c5f52]">{listingIdentity(product, (product.sellerId != null ? sellerNames.get(product.sellerId) : undefined))}</p>
+                      <p className="mt-1 text-xs text-[#6d7d70]">{product.category}</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
                         <button className="agri-button px-3 py-2 text-xs" onClick={() => reviewProduct.mutate({ productId: product.id, decision: "approved" })}>Approve</button>
                         <button className="agri-ghost px-3 py-2 text-xs text-[#a34838]" onClick={() => { setRejectingProductId(product.id); setRejectionReason(""); }}>Reject</button>
                       </div>
@@ -2562,18 +2565,19 @@ function AdminDashboard() {
                   <datalist id="admin-listing-categories">
                     {Array.from(new Set(managedListings.map(product => product.category).filter(Boolean))).map(category => <option key={category} value={category} />)}
                   </datalist>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3" data-testid="admin-managed-listings">
                     {managedListings.map(product => (
-                      <div key={`manage-${product.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-[#e2e9dd] p-4">
-                        <div>
-                          <p className="font-bold text-[#315640]">{product.name}</p>
+                      <div key={`manage-${product.id}`} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[#e2e9dd] p-4" data-testid="admin-listing-card">
+                        <div className="min-w-0">
+                          <p className="break-words font-bold text-[#315640]">{product.name}</p>
+                          <p className="mt-0.5 break-words text-xs text-[#4c5f52]">{listingIdentity(product, (product.sellerId != null ? sellerNames.get(product.sellerId) : undefined))}</p>
                           <p className="text-xs text-[#6d7d70]">{formatCombinedEnumLabels(product.status, product.verificationStatus)} · {product.deletedAt ? "Deleted" : formatEnumLabel(product.visibility)}</p>
                           {!product.deletedAt && (
-                            <div className="mt-2 flex flex-wrap items-center gap-3">
-                              <label className="flex items-center gap-2 text-xs text-[#4c5f52]">
+                            <div className="mt-2 grid gap-2">
+                              <label className="grid min-w-0 gap-1 text-xs text-[#4c5f52]">
                                 Fulfillment
                                 <select
-                                  className="rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1 text-xs"
+                                  className="w-full min-w-0 rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1.5 text-xs"
                                   value={product.fulfillmentType ?? "on_hand"}
                                   disabled={setFulfillment.isPending}
                                   onChange={event => setFulfillment.mutate({ productId: product.id, fulfillmentType: event.target.value as "on_hand" | "order_based" })}
@@ -2582,11 +2586,11 @@ function AdminDashboard() {
                                   <option value="order_based">Order-Based · Prepared After Order</option>
                                 </select>
                               </label>
-                              <label className="flex items-center gap-2 text-xs text-[#4c5f52]">
+                              <label className="grid min-w-0 gap-1 text-xs text-[#4c5f52]">
                                 Category
                                 <input
                                   key={`category-${product.id}-${product.category}`}
-                                  className="w-32 rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1 text-xs"
+                                  className="w-full min-w-0 rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1.5 text-xs"
                                   defaultValue={product.category}
                                   list="admin-listing-categories"
                                   disabled={setFulfillment.isPending}
@@ -2600,11 +2604,12 @@ function AdminDashboard() {
                             </div>
                           )}
                         </div>
-                        <div className="flex flex-wrap justify-end gap-2">
+                        <div className="flex flex-wrap gap-2 border-t border-[#edf0e9] pt-3">
                           {!product.deletedAt && product.visibility !== "hidden" && (
                             <button
                               type="button"
-                              className="agri-ghost px-2 py-1 text-xs"
+                              className="agri-ghost min-h-11 px-3 py-2 text-xs"
+                              aria-label={`Hide listing #${product.id} ${product.name}`}
                               disabled={hideListing.isPending}
                               onClick={() => hideListing.mutate({ productId: product.id })}
                             >
@@ -2616,10 +2621,11 @@ function AdminDashboard() {
                           ) : (
                             <button
                               type="button"
-                              className="agri-danger"
+                              className="agri-danger min-h-11"
+                              aria-label={`Delete listing #${product.id} ${product.name}`}
                               disabled={deleteListing.isPending}
                               onClick={() => {
-                                confirm({ title: "Delete listing?", description: `Delete “${product.name}”?`, confirmLabel: "Delete", destructive: true, onConfirm: () => deleteListing.mutate({ productId: product.id }) });
+                                confirm({ title: "Delete listing?", description: `Delete “${product.name}” (listing #${product.id})?`, confirmLabel: "Delete", destructive: true, onConfirm: () => deleteListing.mutate({ productId: product.id }) });
                               }}
                             >
                               Delete

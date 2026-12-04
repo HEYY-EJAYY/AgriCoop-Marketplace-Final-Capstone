@@ -368,7 +368,7 @@ function SellerCheckoutGroup({
         {items.map(item => (
           <li key={item.productId} className="flex justify-between gap-2 border-b border-[#edf0e9] pb-2">
             <span>
-              {item.name} × {item.quantity} {item.unit}
+              {item.name} × {item.quantity} {item.unit} <span className="text-xs text-[#6d7d70]">@ {peso(item.priceCents)}/{item.unit}</span>
             </span>
             <span className="font-bold text-[#315640]">{peso(item.priceCents * item.quantity)}</span>
           </li>
@@ -1048,7 +1048,7 @@ export default function Checkout() {
               {cart.items.map(item => (
                 <div key={item.productId} className="flex justify-between gap-3 border-b border-[#edf0e9] pb-3 text-sm">
                   <span className="text-[#526858]">
-                    {item.name} × {item.quantity} {item.unit}
+                    {item.name} × {item.quantity} {item.unit} <span className="text-xs text-[#6d7d70]">@ {peso(item.priceCents)}/{item.unit}</span>
                   </span>
                   <span className="font-bold text-[#315640]">{peso(item.priceCents * item.quantity)}</span>
                 </div>
