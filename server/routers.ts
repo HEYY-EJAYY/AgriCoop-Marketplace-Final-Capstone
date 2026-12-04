@@ -831,13 +831,13 @@ export const appRouter = router({
       if (!thread || thread.deletedAt || !canAccessConversation(ctx.user, thread, seller?.cooperativeId ?? null)) throw new TRPCError({ code: "FORBIDDEN", message: "You cannot view this conversation." });
       return getConversationMessages(input.conversationId);
     }),
-    create: protectedProcedure.input(z.object({ subject: z.string().min(3).max(180), body: z.string().min(1).max(2000) })).mutation(async ({ ctx, input }) => {
+    create: protectedProcedure.input(z.object({ subject: z.string().trim().min(3).max(180), body: z.string().trim().min(1).max(2000) })).mutation(async ({ ctx, input }) => {
       const db = await dbOrThrow();
       const id = await openSupportThread(db, { buyerId: ctx.user.id, subject: input.subject, body: input.body });
       return { success: true, conversationId: id };
     }),
     openForOrder: protectedProcedure
-      .input(z.object({ orderId: z.number().int().positive(), body: z.string().min(1).max(2000).optional() }))
+      .input(z.object({ orderId: z.number().int().positive(), body: z.string().trim().min(1).max(2000).optional() }))
       .mutation(async ({ ctx, input }) => {
         const db = await dbOrThrow();
         const [order] = await db.select().from(orders).where(eq(orders.id, input.orderId)).limit(1);
@@ -868,7 +868,7 @@ export const appRouter = router({
         return { conversationId: id, created: true as const };
       }),
     openOfficerOrderThread: protectedProcedure
-      .input(z.object({ orderId: z.number().int().positive(), body: z.string().min(1).max(2000).optional() }))
+      .input(z.object({ orderId: z.number().int().positive(), body: z.string().trim().min(1).max(2000).optional() }))
       .mutation(async ({ ctx, input }) => {
         const seller = requireOperationalRole(ctx.user, ["seller"]);
         const db = await dbOrThrow();
@@ -908,7 +908,7 @@ export const appRouter = router({
         return { conversationId: id, created: true as const };
       }),
     openForProduct: protectedProcedure
-      .input(z.object({ productId: z.number().int().positive(), body: z.string().min(1).max(2000).optional() }))
+      .input(z.object({ productId: z.number().int().positive(), body: z.string().trim().min(1).max(2000).optional() }))
       .mutation(async ({ ctx, input }) => {
         const buyer = requireOperationalRole(ctx.user, ["buyer", "seller"]);
         const db = await dbOrThrow();
@@ -969,7 +969,7 @@ export const appRouter = router({
         }
         return { success: true };
       }),
-    send: protectedProcedure.input(z.object({ conversationId: z.number().int().positive(), body: z.string().min(1).max(2000) })).mutation(async ({ ctx, input }) => {
+    send: protectedProcedure.input(z.object({ conversationId: z.number().int().positive(), body: z.string().trim().min(1).max(2000) })).mutation(async ({ ctx, input }) => {
       const db = await dbOrThrow();
       const thread = (await db.select().from(conversations).where(eq(conversations.id, input.conversationId)).limit(1))[0];
       const seller = thread?.sellerId === null || thread?.sellerId === undefined
@@ -4404,7 +4404,7 @@ export const appRouter = router({
         });
       }),
     openSellerOrderThread: protectedProcedure
-      .input(z.object({ orderId: z.number().int().positive(), body: z.string().min(1).max(2000).optional() }))
+      .input(z.object({ orderId: z.number().int().positive(), body: z.string().trim().min(1).max(2000).optional() }))
       .mutation(async ({ ctx, input }) => {
         const actor = requireOperationalRole(ctx.user, ["admin", "superadmin"]);
         const db = await dbOrThrow();
@@ -5507,9 +5507,9 @@ export const appRouter = router({
 
   support: router({
     createTicket: protectedProcedure.input(z.object({
-      subject: z.string().min(3).max(255),
-      category: z.string().min(1),
-      description: z.string().min(1),
+      subject: z.string().trim().min(3).max(255),
+      category: z.string().trim().min(1).max(80),
+      description: z.string().trim().min(1).max(5000),
       priority: z.enum(["low", "medium", "high"]).default("medium"),
       cooperativeId: z.number().int().positive().nullable().optional(),
     }).strict()).mutation(async ({ ctx, input }) => {
