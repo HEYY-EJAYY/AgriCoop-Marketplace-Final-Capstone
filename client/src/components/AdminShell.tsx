@@ -157,13 +157,13 @@ function AdminShellContent({ role, children }: { role: "admin" | "superadmin"; c
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="bg-[#f8f5ee]">
+      <SidebarInset className="min-w-0 bg-[#f8f5ee]">
         <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-[#dde4d9] bg-[#fffdf8]/95 px-3 backdrop-blur sm:px-5">
           <SidebarTrigger className="h-9 w-9 rounded-lg" aria-label="Toggle navigation" />
           <h1 className="min-w-0 flex-1 truncate font-display text-base font-bold text-[#174a31] sm:text-lg">
             {pageTitle}
           </h1>
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1">
             <NotificationBell />
             <ProfileMenu />
           </div>

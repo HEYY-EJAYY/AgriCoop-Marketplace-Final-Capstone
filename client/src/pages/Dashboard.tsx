@@ -2505,12 +2505,12 @@ function AdminDashboard() {
   const panels: Record<string, ReactNode> = {
             applications: user?.role === "superadmin" ? <OfficerApplicationsPanel /> : null,
             products: (
-              <section className="agri-card overflow-hidden" data-testid="admin-moderation-content">
+              <section className="@container agri-card overflow-hidden" data-testid="admin-moderation-content">
                 <div className="p-5 sm:p-6">
                   <h2 className="font-display text-2xl font-bold text-[#264f37]">Product verification queue</h2>
                   <p className="mt-1 text-sm text-[#5a6d5f]">Scope: {user?.role === "admin" ? "My cooperative" : "All cooperatives"}. Approve Seller submissions before buyer visibility is enabled.</p>
                 </div>
-                <div className="grid gap-3 border-t border-[#e3e9de] p-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 border-t border-[#e3e9de] p-5 @xl:grid-cols-2 @5xl:grid-cols-3">
                   {pendingProducts.map(product => (
                     <div key={product.id} className="min-w-0 rounded-2xl border border-[#e2e9dd] p-4">
                       <p className="break-words font-display text-xl font-bold text-[#28523a]">{product.name}</p>
@@ -2565,7 +2565,7 @@ function AdminDashboard() {
                   <datalist id="admin-listing-categories">
                     {Array.from(new Set(managedListings.map(product => product.category).filter(Boolean))).map(category => <option key={category} value={category} />)}
                   </datalist>
-                  <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3" data-testid="admin-managed-listings">
+                  <div className="mt-4 grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3" data-testid="admin-managed-listings">
                     {managedListings.map(product => (
                       <div key={`manage-${product.id}`} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[#e2e9dd] p-4" data-testid="admin-listing-card">
                         <div className="min-w-0">
