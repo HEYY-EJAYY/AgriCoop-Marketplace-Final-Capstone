@@ -41,7 +41,7 @@ import {
 import { ArrowLeft, Banknote, Copy, Flag, Loader2, QrCode, ShoppingBag, Store, Truck, Upload, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { OptionTileGroup } from "@/components/OptionTileGroup";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
 
@@ -810,6 +810,9 @@ export default function Checkout() {
   const utils = trpc.useUtils();
   const createOrder = trpc.orders.create.useMutation();
   const [submitting, setSubmitting] = useState(false);
+  // Synchronous guard: state updates land a render later, so two fast clicks
+  // could both start submitOrder and place duplicate orders.
+  const submitLock = useRef(false);
 
   const totalCents = cart?.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0) ?? 0;
   const accessRestriction = user ? getAccountAccessRestriction(user) : null;
@@ -866,6 +869,8 @@ export default function Checkout() {
   const submitOrder = async () => {
     if (!user) return goToAuth("Checkout.submitOrder");
     if (!roleCanOrder || !cart || !canSubmit) return;
+    if (submitLock.current) return;
+    submitLock.current = true;
 
     setSubmitting(true);
     const createdIds: number[] = [];
@@ -910,6 +915,7 @@ export default function Checkout() {
         toast.error(toUserFacingErrorMessage(problem instanceof Error ? problem.message : "Could not place order."));
       }
     } finally {
+      submitLock.current = false;
       setSubmitting(false);
     }
   };
@@ -1066,7 +1072,8 @@ export default function Checkout() {
             <button
               type="button"
               className="agri-button mt-5 w-full"
-              disabled={!canSubmit || createOrder.isPending}
+              disabled={!canSubmit || submitting || createOrder.isPending}
+              aria-busy={submitting || createOrder.isPending}
               onClick={() => void submitOrder()}
             >
               {submitting || createOrder.isPending ? (

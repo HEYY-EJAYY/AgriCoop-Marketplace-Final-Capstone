@@ -13,7 +13,7 @@ describe("Checkout delivery-address enforcement", () => {
     expect(source).toContain("needsDeliveryAddress");
     expect(source).toContain("deliveryAddressComplete");
     expect(source).toMatch(/canSubmit[\s\S]*!needsDeliveryAddress \|\| deliveryAddressComplete/);
-    expect(source).toMatch(/disabled=\{!canSubmit \|\| createOrder\.isPending\}/);
+    expect(source).toMatch(/disabled=\{!canSubmit \|\| submitting \|\| createOrder\.isPending\}/);
   });
 
   it("validates every required address field with trim-based minimums", () => {
@@ -57,5 +57,14 @@ describe("Checkout delivery minimum weight", () => {
   it("keeps Pickup available and coerces stale delivery selections through fulfillmentOptionsForCart", () => {
     expect(source).toContain('base.filter(option => option !== "delivery")');
     expect(source).toContain('?? "pickup"');
+  });
+});
+
+describe("Checkout double-submit guard", () => {
+  it("locks submitOrder synchronously and keeps the button disabled while submitting", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("./Checkout.tsx", import.meta.url), "utf8");
+    expect(src).toMatch(/if \(submitLock\.current\) return;\s*submitLock\.current = true;/);
+    expect(src).toMatch(/finally \{\s*submitLock\.current = false;/);
   });
 });
