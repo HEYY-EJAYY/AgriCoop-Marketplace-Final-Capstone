@@ -47,7 +47,7 @@ import {
   type FulfillmentMethod,
   type PaymentMethod,
 } from "../shared/paymentMethods";
-import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod } from "./orderAccess";
+import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod, redactCounterpartyEmails } from "./orderAccess";
 import { createPublicAuthClient, supabaseAdmin } from "./clients";
 import { publishConversationMessage } from "./realtime";
 import {
@@ -2589,7 +2589,7 @@ export const appRouter = router({
           }
         }
         return {
-          ...detail,
+          ...redactCounterpartyEmails(detail, actor),
           proof: detail.proof
             ? {
               ...detail.proof,

@@ -356,13 +356,13 @@ export default function OrderDetail() {
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Buyer</p>
               <p className="mt-1 font-bold text-[#315640]">{buyer?.name || "Buyer"}</p>
-              <p className="mt-1 text-sm text-[#65766b]">{buyer?.email || "No email on file"}</p>
+              {buyer?.email && <p className="mt-1 text-sm text-[#65766b]">{buyer.email}</p>}
               <p className="text-sm text-[#65766b]">{buyer?.contactNumber || buyer?.phone || "No phone on file"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#718174]">Seller</p>
               <p className="mt-1 font-bold text-[#315640]">{seller?.name || "Farm seller"}</p>
-              <p className="mt-1 text-sm text-[#65766b]">{seller?.email || "No email on file"}</p>
+              {seller?.email && <p className="mt-1 text-sm text-[#65766b]">{seller.email}</p>}
               <p className="text-sm text-[#65766b]">{seller?.contactNumber || seller?.phone || "No phone on file"}</p>
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">

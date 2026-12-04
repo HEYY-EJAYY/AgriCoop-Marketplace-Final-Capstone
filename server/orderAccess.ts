@@ -37,3 +37,20 @@ export function canReviewOrderPaymentProof(
   return false;
 }
 
+
+type PartyWithEmail = { id: number; email: string | null } & Record<string, unknown>;
+
+/**
+ * Buyers and sellers coordinate through in-app order chat, so they do not need
+ * each other's email address. Staff (admin/superadmin) keep full party details.
+ * The viewer's own email is left intact.
+ */
+export function redactCounterpartyEmails<T extends { buyer?: PartyWithEmail | null; seller?: PartyWithEmail | null }>(
+  detail: T,
+  actor: { id: number; role: AppRole },
+): T {
+  if (actor.role === "admin" || actor.role === "superadmin") return detail;
+  const strip = (party: PartyWithEmail | null | undefined) =>
+    party && party.id !== actor.id ? { ...party, email: null } : party;
+  return { ...detail, buyer: strip(detail.buyer), seller: strip(detail.seller) };
+}

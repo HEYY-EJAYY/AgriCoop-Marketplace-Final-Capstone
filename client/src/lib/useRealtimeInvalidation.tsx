@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
+import { realtimeRowFilter } from "@/lib/realtimeFilters";
 
 /**
  * Subscribes to Supabase Realtime postgres_changes for operational tables and
@@ -45,6 +46,7 @@ export function RealtimeInvalidator() {
   const { user, isAuthenticated } = useAuth();
   const utils = trpc.useUtils();
   const userId = user?.id;
+  const role = user?.role;
 
   useEffect(() => {
     if (!isAuthenticated || !userId || !isSupabaseConfigured) return;
@@ -55,7 +57,8 @@ export function RealtimeInvalidator() {
 
     const channel = supabase.channel(`agricoop-realtime-${userId}`);
     for (const table of Object.keys(TABLE_QUERIES)) {
-      channel.on("postgres_changes", { event: "*", schema: "agricoop_app", table }, () => {
+      const filter = realtimeRowFilter(table, role, userId);
+      channel.on("postgres_changes", { event: "*", schema: "agricoop_app", table, ...(filter ? { filter } : {}) }, () => {
         for (const p of TABLE_QUERIES[table]) invalidatePath(utils, p);
       });
     }
@@ -68,7 +71,7 @@ export function RealtimeInvalidator() {
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, userId]);
+  }, [isAuthenticated, userId, role]);
 
   return null;
 }
