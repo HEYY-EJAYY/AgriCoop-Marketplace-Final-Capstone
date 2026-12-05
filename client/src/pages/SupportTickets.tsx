@@ -1,4 +1,5 @@
 import { shellContainerClass, WorkspaceHeader } from "@/components/AgriShell";
+import { SUPPORT_CATEGORIES, initialSupportCategory } from "@/lib/supportCategories";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { formatDateTimeManila } from "@/lib/datetime";
 import { trpc } from "@/lib/trpc";
@@ -13,7 +14,7 @@ export default function SupportTickets() {
   const isStaff = user?.role === "admin" || user?.role === "superadmin";
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [subject, setSubject] = useState("");
-  const [category, setCategory] = useState("general");
+  const [category, setCategory] = useState(() => initialSupportCategory(typeof window === "undefined" ? "" : window.location.search));
   const [description, setDescription] = useState("");
   const [supportCooperativeId, setSupportCooperativeId] = useState<number | null>(null);
   const [supportQueueInitialized, setSupportQueueInitialized] = useState(false);
@@ -148,11 +149,7 @@ export default function SupportTickets() {
           <h2 className="font-display text-xl font-bold text-[#264f37]">Open a ticket</h2>
           <label className="field-label mt-4">Subject<input required maxLength={255} className="field-control" value={subject} onChange={event => setSubject(event.target.value)}/></label>
           <label className="field-label mt-3">Category<select className="field-control" value={category} onChange={event => setCategory(event.target.value)}>
-            <option value="general">General</option>
-            <option value="orders">Orders</option>
-            <option value="payments">Payments</option>
-            <option value="account">Account</option>
-            <option value="technical">Technical issue</option>
+            {SUPPORT_CATEGORIES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select></label>
           <label className="field-label mt-3">Support queue<select className="field-control" value={supportCooperativeId ?? ""} onChange={event => setSupportCooperativeId(event.target.value ? Number(event.target.value) : null)}>
             <option value="">Platform-wide support</option>

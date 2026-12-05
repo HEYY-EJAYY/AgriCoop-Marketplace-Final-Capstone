@@ -1,5 +1,6 @@
 import { PageFrame, marketingShellClass } from "@/components/AgriShell";
 import { Link } from "wouter";
+import { PRIVACY_REQUEST_HREF } from "@/lib/supportCategories";
 
 /**
  * DRAFT privacy notice for Joan's review before it is treated as final.
@@ -38,7 +39,7 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
   },
   {
     title: "How long we keep it",
-    body: "[Retention period to be confirmed by AgriCoop.] Records are kept while your account is active and as long as needed for order history, disputes and legal obligations. Deleted listings and accounts are first hidden, then permanently removed by an administrator.",
+    body: "We keep your account information while your account is active. When you ask us to delete your account, we delete or anonymise your personal information within 30 days. Order and transaction records may be kept for up to 5 years so cooperatives can keep accurate sales records and settle disputes. After that, they are deleted or anonymised.",
   },
   {
     title: "Your rights",
@@ -48,7 +49,10 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
     title: "How to make a request",
     body: (
       <>
-        You can correct your name, contact number and address yourself on your <Link href="/profile">Profile</Link>. For access, a copy of your data, or deletion, open a request on the <Link href="/support">Support</Link> page. Data protection contact: [name and email of AgriCoop's data protection officer to be added].
+        You can correct your name, contact number and address yourself on your <Link href="/profile">Profile</Link>. For access, a copy of your data, or deletion, contact us below.
+        <span className="mt-3 block">
+          <strong>Data-protection contact:</strong> AgriCoop Marketplace project team, attention: Joan Athan Nelle Cahiyang. Send privacy requests through the <Link href={PRIVACY_REQUEST_HREF}>Support page</Link> (choose the &lsquo;Privacy&rsquo; category). We aim to reply within 15 days.
+        </span>
       </>
     ),
   },
