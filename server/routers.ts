@@ -50,6 +50,8 @@ import {
 import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod, redactCounterpartyEmails } from "./orderAccess";
 import { findOrderByClientRequest, isClientRequestConflict, findOrderForQuotation } from "./orderIdempotency";
 import { readPrivacyConsent, recordPrivacyConsent } from "./privacyConsent";
+import { listAuditTrail } from "./auditTrail";
+import { passwordProblem } from "../shared/passwordPolicy";
 import { createPublicAuthClient, supabaseAdmin } from "./clients";
 import { publishConversationMessage } from "./realtime";
 import {
@@ -143,7 +145,10 @@ function assertCooperativeManagementScope(
 export const registrationRoleSchema = z.enum(["buyer", "seller", "coop_admin"]);
 export const publicRegistrationInputSchema = z.object({
   email: z.string().trim().email().max(320).transform(value => value.toLowerCase()),
-  password: z.string().min(6).max(128),
+  password: z.string().superRefine((value, ctx) => {
+    const problem = passwordProblem(value);
+    if (problem) ctx.addIssue({ code: "custom", message: problem });
+  }),
   name: z.string().min(2).max(120),
   role: registrationRoleSchema,
   cooperativeId: z.number().int().positive().optional(),
@@ -5517,34 +5522,17 @@ export const appRouter = router({
         const db = await dbOrThrow();
         const limit = input?.limit ?? 50;
         const offset = input?.offset ?? 0;
-        const conditions = [];
+        let cooperativeId: number | undefined;
         if (actor.role === "admin") {
           if (actor.cooperativeId === null) {
             throw new TRPCError({ code: "FORBIDDEN", message: "Assign this Admin to a cooperative before viewing audit logs." });
           }
-          conditions.push(eq(auditLogs.cooperativeId, actor.cooperativeId));
+          cooperativeId = actor.cooperativeId;
         } else if (input?.cooperativeId !== undefined) {
-          conditions.push(eq(auditLogs.cooperativeId, input.cooperativeId));
+          cooperativeId = input.cooperativeId;
         }
-        if (input?.action) conditions.push(eq(auditLogs.action, input.action));
-        if (input?.entityType) conditions.push(eq(auditLogs.entityType, input.entityType));
-        const where = conditions.length ? and(...conditions) : undefined;
-        const rows = await db.select({
-          id: auditLogs.id,
-          actorUserId: auditLogs.actorUserId,
-          action: auditLogs.action,
-          entityType: auditLogs.entityType,
-          entityId: auditLogs.entityId,
-          cooperativeId: auditLogs.cooperativeId,
-          metadata: auditLogs.metadata,
-          createdAt: auditLogs.createdAt,
-          actorName: users.name,
-        }).from(auditLogs)
-          .leftJoin(users, eq(auditLogs.actorUserId, users.id))
-          .where(where)
-          .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
-          .limit(limit)
-          .offset(offset);
+        // Account/product/support actions (auditLogs) merged with order lifecycle actions (orderEvents).
+        const rows = await listAuditTrail(db, { cooperativeId, action: input?.action, entityType: input?.entityType, limit, offset });
         return { items: rows, limit, offset };
       }),
   }),

@@ -70,7 +70,7 @@ export default function AuditLogs() {
             </thead>
             <tbody>
               {query.data.items.map(row => (
-                <tr key={row.id} className="border-t border-[#e3e9de]">
+                <tr key={row.key} className="border-t border-[#e3e9de]">
                   <td className="p-3 whitespace-nowrap">{formatDateTimeManila(row.createdAt)}</td>
                   <td className="p-3">{row.actorName || `User #${row.actorUserId}`}</td>
                   <td className="p-3 font-medium text-[#315640]">{formatEnumLabel(row.action)}</td>

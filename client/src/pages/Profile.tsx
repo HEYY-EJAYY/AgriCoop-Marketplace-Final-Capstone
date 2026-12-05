@@ -1,6 +1,7 @@
 import { PageFrame, shellContainerClass, WorkspaceHeader } from "@/components/AgriShell";
 import { CooperativeSelect, emptyCooperativeSelectValue, type CooperativeSelectValue } from "@/components/CooperativeSelect";
 import { PasswordVisibilityInput } from "@/components/PasswordVisibilityInput";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, passwordProblem } from "@shared/passwordPolicy";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { blobToBase64, prepareProfileImage } from "@/lib/profileImage";
 import { roleDisplayLabel } from "@/lib/roleLabels";
@@ -118,7 +119,8 @@ export default function Profile() {
         address: address.trim() || undefined,
       });
       if (password) {
-        if (password.length < 8) throw new Error("Password must be at least 8 characters.");
+        const profileProblem = passwordProblem(password);
+        if (profileProblem) throw new Error(profileProblem);
         if (password !== confirmPassword) throw new Error("Password confirmation does not match.");
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
@@ -277,11 +279,12 @@ export default function Profile() {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="field-label" htmlFor="profile-new-password">New password</label>
-                  <PasswordVisibilityInput id="profile-new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" />
+                  <PasswordVisibilityInput id="profile-new-password" minLength={PASSWORD_MIN_LENGTH} aria-describedby="profile-new-password-hint" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" />
+                  <p id="profile-new-password-hint" className="mt-1 text-xs text-[#5a6d5f]">{PASSWORD_HINT}</p>
                 </div>
                 <div>
                   <label className="field-label" htmlFor="profile-confirm-password">Confirm new password</label>
-                  <PasswordVisibilityInput id="profile-confirm-password" minLength={8} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" />
+                  <PasswordVisibilityInput id="profile-confirm-password" minLength={PASSWORD_MIN_LENGTH} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" />
                 </div>
               </div>
             </section>

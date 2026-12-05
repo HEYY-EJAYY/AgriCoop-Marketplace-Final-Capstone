@@ -6,6 +6,7 @@ import { PageFrame, shellContainerClass } from "@/components/AgriShell";
 import { CooperativeDuplicateNotice } from "@/components/CooperativeDuplicateNotice";
 import { CooperativeSelect, emptyCooperativeSelectValue, type CooperativeSelectValue } from "@/components/CooperativeSelect";
 import { PasswordVisibilityInput } from "@/components/PasswordVisibilityInput";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, passwordProblem } from "@shared/passwordPolicy";
 import {
   appendNewCooperativeFields,
   confirmNormalizedNameForNewCoop,
@@ -334,8 +335,9 @@ export default function Auth() {
 
   const submitPasswordReset = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters.");
+    const resetProblem = passwordProblem(newPassword);
+    if (resetProblem) {
+      toast.error(resetProblem);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -364,12 +366,18 @@ export default function Auth() {
     if (submitInFlight.current) return;
     submitInFlight.current = true;
     if (!isSupabaseConfigured) {
-      toast.error("Supabase Auth is not configured for this deployment. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+      submitInFlight.current = false;
+      toast.error("Sign-in is not available right now. Please try again later.");
       return;
     }
     setBusy(true);
     try {
       if (register) {
+        const signUpProblem = passwordProblem(password);
+        if (signUpProblem) {
+          toast.error(signUpProblem);
+          return;
+        }
         const needsCoop = role === "seller" || role === "coop_admin";
         if (needsCoop && !coop.addNew && !coop.cooperativeId) {
           toast.error("Select a cooperative or add a new one.");
@@ -487,11 +495,11 @@ export default function Auth() {
 
         {resetStage === "complete" && <form onSubmit={submitPasswordReset} className="mt-6 space-y-4">
           <h2 className="font-bold text-[#315640]">Choose a new password</h2>
-          <p className="text-sm leading-6 text-[#5a6d5f]">Enter a new password for {email || "your account"}. It must be at least 6 characters.</p>
+          <p id="auth-new-password-hint" className="text-sm leading-6 text-[#5a6d5f]">Enter a new password for {email || "your account"}. {PASSWORD_HINT}</p>
           <label className="field-label" htmlFor="auth-new-password">New password</label>
-          <PasswordVisibilityInput id="auth-new-password" required minLength={6} value={newPassword} onChange={event => setNewPassword(event.target.value)} autoComplete="new-password" />
+          <PasswordVisibilityInput id="auth-new-password" required minLength={PASSWORD_MIN_LENGTH} aria-describedby="auth-new-password-hint" value={newPassword} onChange={event => setNewPassword(event.target.value)} autoComplete="new-password" />
           <label className="field-label" htmlFor="auth-confirm-password">Confirm new password</label>
-          <PasswordVisibilityInput id="auth-confirm-password" required minLength={6} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} autoComplete="new-password" />
+          <PasswordVisibilityInput id="auth-confirm-password" required minLength={PASSWORD_MIN_LENGTH} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} autoComplete="new-password" />
           <button disabled={busy} className="agri-button w-full">{busy ? "Updating…" : "Update password"}</button>
           <button type="button" className="w-full text-sm font-bold text-[#3c704b]" onClick={() => { setResetStage("none"); setPassword(""); }}>Cancel</button>
         </form>}
@@ -569,7 +577,8 @@ export default function Auth() {
           </>}
           <label className="field-label">Email<input required type="email" className="field-control" value={email} onChange={event => setEmail(event.target.value)} /></label>
           <label className="field-label" htmlFor="auth-password">Password</label>
-          <PasswordVisibilityInput id="auth-password" required minLength={6} value={password} onChange={event => setPassword(event.target.value)} autoComplete={register ? "new-password" : "current-password"} />
+          <PasswordVisibilityInput id="auth-password" required minLength={register ? PASSWORD_MIN_LENGTH : undefined} aria-describedby={register ? "auth-password-hint" : undefined} value={password} onChange={event => setPassword(event.target.value)} autoComplete={register ? "new-password" : "current-password"} />
+          {register && <p id="auth-password-hint" className="-mt-2 text-xs text-[#5a6d5f]">{PASSWORD_HINT}</p>}
           {register && (
             <label className="flex items-start gap-2 text-sm leading-6 text-[#4c5f52]">
               <input required type="checkbox" name="privacy-consent" className="mt-1.5 size-4 shrink-0" />

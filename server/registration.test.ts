@@ -146,7 +146,7 @@ describe("public registration role policy and verification", () => {
   it.each(["admin", "superadmin"])("rejects self-registration as %s", roleName => {
     expect(publicRegistrationInputSchema.safeParse({
       email: "user@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example User",
       role: roleName,
     }).success).toBe(false);
@@ -155,7 +155,7 @@ describe("public registration role policy and verification", () => {
   it("requires a cooperative for seller and coop_admin, and rejects admin/superadmin roles", () => {
     const sellerRegistration = {
       email: "seller@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Seller",
       role: "seller" as const,
       privacyConsent: true as const,
@@ -187,7 +187,7 @@ describe("public registration role policy and verification", () => {
     const result = await caller.auth.register({
       privacyConsent: true,
       email: " Seller@Example.Test ",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Seller",
       role: "seller",
       cooperativeId: 12,
@@ -195,7 +195,7 @@ describe("public registration role policy and verification", () => {
 
     expect(mocks.createUser).toHaveBeenCalledWith({
       email: "seller@example.test",
-      password: "example-password",
+      password: "example-password-1",
       email_confirm: false,
       user_metadata: { name: "Example Seller" },
     });
@@ -226,7 +226,7 @@ describe("public registration role policy and verification", () => {
     const result = await appRouter.createCaller(publicContext()).auth.register({
       privacyConsent: true,
       email: "buyer@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Buyer",
       role: "buyer",
       cooperativeId: 12,
@@ -253,7 +253,7 @@ describe("public registration role policy and verification", () => {
     await expect(appRouter.createCaller(publicContext("192.0.2.11")).auth.register({
       privacyConsent: true,
       email: "seller@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Seller",
       role: "seller",
       cooperativeId: 12,
@@ -271,7 +271,7 @@ describe("public registration role policy and verification", () => {
     const result = await appRouter.createCaller(publicContext("192.0.2.12")).auth.register({
       privacyConsent: true,
       email: "officer-applicant@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Officer Applicant",
       role: "coop_admin",
       cooperativeId: 12,
@@ -299,7 +299,7 @@ describe("public registration role policy and verification", () => {
     const result = await appRouter.createCaller(publicContext()).auth.register({
       privacyConsent: true,
       email: "buyer@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Buyer",
       role: "buyer",
     });
@@ -327,7 +327,7 @@ describe("public registration role policy and verification", () => {
     const result = await appRouter.createCaller(publicContext()).auth.register({
       privacyConsent: true,
       email: "active@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Existing Buyer",
       role: "buyer",
     });
@@ -382,7 +382,7 @@ describe("public registration role policy and verification", () => {
     const result = await appRouter.createCaller(publicContext()).auth.register({
       privacyConsent: true,
       email: "orphan@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Orphan Repair",
       role: "buyer",
     });
@@ -406,7 +406,7 @@ describe("public registration role policy and verification", () => {
     await expect(appRouter.createCaller(publicContext()).auth.register({
       privacyConsent: true,
       email: "buyer@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Buyer",
       role: "buyer",
     })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
@@ -426,7 +426,7 @@ describe("public registration role policy and verification", () => {
     const result = await appRouter.createCaller(publicContext("192.0.2.77")).auth.register({
       privacyConsent: true,
       email: "seller-rate-limit@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Example Seller",
       role: "seller",
       cooperativeId: 12,
@@ -443,7 +443,7 @@ describe("public registration role policy and verification", () => {
     await expect(appRouter.createCaller(publicContext("192.0.2.88")).auth.register({
       privacyConsent: true,
       email: "soft-deleted@example.test",
-      password: "example-password",
+      password: "example-password-1",
       name: "Deleted User",
       role: "buyer",
     })).rejects.toMatchObject({
