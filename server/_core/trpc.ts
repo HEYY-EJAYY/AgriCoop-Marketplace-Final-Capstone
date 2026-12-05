@@ -1,6 +1,7 @@
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from '@shared/const';
 import { mutationFailureFallback, toUserFacingErrorMessage, USER_FACING_LOAD_ERROR } from "@shared/userFacingErrors";
 import { initTRPC, TRPCError } from "@trpc/server";
+import { enforceActionRateLimit, type RateLimitedAction } from "../actionRateLimit";
 import superjson from "superjson";
 import { randomUUID } from "node:crypto";
 import { APP_ROLES, requireOperationalRole } from "../authz";
@@ -103,6 +104,13 @@ const requireUser = t.middleware(async opts => {
 });
 
 export const protectedProcedure = t.procedure.use(requireUser).use(requestDatabaseScope);
+
+/** Per-user rate limit for a protected write endpoint (see server/actionRateLimit.ts). */
+export const rateLimit = (action: RateLimitedAction) =>
+  t.middleware(async ({ ctx, next }) => {
+    if (ctx.user) enforceActionRateLimit(action, ctx.user.id);
+    return next();
+  });
 
 export const adminProcedure = t.procedure.use(requireUser).use(
   t.middleware(async opts => {

@@ -41,7 +41,7 @@ import { normalizeCooperativeName } from "./cooperativeNames";
 import { isDuplicateSignupError, RegistrationRateLimitError, registrationRateLimiter } from "./registration";
 import { resolveUserCooperativeSelection, type ResolveUserCooperativeResult } from "./userCooperatives";
 import { formatExactDuplicateConflict, formatSimilarMatchesConflict } from "../shared/cooperativeConflicts";
-import { protectedProcedure, router } from "./_core/trpc";
+import { protectedProcedure, rateLimit, router } from "./_core/trpc";
 import { storageCreateSignedUploadUrl, storageGetSignedUrl } from "./storage";
 import { randomUUID } from "node:crypto";
 
@@ -133,7 +133,7 @@ export const officerApplicationsRouter = router({
     return rows[0] ?? null;
   }),
 
-  createUploadIntent: protectedProcedure
+  createUploadIntent: protectedProcedure.use(rateLimit("upload"))
     .input(z.object({
       kind: z.enum(["id", "proof"]),
       contentType: z.enum(COOP_ADMIN_APPLICATION_CONTENT_TYPES),

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { formatEnumLabel } from "../shared/enumLabels";
 import { getSessionCookieOptions } from "./_core/cookies";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, rateLimit, router } from "./_core/trpc";
 import { adminOverviewCooperativeScope, APP_ROLES, canAccessConversation, canAccessOrderForCooperative, canManageCashReceipt, canManageCooperativeResource, canManageRefundRecord, canRecordCashReceipt, canReviewPaymentProof, canSubmitProfileVerification, canUpdateCooperativeUser, canUpdateOrderStatus, canVerifyPaymentRecord, isPaymentOrderConsistent, isPaymentTransactionConsistent, isSellerApproved, requireOperationalRole, requireVerifiedTransactionActor } from "./authz";
 import { applyInventoryDeductions, assertInventorySufficient, assertNotSelfTransaction, assertOrderCanAcceptPaymentProof, assertPaymentProofReadyForReview, availableStockAfterReservations, canCancelOrderPayment, canDecideBuyerQuotation, canPlaceAcceptedQuotationOrder, canTransitionOrder, evaluateOfficerApproval, isQuotationOpen, prepareOrder, prepareOrderCompletion, prepareProductReview, prepareProductUpdateReviewState, priceOrderItems, productPurchaseBlockReason } from "./marketplaceRules";
 import {
@@ -969,7 +969,7 @@ export const appRouter = router({
         }
         return { success: true };
       }),
-    send: protectedProcedure.input(z.object({ conversationId: z.number().int().positive(), body: z.string().trim().min(1).max(2000) })).mutation(async ({ ctx, input }) => {
+    send: protectedProcedure.use(rateLimit("message")).input(z.object({ conversationId: z.number().int().positive(), body: z.string().trim().min(1).max(2000) })).mutation(async ({ ctx, input }) => {
       const db = await dbOrThrow();
       const thread = (await db.select().from(conversations).where(eq(conversations.id, input.conversationId)).limit(1))[0];
       const seller = thread?.sellerId === null || thread?.sellerId === undefined
@@ -1003,7 +1003,7 @@ export const appRouter = router({
         await db.update(users).set(patch).where(eq(users.id, ctx.user.id));
         return { success: true };
       }),
-    uploadProfileImage: protectedProcedure
+    uploadProfileImage: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         fileName: z.string().min(1).max(255),
         contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -1050,7 +1050,7 @@ export const appRouter = router({
         .orderBy(desc(profileVerificationSubmissions.submittedAt), desc(profileVerificationSubmissions.id));
       return { status: ctx.user.verificationStatus, submissions };
     }),
-    requestVerificationUpload: protectedProcedure
+    requestVerificationUpload: protectedProcedure.use(rateLimit("upload"))
       .input(profileVerificationUploadInputSchema)
       .mutation(async ({ ctx, input }) => {
         const applicant = requireOperationalRole(ctx.user, ["buyer", "seller"]);
@@ -1732,7 +1732,7 @@ export const appRouter = router({
           label: account.label ?? null,
         };
       }),
-    uploadOnlinePaymentQr: protectedProcedure
+    uploadOnlinePaymentQr: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         fileName: z.string().min(1).max(255),
         contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -1856,7 +1856,7 @@ export const appRouter = router({
           throw error;
         }
       }),
-    uploadImage: protectedProcedure
+    uploadImage: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         fileName: z.string().min(1).max(255),
         contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -3182,7 +3182,7 @@ export const appRouter = router({
         });
         return { success: true };
       }),
-    uploadQr: protectedProcedure
+    uploadQr: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         accountId: z.number().int().positive(),
         fileName: z.string().min(1).max(255),
@@ -3426,7 +3426,7 @@ export const appRouter = router({
       const cashAwaitingReceived = cashRows.filter(order => canManageCashReceipt(actor, order));
       return { proofs, cashAwaitingReceived };
     }),
-    uploadProof: protectedProcedure.input(z.object({
+    uploadProof: protectedProcedure.use(rateLimit("upload")).input(z.object({
       orderId: z.number().int().positive(),
       fileName: z.string().min(1).max(255),
       contentType: z.enum(PAYMENT_PROOF_CONTENT_TYPES),
@@ -3626,7 +3626,7 @@ export const appRouter = router({
       }
       throw error;
     } }),
-    uploadCheckoutReceipt: protectedProcedure.input(z.object({
+    uploadCheckoutReceipt: protectedProcedure.use(rateLimit("upload")).input(z.object({
       sellerId: z.number().int().positive(),
       fileName: z.string().min(1).max(255),
       contentType: z.enum(PAYMENT_PROOF_CONTENT_TYPES),
@@ -5048,7 +5048,7 @@ export const appRouter = router({
             qrImageUrl: qrImagePath ? (await storageGet(qrImagePath)).url : null,
           }))));
       }),
-    uploadQrImage: protectedProcedure
+    uploadQrImage: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         cooperativeId: z.number().int().positive().nullable().optional(),
         fileName: z.string().min(1).max(255),
@@ -5261,7 +5261,7 @@ export const appRouter = router({
         }
         return { success: true, cleanupWarning };
       }),
-    reportIssue: protectedProcedure
+    reportIssue: protectedProcedure.use(rateLimit("qrReport"))
       .input(z.object({
         paymentOptionId: z.number().int().positive(),
         reason: z.enum(QR_ISSUE_REASONS),
@@ -5506,7 +5506,7 @@ export const appRouter = router({
   }),
 
   support: router({
-    createTicket: protectedProcedure.input(z.object({
+    createTicket: protectedProcedure.use(rateLimit("supportTicket")).input(z.object({
       subject: z.string().trim().min(3).max(255),
       category: z.string().trim().min(1).max(80),
       description: z.string().trim().min(1).max(5000),
@@ -5817,7 +5817,7 @@ export const appRouter = router({
           .where(eq(supportTicketMessages.ticketId, ticket.id))
           .orderBy(asc(supportTicketMessages.createdAt), asc(supportTicketMessages.id));
       }),
-    reply: protectedProcedure
+    reply: protectedProcedure.use(rateLimit("supportReply"))
       .input(z.object({ ticketId: z.number().int().positive(), body: z.string().trim().min(1).max(2000) }).strict())
       .mutation(async ({ ctx, input }) => {
         const actor = ctx.user;
