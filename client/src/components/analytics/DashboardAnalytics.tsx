@@ -105,6 +105,10 @@ function Donut({ data, height = 180 }: { data: { name: string; value: number }[]
   const summary = data.map(entry => `${entry.name}: ${entry.value}`).join(", ");
   return (
     <figure className="m-0" aria-label={summary}>
+    {/* The sectors Recharts draws carry role="img" with no name (axe svg-img-alt).
+        The chart duplicates the figcaption summary, so hide the drawing from
+        assistive technology and let the caption carry the data. */}
+    <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={height}>
       <PieChart role="presentation">
         <Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={70} paddingAngle={2}>
@@ -113,6 +117,7 @@ function Donut({ data, height = 180 }: { data: { name: string; value: number }[]
         <Tooltip formatter={(v: number, name: string) => [`${v}`, name]} />
       </PieChart>
     </ResponsiveContainer>
+    </div>
     <figcaption className="sr-only">{summary}</figcaption>
     </figure>
   );

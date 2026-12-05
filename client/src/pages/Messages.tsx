@@ -52,7 +52,7 @@ export default function Messages() {
     return (
       <PageFrame>
         <main className={`${shellContainerClass} grid min-h-[50vh] place-items-center py-16`}>
-          <Loader2 className="animate-spin text-[#4e8257]" aria-label="Loading" />
+          <Loader2 className="animate-spin text-[#3f6f45]" aria-label="Loading" />
         </main>
       </PageFrame>
     );
@@ -62,7 +62,7 @@ export default function Messages() {
       <PageFrame>
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card p-5 sm:p-6 text-center">
-            <MessageCircle className="mx-auto text-[#6d9852]" />
+            <MessageCircle className="mx-auto text-[#3f6f45]" />
             <h1 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Sign in to open messages</h1>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link href="/auth" className="agri-ghost inline-flex min-h-11 items-center no-underline">Login</Link>
@@ -133,7 +133,7 @@ export default function Messages() {
                 Select all
               </label>
             </div>
-            {threadsQuery.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" /> : threads.length ? (
+            {threadsQuery.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#3f6f45]" /> : threads.length ? (
               <div>
                 {threads.map(row => {
                   const unread = row.inbox?.isRead === 0;
@@ -166,11 +166,11 @@ export default function Messages() {
                   <h2 className="mt-1 font-display text-2xl font-bold text-[#264f37]">{threads.find(t => t.conversation.id === activeId)?.conversation.subject}</h2>
                 </div>
                 <div className="flex-1 space-y-3 overflow-y-auto py-5">
-                  {messagesQuery.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" /> : (messagesQuery.data ?? []).map(row => (
+                  {messagesQuery.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#3f6f45]" /> : (messagesQuery.data ?? []).map(row => (
                     <div key={row.message.id} className={`max-w-[85%] rounded-2xl p-4 ${row.message.senderId === user.id ? "ml-auto bg-[#e7f1df]" : "bg-[#f2f6ef]"}`}>
                       <p className="text-xs font-bold text-[#52725a]">{row.senderName || "Member"}</p>
                       <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#385644]">{row.message.body}</p>
-                      <p className="mt-2 text-[11px] text-[#78907d]">{formatDateTimeManila(row.message.createdAt)}</p>
+                      <p className="mt-2 text-[11px] text-[#5a6d5f]">{formatDateTimeManila(row.message.createdAt)}</p>
                     </div>
                   ))}
                 </div>

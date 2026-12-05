@@ -212,7 +212,7 @@ export default function Activity() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card p-5 sm:p-6 text-center">
             <Leaf className="mx-auto text-[#6d9852]" />
-            <h1 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Buyer or Farmer access required</h1>
+            <h2 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Buyer or Farmer access required</h2>
             <p className="mt-3 text-[#5a6d5f]">Approved Buyer and Farmer accounts can review outgoing activity here.</p>
           </div>
         </main>
@@ -227,7 +227,7 @@ export default function Activity() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#48703a]">Outgoing activity</p>
-            <h1 className="mt-1 font-display text-3xl font-bold text-[#244e36]">Orders and quotations</h1>
+            <h2 className="mt-1 font-display text-3xl font-bold text-[#244e36]">Orders and quotations</h2>
           </div>
           <Link href="/marketplace" className="agri-button min-h-11 text-sm no-underline">
             Browse marketplace

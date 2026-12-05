@@ -53,7 +53,7 @@ export const fullBleedClass = "agri-full-bleed";
 
 const navLinkClass = (active: boolean) =>
   `inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-bold no-underline ${
-    active ? "text-[#1f5a3c]" : "text-[#647365] hover:text-[#1f5a3c] hover:bg-[#edf3e9]"
+    active ? "text-[#1f5a3c]" : "text-[#5a6d5f] hover:text-[#1f5a3c] hover:bg-[#edf3e9]"
   }`;
 
 function NavLinks({ items, className = "", onNavigate, badges }: { items: NavItem[]; className?: string; onNavigate?: () => void; badges?: Record<string, number> }) {

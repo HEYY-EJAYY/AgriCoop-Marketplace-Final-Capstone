@@ -28,7 +28,7 @@ export default function AuditLogs() {
   return <>
     <div className={`${shellContainerClass} space-y-6`}>
       <div>
-        <h1 className="font-display text-2xl font-bold text-[#264f37]">Security &amp; audit logs</h1>
+        <h2 className="font-display text-2xl font-bold text-[#264f37]">Security &amp; audit logs</h2>
         <p className="mt-1 text-sm text-[#5a6d5f]">{user.role === "superadmin"
           ? "Platform-wide append-only activity for SuperAdmin review."
           : "Cooperative-scoped append-only activity for your assigned cooperative."}</p>

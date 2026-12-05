@@ -218,7 +218,7 @@ export default function OrderDetail() {
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card mx-auto max-w-xl p-5 sm:p-6 text-center">
             <ClipboardList className="mx-auto text-[#6d9852]" />
-            <h1 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Order not found</h1>
+            <h2 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Order not found</h2>
             <p className="mt-3 text-[#5a6d5f]">
               {toUserFacingErrorMessage(
                 error?.message,
@@ -240,7 +240,7 @@ export default function OrderDetail() {
         <WorkspaceHeader title="Order details" description="Review who is involved, what was ordered, and how payment is progressing." />
         <main className={`${shellContainerClass} py-10`}>
           <div className="agri-card mx-auto max-w-xl p-5 sm:p-6 text-center">
-            <h1 className="font-display text-3xl font-bold text-[#254f37]">Order details are unavailable</h1>
+            <h2 className="font-display text-3xl font-bold text-[#254f37]">Order details are unavailable</h2>
             <p role="alert" className="mt-3 text-[#5a6d5f]">{toUserFacingErrorMessage(error.message)}</p>
             <button type="button" className="agri-button mt-5 min-h-11" disabled={isFetching} onClick={() => void refetch()}>
               <Loader2 className={isFetching ? "animate-spin" : ""} size={16} /> Retry
