@@ -36,6 +36,7 @@ describe("Part 2 registration and access contracts", () => {
       name: "Applicant",
       role: "coop_admin" as const,
       cooperativeId: 1,
+      privacyConsent: true as const,
     };
     expect(publicRegistrationInputSchema.safeParse(base).success).toBe(true);
     expect(publicRegistrationInputSchema.safeParse({ ...base, status: "approved" }).success).toBe(false);

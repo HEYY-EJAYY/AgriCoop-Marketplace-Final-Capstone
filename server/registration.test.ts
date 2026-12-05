@@ -158,6 +158,7 @@ describe("public registration role policy and verification", () => {
       password: "example-password",
       name: "Example Seller",
       role: "seller" as const,
+      privacyConsent: true as const,
     };
 
     expect(publicRegistrationInputSchema.safeParse(sellerRegistration).success).toBe(false);
@@ -184,6 +185,7 @@ describe("public registration role policy and verification", () => {
     const caller = appRouter.createCaller(publicContext());
 
     const result = await caller.auth.register({
+      privacyConsent: true,
       email: " Seller@Example.Test ",
       password: "example-password",
       name: "Example Seller",
@@ -222,6 +224,7 @@ describe("public registration role policy and verification", () => {
     mocks.getDb.mockResolvedValue(registrationDb([{ roleId: 47, roleName: "buyer" }], profileExecute));
 
     const result = await appRouter.createCaller(publicContext()).auth.register({
+      privacyConsent: true,
       email: "buyer@example.test",
       password: "example-password",
       name: "Example Buyer",
@@ -248,6 +251,7 @@ describe("public registration role policy and verification", () => {
     ]));
 
     await expect(appRouter.createCaller(publicContext("192.0.2.11")).auth.register({
+      privacyConsent: true,
       email: "seller@example.test",
       password: "example-password",
       name: "Example Seller",
@@ -265,6 +269,7 @@ describe("public registration role policy and verification", () => {
     mocks.getDb.mockResolvedValue(db);
 
     const result = await appRouter.createCaller(publicContext("192.0.2.12")).auth.register({
+      privacyConsent: true,
       email: "officer-applicant@example.test",
       password: "example-password",
       name: "Officer Applicant",
@@ -292,6 +297,7 @@ describe("public registration role policy and verification", () => {
     });
 
     const result = await appRouter.createCaller(publicContext()).auth.register({
+      privacyConsent: true,
       email: "buyer@example.test",
       password: "example-password",
       name: "Example Buyer",
@@ -319,6 +325,7 @@ describe("public registration role policy and verification", () => {
     });
 
     const result = await appRouter.createCaller(publicContext()).auth.register({
+      privacyConsent: true,
       email: "active@example.test",
       password: "example-password",
       name: "Existing Buyer",
@@ -373,6 +380,7 @@ describe("public registration role policy and verification", () => {
     mocks.getDb.mockResolvedValue(orphanDb);
 
     const result = await appRouter.createCaller(publicContext()).auth.register({
+      privacyConsent: true,
       email: "orphan@example.test",
       password: "example-password",
       name: "Orphan Repair",
@@ -396,6 +404,7 @@ describe("public registration role policy and verification", () => {
     });
 
     await expect(appRouter.createCaller(publicContext()).auth.register({
+      privacyConsent: true,
       email: "buyer@example.test",
       password: "example-password",
       name: "Example Buyer",
@@ -415,6 +424,7 @@ describe("public registration role policy and verification", () => {
     mocks.getDb.mockResolvedValue(registrationDb([{ roleId: 48, roleName: "seller" }], profileExecute));
 
     const result = await appRouter.createCaller(publicContext("192.0.2.77")).auth.register({
+      privacyConsent: true,
       email: "seller-rate-limit@example.test",
       password: "example-password",
       name: "Example Seller",
@@ -431,6 +441,7 @@ describe("public registration role policy and verification", () => {
     mocks.getDb.mockResolvedValue(registrationDb([{ roleId: 47, roleName: "buyer" }], undefined, { softDeleted: true }));
 
     await expect(appRouter.createCaller(publicContext("192.0.2.88")).auth.register({
+      privacyConsent: true,
       email: "soft-deleted@example.test",
       password: "example-password",
       name: "Deleted User",

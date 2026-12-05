@@ -287,7 +287,7 @@ export default function Auth() {
   ]);
 
   const buildRegisterPayload = (confirmSimilarNormalizedName?: string) => {
-    const payload: Parameters<typeof registerAccount.mutateAsync>[0] = { email, password, name, role };
+    const payload: Parameters<typeof registerAccount.mutateAsync>[0] = { email, password, name, role, privacyConsent: true };
     appendNewCooperativeFields(payload, coop);
     if (confirmSimilarNormalizedName) {
       payload.confirmSimilarNormalizedName = confirmSimilarNormalizedName;

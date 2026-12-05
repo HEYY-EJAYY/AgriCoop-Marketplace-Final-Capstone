@@ -49,6 +49,7 @@ import {
 } from "../shared/paymentMethods";
 import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod, redactCounterpartyEmails } from "./orderAccess";
 import { findOrderByClientRequest, isClientRequestConflict } from "./orderIdempotency";
+import { recordPrivacyConsent } from "./privacyConsent";
 import { createPublicAuthClient, supabaseAdmin } from "./clients";
 import { publishConversationMessage } from "./realtime";
 import {
@@ -151,6 +152,8 @@ export const publicRegistrationInputSchema = z.object({
   newCooperativeAddress: z.string().trim().min(3).max(255).optional(),
   /** When set to a suggested normalizedName, accept that existing coop; when set to the new name's normalized form, create anyway. */
   confirmSimilarNormalizedName: z.string().trim().min(2).max(180).optional(),
+  /** Sign-up requires agreeing to the privacy notice; stored as privacyConsentAt + notice version. */
+  privacyConsent: z.literal(true, { error: "Please agree to the privacy notice to create an account." }),
 }).strict().superRefine((value, ctx) => {
   const needsCoop = value.role === "seller" || value.role === "coop_admin";
   const hasExisting = typeof value.cooperativeId === "number";
@@ -589,6 +592,8 @@ export const appRouter = router({
                 requestedRole: identity.registrationChoice === "coop_admin" ? "admin" : null,
                 loginMethod: "supabase",
               }, undefined, { intent: registrationIntent });
+              // input.privacyConsent is validated as `true` by the schema.
+              await recordPrivacyConsent(db, authUserId!);
 
               if (input.cooperativeId || input.newCooperativeName) {
                 const resolved = await resolveUserCooperativeSelection(db, {
