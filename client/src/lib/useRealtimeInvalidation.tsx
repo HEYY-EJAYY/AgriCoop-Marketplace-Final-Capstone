@@ -2,16 +2,19 @@ import { useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
-import { realtimeRowFilter } from "@/lib/realtimeFilters";
+import { staffFocusRefreshPaths } from "@/lib/staffFocusRefresh";
 
 /**
  * Subscribes to Supabase Realtime postgres_changes for operational tables and
  * invalidates the matching tRPC queries so dashboards update without refresh.
  * RLS on the published tables scopes events to rows the user may SELECT.
+ * agricoop_app.users is deliberately not published (full rows would carry
+ * contact details); account changes reach users through notifications, and
+ * staff overviews also refresh on window focus.
  */
 
 const TABLE_QUERIES: Record<string, string[]> = {
-  notifications: ["notifications.mine", "notifications.pendingCounts"],
+  notifications: ["notifications.mine", "notifications.pendingCounts", "auth.me"],
   orders: [
     "orders.buyerMine", "orders.sellerMine", "orders.buyerMineCounts", "notifications.pendingCounts",
     "orders.sellerMineCounts", "orders.byId", "orders.history",
@@ -31,7 +34,6 @@ const TABLE_QUERIES: Record<string, string[]> = {
   threadStates: ["conversations.mine", "cooperativeAdmin.orderThreadStates"],
   quotations: ["quotations.buyerMine", "quotations.sellerMine", "quotations.counts", "admin.overview", "cooperativeAdmin.overview", "notifications.pendingCounts"],
   products: ["marketplace.list", "marketplace.byId", "products.mine", "admin.overview", "cooperativeAdmin.overview", "notifications.pendingCounts"],
-  users: ["admin.overview", "cooperativeAdmin.overview", "auth.me", "notifications.pendingCounts"],
   cooperatives: ["admin.overview", "cooperativeAdmin.overview", "marketplace.list", "notifications.pendingCounts"],
   cooperativeAdminApplications: ["notifications.pendingCounts", "officerApplications.pendingList", "admin.overview"],
 };
@@ -57,8 +59,7 @@ export function RealtimeInvalidator() {
 
     const channel = supabase.channel(`agricoop-realtime-${userId}`);
     for (const table of Object.keys(TABLE_QUERIES)) {
-      const filter = realtimeRowFilter(table, role, userId);
-      channel.on("postgres_changes", { event: "*", schema: "agricoop_app", table, ...(filter ? { filter } : {}) }, () => {
+      channel.on("postgres_changes", { event: "*", schema: "agricoop_app", table }, () => {
         for (const p of TABLE_QUERIES[table]) invalidatePath(utils, p);
       });
     }
@@ -67,8 +68,19 @@ export function RealtimeInvalidator() {
       if (status === "SUBSCRIBED") invalidateAll();
     });
 
+    const focusPaths = staffFocusRefreshPaths(role);
+    const onFocus = () => {
+      if (document.visibilityState === "visible") for (const p of focusPaths) invalidatePath(utils, p);
+    };
+    if (focusPaths.length) {
+      window.addEventListener("focus", onFocus);
+      document.addEventListener("visibilitychange", onFocus);
+    }
+
     return () => {
       supabase.removeChannel(channel);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, userId, role]);
