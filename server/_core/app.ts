@@ -37,6 +37,12 @@ export function createApp(options: CreateAppOptions = {}) {
     const health = await getHealthStatus();
     res.status(health.status === "ok" ? 200 : 503).json(health);
   });
+  // CSP violation reports (report-only first, then enforced): log a compact line for Vercel logs.
+  app.post("/api/csp-report", express.json({ type: ["application/csp-report", "application/reports+json", "application/json"], limit: "16kb" }), (req, res) => {
+    const body = req.body?.["csp-report"] ?? (Array.isArray(req.body) ? req.body[0]?.body : req.body) ?? {};
+    console.warn("[csp]", JSON.stringify({ directive: body["violated-directive"] ?? body.effectiveDirective, blocked: String(body["blocked-uri"] ?? body.blockedURL ?? "").slice(0, 200), page: String(body["document-uri"] ?? body.documentURL ?? "").slice(0, 200) }));
+    res.status(204).end();
+  });
   registerConversationStreamRoute(app);
 
   app.use("/api/trpc", (req, res, next) => {
