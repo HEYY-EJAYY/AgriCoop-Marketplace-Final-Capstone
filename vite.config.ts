@@ -3,7 +3,24 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vite";
 
-const plugins = [react(), tailwindcss()];
+import type { Plugin } from "vite";
+
+const supabaseUrl = process.env.VITE_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+
+/** Product photos and API data come from Supabase: open that connection early (LCP). */
+const supabasePreconnect: Plugin = {
+  name: "agricoop-supabase-preconnect",
+  transformIndexHtml() {
+    if (!/^https?:\/\//.test(supabaseUrl)) return [];
+    const origin = new URL(supabaseUrl).origin;
+    return [
+      { tag: "link", attrs: { rel: "preconnect", href: origin, crossorigin: "" }, injectTo: "head-prepend" },
+      { tag: "link", attrs: { rel: "dns-prefetch", href: origin }, injectTo: "head-prepend" },
+    ];
+  },
+};
+
+const plugins = [react(), tailwindcss(), supabasePreconnect];
 
 export default defineConfig({
   plugins,

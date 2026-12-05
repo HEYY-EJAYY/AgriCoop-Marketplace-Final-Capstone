@@ -618,8 +618,21 @@ export default function Marketplace() {
             </div>
 
             {isLoading ? (
-              <div className="mt-6 grid min-h-80 place-items-center">
-                <Loader2 className="animate-spin text-[#528267]" size={32} aria-label="Loading listings" />
+              // Skeleton cards share the real grid and card shape, so nothing jumps when listings arrive (CLS).
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6" role="status" aria-label="Loading listings" data-testid="listing-skeletons">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="agri-card flex flex-col overflow-hidden" aria-hidden>
+                    <div className="aspect-[4/3] w-full animate-pulse bg-[#edf2e7]" />
+                    <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+                      <div className="h-4 w-16 rounded-full bg-[#edf3e9]" />
+                      <div className="h-6 w-3/4 rounded bg-[#edf3e9]" />
+                      <div className="h-4 w-1/2 rounded bg-[#f2f5ef]" />
+                      <div className="h-8 w-full rounded bg-[#f2f5ef]" />
+                      <div className="mt-auto h-11 w-full rounded-full bg-[#edf3e9]" />
+                      <div className="h-11 w-full rounded-full bg-[#edf3e9]" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : pageListings.length ? (
               <div className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 ${canTrade ? MOBILE_ORDER_BUTTON_CLEARANCE : ""}`}>

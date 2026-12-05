@@ -54,7 +54,7 @@ export default function ProductDetails() {
   if (isLoading || !listing) {
     return (
       <PageFrame>
-        <main className={`${shellContainerClass} grid min-h-[50vh] place-items-center py-16`}>
+        <main className={`${shellContainerClass} grid min-h-[120vh] place-content-start justify-items-center py-16`} role="status" aria-label="Loading product">
           <Loader2 className="animate-spin text-[#4e8257]" aria-label="Loading" />
         </main>
       </PageFrame>
