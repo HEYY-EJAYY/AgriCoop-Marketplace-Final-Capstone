@@ -1,0 +1,83 @@
+# Nightly encrypted backup of the production database.
+#
+# - Runs at 18:00 UTC (02:00 Asia/Manila) and on demand (Actions → "Nightly production
+#   backup" → Run workflow). GitHub only runs scheduled workflows from the DEFAULT
+#   branch, so this file must be on `main` for the schedule to start.
+# - Reads the database URL and the encryption passphrase from repository secrets only:
+#     SUPABASE_DB_URL     Supabase "Session pooler" connection string (port 5432, IPv4).
+#                         The direct db.<ref>.supabase.co host is IPv6-only and GitHub
+#                         runners cannot reach it.
+#     BACKUP_PASSPHRASE   Long random passphrase; keep a copy in the team password manager.
+# - Produces AES-256 (GPG symmetric) encrypted pg_dump files as a workflow artifact kept
+#   for 7 days. Nothing is committed to the repository.
+# - Restore steps: docs/handover/DATABASE.md → "Backup and restore".
+name: Nightly production backup
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check that the secrets are set
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Add SUPABASE_DB_URL and BACKUP_PASSPHRASE under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Install the PostgreSQL 17 client (matches production 17.x)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump, verify and encrypt
+        run: |
+          set -euo pipefail
+          umask 077
+          PG=/usr/lib/postgresql/17/bin
+          stamp=$(date -u +%Y%m%dT%H%MZ)
+          mkdir -p backup
+          # Application data, schema, RLS policies, grants and the private RLS helper functions.
+          "$PG/pg_dump" "$SUPABASE_DB_URL" --format=custom --no-owner \
+            --schema=agricoop_app --schema=agricoop_private --schema=public --file="backup/agricoop-$stamp.dump"
+          # Sign-in identities (data only), needed to restore accounts into a fresh Supabase project.
+          "$PG/pg_dump" "$SUPABASE_DB_URL" --format=custom --no-owner --data-only \
+            --table=auth.users --table=auth.identities --file="backup/auth-$stamp.dump"
+          # A dump that cannot be listed is not a backup.
+          "$PG/pg_restore" --list "backup/agricoop-$stamp.dump" > /dev/null
+          "$PG/pg_restore" --list "backup/auth-$stamp.dump" > /dev/null
+          for f in backup/*.dump; do
+            printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --symmetric --cipher-algo AES256 --output "$f.gpg" "$f"
+            shred -u "$f"
+          done
+          (cd backup && sha256sum *.gpg > SHA256SUMS)
+          ls -l backup
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+
+      - name: Keep the encrypted backup for 7 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: agricoop-backup-${{ env.STAMP }}
+          path: backup/
+          retention-days: 7
+          if-no-files-found: error
