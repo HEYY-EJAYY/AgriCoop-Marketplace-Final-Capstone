@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { MOBILE_ORDER_BUTTON_CLEARANCE, MOBILE_ORDER_BUTTON_OFFSET } from "@/lib/mobileOrderButton";
 import { Link, useLocation, useSearch } from "wouter";
 
 type SortOption = "price_asc" | "price_desc" | "stock_desc" | "cooperative" | "category";
@@ -621,7 +622,7 @@ export default function Marketplace() {
                 <Loader2 className="animate-spin text-[#528267]" size={32} aria-label="Loading listings" />
               </div>
             ) : pageListings.length ? (
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+              <div className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 ${canTrade ? MOBILE_ORDER_BUTTON_CLEARANCE : ""}`}>
                 {pageListings.map((listing, index) => {
                   const { product, sellerName, cooperativeName, cooperativeSlug } = listing;
                   return (
@@ -821,7 +822,7 @@ export default function Marketplace() {
         {canTrade && (
           <button
             type="button"
-            className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#1f4f36] px-4 py-3 text-sm font-bold text-white shadow-lg xl:hidden"
+            className={`fixed right-5 z-40 ${MOBILE_ORDER_BUTTON_OFFSET} inline-flex items-center gap-2 rounded-full bg-[#1f4f36] px-4 py-3 text-sm font-bold text-white shadow-lg xl:hidden`}
             onClick={() => {
               setMobileOrderOpen(true);
               document.getElementById("order")?.scrollIntoView({ behavior: "smooth", block: "start" });
