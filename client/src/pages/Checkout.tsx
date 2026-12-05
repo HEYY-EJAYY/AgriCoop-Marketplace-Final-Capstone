@@ -1,3 +1,4 @@
+import { checkoutGroupKey, requestIdFor } from "@/lib/checkoutRequestIds";
 import { PageFrame, shellContainerClass } from "@/components/AgriShell";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { goToAuth } from "@/const";
@@ -813,6 +814,8 @@ export default function Checkout() {
   // Synchronous guard: state updates land a render later, so two fast clicks
   // could both start submitOrder and place duplicate orders.
   const submitLock = useRef(false);
+  // Server-side idempotency: one stable request id per seller group until it succeeds.
+  const requestIds = useRef(new Map<string, string>());
 
   const totalCents = cart?.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0) ?? 0;
   const accessRestriction = user ? getAccountAccessRestriction(user) : null;
@@ -881,8 +884,10 @@ export default function Checkout() {
         if (choice.paymentMethod === "online" && !choice.receiptUploadIntent) {
           throw new Error("Upload a payment receipt for each online payment group.");
         }
+        const orderItems = items.map((item: CheckoutCartItem) => ({ productId: item.productId, quantity: item.quantity }));
         const result = await createOrder.mutateAsync({
-          items: items.map((item: CheckoutCartItem) => ({ productId: item.productId, quantity: item.quantity })),
+          items: orderItems,
+          clientRequestId: requestIdFor(requestIds.current, checkoutGroupKey(sellerId, orderItems)),
           paymentMethod: choice.paymentMethod,
           fulfillmentMethod: choice.fulfillmentMethod,
           receiptUploadIntent: choice.receiptUploadIntent,
@@ -895,6 +900,7 @@ export default function Checkout() {
         });
         createdIds.push(result.orderId);
       }
+      requestIds.current.clear();
       await Promise.all(cart.items.map(item => removeCartItem(item.productId).catch(() => undefined)));
       void utils.cart.mine.invalidate();
       void utils.cart.count.invalidate();

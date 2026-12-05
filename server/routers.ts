@@ -48,6 +48,7 @@ import {
   type PaymentMethod,
 } from "../shared/paymentMethods";
 import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod, redactCounterpartyEmails } from "./orderAccess";
+import { findOrderByClientRequest, isClientRequestConflict } from "./orderIdempotency";
 import { createPublicAuthClient, supabaseAdmin } from "./clients";
 import { publishConversationMessage } from "./realtime";
 import {
@@ -2169,6 +2170,8 @@ export const appRouter = router({
         fulfillmentMethod: z.enum(["pickup", "delivery"]).optional(),
         paymentOptionId: z.number().int().positive().optional(),
         receiptUploadIntent: z.string().min(1).max(2048).optional(),
+        /** Idempotency key from Checkout: a repeat with the same id returns the existing order. */
+        clientRequestId: z.string().uuid().optional(),
         deliveryDetails: z.object({
           recipientName: z.string().trim().min(2).max(120),
           contactNumber: z.string().trim().min(7).max(40),
@@ -2195,13 +2198,22 @@ export const appRouter = router({
         }
         const db = await dbOrThrow();
         const productIds = Array.from(new Set(input.items.map(item => item.productId)));
-        const createdOrder = await db.transaction(async tx => {
+        const clientRequestId = input.clientRequestId ?? null;
+        let createdOrder: { orderId: number; conversationId: number | null; duplicate?: true };
+        try {
+        createdOrder = await db.transaction(async tx => {
           await tx.execute(sql`select set_config('agricoop.order_create_scope', 'on', true)`);
           const currentProducts = Array.from(await tx.execute(sql`
             select * from agricoop_app.order_create_lock_products(array[${sql.join(productIds.map(id => sql`${id}`), sql`,`)}]::integer[])
           `)) as unknown as Array<typeof products.$inferSelect>;
           if (currentProducts.length !== productIds.length) {
             throw new TRPCError({ code: "BAD_REQUEST", message: "A product in this order could not be found." });
+          }
+          // A parallel duplicate waits on the product locks above, so by now the
+          // first request's order is visible and is returned instead.
+          if (clientRequestId) {
+            const existing = await findOrderByClientRequest(tx, buyer.id, clientRequestId);
+            if (existing) return { ...existing, duplicate: true as const };
           }
           const reservedByProduct = await getOpenOrderReservationQuantities(tx, productIds);
           const availableProducts = currentProducts.map(product => ({
@@ -2441,6 +2453,7 @@ export const appRouter = router({
             paymentStatus: initialPaymentStatus,
             deliveryDetails: fulfillmentMethod === "delivery" ? input.deliveryDetails : null,
             pickupDetails,
+            clientRequestId,
           }).returning({ id: orders.id });
           await tx.insert(transactions).values({
             orderId: newOrder.id,
@@ -2562,6 +2575,14 @@ export const appRouter = router({
           });
           return { orderId: newOrder.id, conversationId };
         });
+        } catch (error) {
+          // Backstop for a race the lock above did not serialize: the unique
+          // index rejected the second insert, so return the order that won.
+          if (!clientRequestId || !isClientRequestConflict(error)) throw error;
+          const existing = await findOrderByClientRequest(db, buyer.id, clientRequestId);
+          if (!existing) throw error;
+          createdOrder = { ...existing, duplicate: true };
+        }
         return { success: true, ...createdOrder };
       }),
     byId: protectedProcedure

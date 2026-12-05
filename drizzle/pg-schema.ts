@@ -251,6 +251,8 @@ export const orders = appSchema.table("orders", {
   totalCents: integer("totalCents").notNull(),
   buyerNote: text("buyerNote"),
   demoSeedKey: varchar("demoSeedKey", { length: 80 }),
+  /** Checkout idempotency key: one per seller group per submit attempt. */
+  clientRequestId: uuid("clientRequestId"),
   completedAt: timestamp("completedAt", { mode: "date" }),
   createdAt: timestamp("createdAt", { mode: "date" }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).defaultNow().$onUpdate(() => new Date()).notNull(),
@@ -259,6 +261,7 @@ export const orders = appSchema.table("orders", {
   index("orders_cooperative_id_idx").on(table.cooperativeId),
   index("orders_seller_id_idx").on(table.sellerId),
   uniqueIndex("orders_demo_seed_key_idx").on(table.demoSeedKey),
+  uniqueIndex("orders_buyer_client_request_idx").on(table.buyerId, table.clientRequestId),
 ]);
 
 export const orderHistory = appSchema.table("orderHistory", {
