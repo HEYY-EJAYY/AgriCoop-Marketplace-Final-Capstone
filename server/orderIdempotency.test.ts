@@ -18,7 +18,7 @@ describe("isClientRequestConflict", () => {
 
 describe("orders.create idempotency wiring", () => {
   const routers = readFileSync(new URL("./routers.ts", import.meta.url), "utf8");
-  const migration = readFileSync(new URL("../supabase/migrations/20261215100000_order_client_request_id.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261205135351_order_client_request_id.sql", import.meta.url), "utf8");
 
   it("accepts an optional uuid and stores it on the order", () => {
     expect(routers).toContain("clientRequestId: z.string().uuid().optional(),");

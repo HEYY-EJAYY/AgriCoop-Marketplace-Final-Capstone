@@ -33,7 +33,7 @@ describe("sign-up privacy consent", () => {
   });
 
   it("the migration adds the columns and grants only self-scoped SELECT/UPDATE", () => {
-    const migration = readFileSync(new URL("../supabase/migrations/20261215110000_user_privacy_consent.sql", import.meta.url), "utf8");
+    const migration = readFileSync(new URL("../supabase/migrations/20261205135356_user_privacy_consent.sql", import.meta.url), "utf8");
     expect(migration).toMatch(/ADD COLUMN IF NOT EXISTS "privacyConsentAt" timestamp/);
     expect(migration).toMatch(/ADD COLUMN IF NOT EXISTS "privacyNoticeVersion" varchar\(40\)/);
     expect(migration).not.toMatch(/TO anon/);
