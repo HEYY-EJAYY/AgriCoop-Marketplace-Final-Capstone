@@ -1173,7 +1173,18 @@ export async function getBuyerQuotations(buyerId: number, options: BuyerOrderLis
   const db = await getDb();
   if (!db) return [];
   return db
-    .select({ quotation: quotations, productName: products.name, unit: products.unit, sellerName: users.name })
+    .select({
+      quotation: quotations,
+      productName: products.name,
+      unit: products.unit,
+      sellerName: users.name,
+      // The live (not cancelled) order already placed from this quotation, if any.
+      orderedOrderId: sql<number | null>`(
+        select o.id from agricoop_app.conversations c
+          join agricoop_app.orders o on o.id = c."orderId"
+         where c."quotationId" = ${quotations.id} and o.status <> 'cancelled'
+         order by o.id limit 1)`.mapWith(value => (value == null ? null : Number(value))),
+    })
     .from(quotations)
     .innerJoin(products, eq(quotations.productId, products.id))
     .innerJoin(users, eq(quotations.sellerId, users.id))
