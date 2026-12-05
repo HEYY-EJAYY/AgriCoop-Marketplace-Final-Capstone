@@ -20,7 +20,40 @@ const supabasePreconnect: Plugin = {
   },
 };
 
-const plugins = [react(), tailwindcss(), supabasePreconnect];
+/**
+ * The public pages people land on most (marketplace, product page) are lazy routes, so their code
+ * used to start downloading only after the main script ran. Preload those route chunks (and the
+ * chunks they import) from the HTML so they download alongside the main script (LCP).
+ * React stays in the main chunk; nothing about chunking changes.
+ */
+const PRELOADED_ROUTES = ["client/src/pages/Marketplace.tsx", "client/src/pages/ProductDetails.tsx"];
+const routePreload: Plugin = {
+  name: "agricoop-route-preload",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(_html, ctx) {
+      const bundle = ctx.bundle;
+      if (!bundle) return [];
+      const chunks = Object.values(bundle).filter((item): item is Extract<typeof item, { type: "chunk" }> => item.type === "chunk");
+      const entry = chunks.find(chunk => chunk.isEntry);
+      const alreadyLoaded = new Set([entry?.fileName, ...(entry?.imports ?? [])]);
+      const files = new Set<string>();
+      const visit = (fileName: string) => {
+        if (alreadyLoaded.has(fileName) || files.has(fileName)) return;
+        files.add(fileName);
+        chunks.find(chunk => chunk.fileName === fileName)?.imports.forEach(visit);
+      };
+      for (const chunk of chunks) {
+        const id = chunk.facadeModuleId?.replace(/\\/g, "/") ?? "";
+        if (PRELOADED_ROUTES.some(route => id.endsWith(route))) visit(chunk.fileName);
+      }
+      return Array.from(files).map(fileName => ({ tag: "link", attrs: { rel: "modulepreload", crossorigin: "", href: `/${fileName}` }, injectTo: "head" as const }));
+    },
+  },
+};
+
+const plugins = [react(), tailwindcss(), supabasePreconnect, routePreload];
 
 export default defineConfig({
   plugins,

@@ -24,4 +24,11 @@ describe("performance guards (Lighthouse: CLS and LCP)", () => {
     // React must stay in the main graph (splitting it crashed production before).
     expect(vite).not.toMatch(/return "react"|react-dom"\)\) return/);
   });
+
+  it("preloads the marketplace and product page route chunks from the HTML (LCP)", () => {
+    const vite = read("../../../vite.config.ts");
+    expect(vite).toContain('const PRELOADED_ROUTES = ["client/src/pages/Marketplace.tsx", "client/src/pages/ProductDetails.tsx"];');
+    expect(vite).toContain('rel: "modulepreload"');
+    expect(vite).toContain("const plugins = [react(), tailwindcss(), supabasePreconnect, routePreload];");
+  });
 });
