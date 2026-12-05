@@ -1,3 +1,4 @@
+import { UPLOAD_TYPE_IMAGE, UPLOAD_TYPE_IMAGE_OR_PDF, uploadTooLarge } from "../shared/uploadMessages";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
 // isNull used by conversation inbox filters
@@ -211,8 +212,8 @@ function isValidVerificationBirthdate(value: string) {
 }
 
 export const profileVerificationUploadInputSchema = z.object({
-  contentType: z.enum(PROFILE_VERIFICATION_CONTENT_TYPES),
-  fileSizeBytes: z.number().int().min(1).max(PROFILE_VERIFICATION_MAX_BYTES),
+  contentType: z.enum(PROFILE_VERIFICATION_CONTENT_TYPES, { error: UPLOAD_TYPE_IMAGE }),
+  fileSizeBytes: z.number().int().min(1).max(PROFILE_VERIFICATION_MAX_BYTES, { error: uploadTooLarge(PROFILE_VERIFICATION_MAX_BYTES) }),
 }).strict();
 
 export const profileVerificationSubmissionInputSchema = z.object({
@@ -1030,8 +1031,8 @@ export const appRouter = router({
     uploadProfileImage: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         fileName: z.string().min(1).max(255),
-        contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        base64: z.string().min(1).max(Math.ceil(MAX_PROFILE_IMAGE_SIZE_BYTES / 3) * 4),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp"], { error: UPLOAD_TYPE_IMAGE }),
+        base64: z.string().min(1).max(Math.ceil(MAX_PROFILE_IMAGE_SIZE_BYTES / 3) * 4, { error: uploadTooLarge(MAX_PROFILE_IMAGE_SIZE_BYTES) }),
       }))
       .mutation(async ({ ctx, input }) => {
         if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(input.base64)) {
@@ -1759,8 +1760,8 @@ export const appRouter = router({
     uploadOnlinePaymentQr: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         fileName: z.string().min(1).max(255),
-        contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        base64: z.string().min(1).max(Math.ceil(PAYMENT_PROOF_MAX_BYTES / 3) * 4),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp"], { error: UPLOAD_TYPE_IMAGE }),
+        base64: z.string().min(1).max(Math.ceil(PAYMENT_PROOF_MAX_BYTES / 3) * 4, { error: uploadTooLarge(PAYMENT_PROOF_MAX_BYTES) }),
       }))
       .mutation(async () => {
         throw new TRPCError({ code: "FORBIDDEN", message: "Online payment is managed by cooperative officers." });
@@ -1883,8 +1884,8 @@ export const appRouter = router({
     uploadImage: protectedProcedure.use(rateLimit("upload"))
       .input(z.object({
         fileName: z.string().min(1).max(255),
-        contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        base64: z.string().min(1).max(Math.ceil(MAX_PRODUCT_IMAGE_SIZE_BYTES / 3) * 4),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp"], { error: UPLOAD_TYPE_IMAGE }),
+        base64: z.string().min(1).max(Math.ceil(MAX_PRODUCT_IMAGE_SIZE_BYTES / 3) * 4, { error: uploadTooLarge(MAX_PRODUCT_IMAGE_SIZE_BYTES) }),
       }))
       .mutation(async ({ ctx, input }) => {
         const seller = requireOperationalRole(ctx.user, ["seller", "admin", "superadmin"]);
@@ -3235,8 +3236,8 @@ export const appRouter = router({
       .input(z.object({
         accountId: z.number().int().positive(),
         fileName: z.string().min(1).max(255),
-        contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        base64: z.string().min(1).max(Math.ceil(PAYMENT_PROOF_MAX_BYTES / 3) * 4),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp"], { error: UPLOAD_TYPE_IMAGE }),
+        base64: z.string().min(1).max(Math.ceil(PAYMENT_PROOF_MAX_BYTES / 3) * 4, { error: uploadTooLarge(PAYMENT_PROOF_MAX_BYTES) }),
       }).strict())
       .mutation(async ({ ctx, input }) => {
         const actor = requireOperationalRole(ctx.user, ["superadmin"]);
@@ -3478,8 +3479,8 @@ export const appRouter = router({
     uploadProof: protectedProcedure.use(rateLimit("upload")).input(z.object({
       orderId: z.number().int().positive(),
       fileName: z.string().min(1).max(255),
-      contentType: z.enum(PAYMENT_PROOF_CONTENT_TYPES),
-    fileSizeBytes: z.number().int().min(1).max(PAYMENT_PROOF_MAX_BYTES),
+      contentType: z.enum(PAYMENT_PROOF_CONTENT_TYPES, { error: UPLOAD_TYPE_IMAGE }),
+    fileSizeBytes: z.number().int().min(1).max(PAYMENT_PROOF_MAX_BYTES, { error: uploadTooLarge(PAYMENT_PROOF_MAX_BYTES) }),
     })).mutation(async ({ ctx, input }) => {
       const actor = requireVerifiedTransactionActor(requireOperationalRole(ctx.user, ["buyer", "seller"]));
       const db = await dbOrThrow();
@@ -3678,8 +3679,8 @@ export const appRouter = router({
     uploadCheckoutReceipt: protectedProcedure.use(rateLimit("upload")).input(z.object({
       sellerId: z.number().int().positive(),
       fileName: z.string().min(1).max(255),
-      contentType: z.enum(PAYMENT_PROOF_CONTENT_TYPES),
-      fileSizeBytes: z.number().int().min(1).max(PAYMENT_PROOF_MAX_BYTES),
+      contentType: z.enum(PAYMENT_PROOF_CONTENT_TYPES, { error: UPLOAD_TYPE_IMAGE }),
+      fileSizeBytes: z.number().int().min(1).max(PAYMENT_PROOF_MAX_BYTES, { error: uploadTooLarge(PAYMENT_PROOF_MAX_BYTES) }),
     })).mutation(async ({ ctx, input }) => {
       const buyer = requireVerifiedTransactionActor(requireOperationalRole(ctx.user, ["buyer", "seller"]));
       try {
@@ -5101,8 +5102,8 @@ export const appRouter = router({
       .input(z.object({
         cooperativeId: z.number().int().positive().nullable().optional(),
         fileName: z.string().min(1).max(255),
-        contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        base64: z.string().min(1).max(Math.ceil(MAX_PRODUCT_IMAGE_SIZE_BYTES / 3) * 4),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp"], { error: UPLOAD_TYPE_IMAGE }),
+        base64: z.string().min(1).max(Math.ceil(MAX_PRODUCT_IMAGE_SIZE_BYTES / 3) * 4, { error: uploadTooLarge(MAX_PRODUCT_IMAGE_SIZE_BYTES) }),
       }))
       .mutation(async ({ ctx, input }) => {
         const actor = requireOperationalRole(ctx.user, ["admin", "superadmin"]);

@@ -1,3 +1,4 @@
+import { UPLOAD_TYPE_IMAGE, UPLOAD_TYPE_IMAGE_OR_PDF, uploadTooLarge } from "../shared/uploadMessages";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -136,8 +137,8 @@ export const officerApplicationsRouter = router({
   createUploadIntent: protectedProcedure.use(rateLimit("upload"))
     .input(z.object({
       kind: z.enum(["id", "proof"]),
-      contentType: z.enum(COOP_ADMIN_APPLICATION_CONTENT_TYPES),
-      fileSizeBytes: z.number().int().min(1).max(COOP_ADMIN_APPLICATION_MAX_BYTES),
+      contentType: z.enum(COOP_ADMIN_APPLICATION_CONTENT_TYPES, { error: UPLOAD_TYPE_IMAGE_OR_PDF }),
+      fileSizeBytes: z.number().int().min(1).max(COOP_ADMIN_APPLICATION_MAX_BYTES, { error: uploadTooLarge(COOP_ADMIN_APPLICATION_MAX_BYTES) }),
     }).strict())
     .mutation(async ({ ctx, input }) => {
       const actor = requireOperationalRole(ctx.user, ["buyer"]);
