@@ -2330,6 +2330,88 @@ function SystemHealthPanel() {
   );
 }
 
+export const NEW_CATEGORY_OPTION = "__add_new_category__";
+export const CATEGORY_MAX_LENGTH = 80;
+
+/** Every category in use (plus the listing's current one), trimmed, de-duplicated and sorted. */
+export function listingCategoryOptions(products: ReadonlyArray<{ category?: string | null }>, current?: string | null): string[] {
+  const values = new Set<string>();
+  for (const product of products) {
+    const value = product.category?.trim();
+    if (value) values.add(value);
+  }
+  const currentValue = current?.trim();
+  if (currentValue) values.add(currentValue);
+  return Array.from(values).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
+/** A new category is the trimmed text, 1–80 characters; anything else is rejected (null). */
+export function normalizeNewCategory(raw: string): string | null {
+  const value = raw.trim();
+  return value.length >= 1 && value.length <= CATEGORY_MAX_LENGTH ? value : null;
+}
+
+function ListingCategoryField({ productId, category, categories, pending, onSave }: {
+  productId: number;
+  category: string;
+  categories: string[];
+  pending: boolean;
+  onSave: (category: string, done: () => void) => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const selectId = `listing-category-${productId}`;
+  const newId = `listing-category-new-${productId}`;
+  const nextCategory = normalizeNewCategory(draft);
+  const closeAdd = () => { setAdding(false); setDraft(""); };
+  return (
+    <div className="grid min-w-0 gap-1 text-xs text-[#4c5f52]">
+      <label htmlFor={selectId}>Category</label>
+      <select
+        id={selectId}
+        className="w-full min-w-0 rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1.5 text-xs"
+        value={adding ? NEW_CATEGORY_OPTION : category}
+        disabled={pending}
+        onChange={event => {
+          const value = event.target.value;
+          if (value === NEW_CATEGORY_OPTION) { setAdding(true); setDraft(""); return; }
+          closeAdd();
+          if (value !== category) onSave(value, () => {});
+        }}
+      >
+        {categories.map(option => <option key={option} value={option}>{option}</option>)}
+        <option value={NEW_CATEGORY_OPTION}>Add new category…</option>
+      </select>
+      {adding && (
+        <div className="grid min-w-0 gap-2 rounded-md border border-[#e2e9dd] bg-[#f6f9f2] p-2">
+          <label htmlFor={newId}>New category</label>
+          <input
+            id={newId}
+            className="w-full min-w-0 rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1.5 text-xs"
+            value={draft}
+            maxLength={CATEGORY_MAX_LENGTH}
+            autoFocus
+            disabled={pending}
+            onChange={event => setDraft(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Enter" && nextCategory) { event.preventDefault(); onSave(nextCategory, closeAdd); }
+              if (event.key === "Escape") closeAdd();
+            }}
+          />
+          <div className="flex min-w-0 flex-wrap gap-2">
+            <button type="button" className="agri-button min-h-9 px-3 py-1.5 text-xs" disabled={pending || !nextCategory} onClick={() => nextCategory && onSave(nextCategory, closeAdd)}>
+              Save
+            </button>
+            <button type="button" className="agri-ghost min-h-9 px-3 py-1.5 text-xs" disabled={pending} onClick={closeAdd}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AdminDashboard() {
   const [sellerMode, setSellerMode] = useState(false);
   const [rejectingProductId, setRejectingProductId] = useState<number | null>(null);
@@ -2562,9 +2644,6 @@ function AdminDashboard() {
                       </button>
                     ))}
                   </div>
-                  <datalist id="admin-listing-categories">
-                    {Array.from(new Set(managedListings.map(product => product.category).filter(Boolean))).map(category => <option key={category} value={category} />)}
-                  </datalist>
                   <div className="mt-4 grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3" data-testid="admin-managed-listings">
                     {managedListings.map(product => (
                       <div key={`manage-${product.id}`} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[#e2e9dd] p-4" data-testid="admin-listing-card">
@@ -2586,21 +2665,13 @@ function AdminDashboard() {
                                   <option value="order_based">Order-Based · Prepared After Order</option>
                                 </select>
                               </label>
-                              <label className="grid min-w-0 gap-1 text-xs text-[#4c5f52]">
-                                Category
-                                <input
-                                  key={`category-${product.id}-${product.category}`}
-                                  className="w-full min-w-0 rounded-md border border-[#d7dfd1] bg-white px-1.5 py-1.5 text-xs"
-                                  defaultValue={product.category}
-                                  list="admin-listing-categories"
-                                  disabled={setFulfillment.isPending}
-                                  onBlur={event => {
-                                    const next = event.target.value.trim();
-                                    if (next && next !== product.category) setFulfillment.mutate({ productId: product.id, category: next });
-                                  }}
-                                  onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }}
-                                />
-                              </label>
+                              <ListingCategoryField
+                                productId={product.id}
+                                category={product.category}
+                                categories={listingCategoryOptions(overview?.products ?? [], product.category)}
+                                pending={setFulfillment.isPending}
+                                onSave={(category, done) => setFulfillment.mutate({ productId: product.id, category }, { onSuccess: done })}
+                              />
                             </div>
                           )}
                         </div>
