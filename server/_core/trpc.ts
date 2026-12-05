@@ -1,5 +1,5 @@
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from '@shared/const';
-import { mutationFailureFallback, toUserFacingErrorMessage, USER_FACING_LOAD_ERROR } from "@shared/userFacingErrors";
+import { mutationFailureFallback, toUserFacingErrorMessage, USER_FACING_LOAD_ERROR, validationMessage } from "@shared/userFacingErrors";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { enforceActionRateLimit, type RateLimitedAction } from "../actionRateLimit";
 import superjson from "superjson";
@@ -11,6 +11,11 @@ import type { TrpcContext } from "./context";
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error, type, path, input }) {
+    // Rejected input: answer with the first readable validation message, never the raw issue list.
+    const zodIssues = (error.cause as { name?: string; issues?: Array<{ code?: string; message?: string }> } | undefined);
+    if (error.code === "BAD_REQUEST" && zodIssues?.name === "ZodError") {
+      return { ...shape, message: validationMessage(zodIssues.issues), data: { ...shape.data, stack: undefined } };
+    }
     const causeMessage = error.cause instanceof Error ? error.cause.message : undefined;
     const internalFailure = Boolean(
       causeMessage
@@ -32,6 +37,8 @@ const t = initTRPC.context<TrpcContext>().create({
     }
     return {
       ...shape,
+      // Stack traces stay in server logs only.
+      data: { ...shape.data, stack: undefined },
       message: referenceCode
         ? mutationFailureFallback(path, input, referenceCode)
         : toUserFacingErrorMessage(shape.message, USER_FACING_LOAD_ERROR),

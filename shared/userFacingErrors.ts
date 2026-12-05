@@ -50,3 +50,17 @@ export function mutationFailureFallback(path: string | undefined, input: unknown
   }
   return `We couldn't save your changes. Please try again. (ref: ${reference})`;
 }
+
+export const USER_FACING_VALIDATION_ERROR = "Some details are missing or not valid. Please check the form and try again.";
+
+/**
+ * Plain-language message for a rejected input (zod issues). Custom messages we
+ * wrote ourselves (e.g. the password rule) are shown as-is; zod's generic
+ * technical wording ("Too small: expected …") is replaced with a plain sentence.
+ */
+export function validationMessage(issues: ReadonlyArray<{ code?: string; message?: string }> | undefined): string {
+  const first = issues?.find(issue => typeof issue.message === "string" && issue.message.trim());
+  const message = first?.message?.trim() ?? "";
+  const technical = !message || /expected|received|invalid_|too_(small|big)|Too (small|big)|Invalid (input|option|enum|literal|type)|Unrecognized key|^\[|\{/i.test(message);
+  return technical || message.length > 200 ? USER_FACING_VALIDATION_ERROR : message;
+}

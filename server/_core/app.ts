@@ -5,6 +5,7 @@ import { getHealthStatus } from "../health";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { systemRouter } from "./systemRouter";
+import { plainErrorHandler } from "./errorPage";
 import { MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES } from "../../shared/productOptions";
 
 type CreateAppOptions = {
@@ -66,6 +67,8 @@ export function createApp(options: CreateAppOptions = {}) {
       createContext,
     }),
   );
+
+  app.use(plainErrorHandler);
 
   return app;
 }

@@ -8,6 +8,7 @@ import { registerConversationStreamRoute } from "./conversationStream";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { plainErrorHandler } from "./errorPage";
 import { getHealthStatus } from "../health";
 import { systemRouter } from "./systemRouter";
 import { MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES } from "../../shared/productOptions";
@@ -61,6 +62,7 @@ async function startServer() {
   } else {
     serveStatic(app);
   }
+  app.use(plainErrorHandler);
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);
