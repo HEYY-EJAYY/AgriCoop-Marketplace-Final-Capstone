@@ -49,7 +49,7 @@ import {
 } from "../shared/paymentMethods";
 import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod, redactCounterpartyEmails } from "./orderAccess";
 import { findOrderByClientRequest, isClientRequestConflict } from "./orderIdempotency";
-import { recordPrivacyConsent } from "./privacyConsent";
+import { readPrivacyConsent, recordPrivacyConsent } from "./privacyConsent";
 import { createPublicAuthClient, supabaseAdmin } from "./clients";
 import { publishConversationMessage } from "./realtime";
 import {
@@ -405,6 +405,19 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     status: publicProcedure.query(opts => opts.ctx.authResolution),
+    /** Stored privacy consent for the signed-in user (RA 10173); null consentedAt means the prompt is due. */
+    privacyConsent: protectedProcedure.query(async ({ ctx }) => {
+      const db = await dbOrThrow();
+      return readPrivacyConsent(db, ctx.user.openId);
+    }),
+    /** Records consent once for an existing account (any role); a no-op if already stored. */
+    acceptPrivacy: protectedProcedure
+      .input(z.object({ agree: z.literal(true) }))
+      .mutation(async ({ ctx }) => {
+        const db = await dbOrThrow();
+        await recordPrivacyConsent(db, ctx.user.openId);
+        return readPrivacyConsent(db, ctx.user.openId);
+      }),
     register: publicProcedure
       .input(publicRegistrationInputSchema)
       .mutation(async ({ input, ctx }) => {

@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { RealtimeInvalidator } from "./lib/useRealtimeInvalidation";
 import { RouteTitle } from "./lib/pageTitle";
+import { PrivacyConsentPrompt } from "./components/PrivacyConsentPrompt";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { PageFrame, marketingShellClass } from "@/components/AgriShell";
 import Home from "@/pages/Home";
@@ -80,6 +81,7 @@ function App() {
           <RouteTitle/>
           <Toaster richColors position="top-right" closeButton toastOptions={{ closeButtonAriaLabel: "Dismiss notification" }}/>
           <Router/>
+          <PrivacyConsentPrompt/>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

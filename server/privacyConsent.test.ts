@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { PRIVACY_NOTICE_VERSION } from "../shared/privacy";
-import { recordPrivacyConsent } from "./privacyConsent";
+import { readPrivacyConsent, recordPrivacyConsent } from "./privacyConsent";
 import { publicRegistrationInputSchema } from "./routers";
 
 const base = { email: "new@example.test", password: "secret12", name: "New Buyer", role: "buyer" as const };
@@ -37,5 +37,23 @@ describe("sign-up privacy consent", () => {
     expect(migration).toMatch(/ADD COLUMN IF NOT EXISTS "privacyConsentAt" timestamp/);
     expect(migration).toMatch(/ADD COLUMN IF NOT EXISTS "privacyNoticeVersion" varchar\(40\)/);
     expect(migration).not.toMatch(/TO anon/);
+  });
+
+  it("reads the stored consent for the signed-in user", async () => {
+    const at = new Date("2026-12-05T14:00:00.000Z");
+    expect(await readPrivacyConsent({ execute: vi.fn(async () => [{ consentedAt: at, noticeVersion: PRIVACY_NOTICE_VERSION }]) }, "u1"))
+      .toEqual({ consentedAt: at.toISOString(), noticeVersion: PRIVACY_NOTICE_VERSION });
+    expect(await readPrivacyConsent({ execute: vi.fn(async () => [{ consentedAt: null, noticeVersion: null }]) }, "u1"))
+      .toEqual({ consentedAt: null, noticeVersion: null });
+    expect(await readPrivacyConsent({ execute: vi.fn(async () => []) }, "u1"))
+      .toEqual({ consentedAt: null, noticeVersion: null });
+  });
+
+  it("existing users accept through protected procedures that reuse recordPrivacyConsent", () => {
+    const routers = readFileSync(new URL("./routers.ts", import.meta.url), "utf8");
+    expect(routers).toContain("privacyConsent: protectedProcedure.query(");
+    expect(routers).toContain(".input(z.object({ agree: z.literal(true) }))");
+    const accept = routers.slice(routers.indexOf("acceptPrivacy: protectedProcedure"));
+    expect(accept.slice(0, 400)).toContain("await recordPrivacyConsent(db, ctx.user.openId);");
   });
 });
