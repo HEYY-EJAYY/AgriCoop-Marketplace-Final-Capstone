@@ -34,3 +34,20 @@ export function isClientRequestConflict(error: unknown): boolean {
   }
   return false;
 }
+
+/**
+ * The live (not cancelled) order already placed from this quotation, if any.
+ * Orders are linked to their quotation through the order's support conversation.
+ * Call this after order_create_lock_quotation so concurrent requests serialize.
+ */
+export async function findOrderForQuotation(executor: SqlExecutor, quotationId: number): Promise<number | null> {
+  const rows = Array.from(await executor.execute(sql`
+    select o.id as "orderId"
+      from agricoop_app.conversations c
+      join agricoop_app.orders o on o.id = c."orderId"
+     where c."quotationId" = ${quotationId} and o.status <> 'cancelled'
+     order by o.id
+     limit 1
+  `) as Iterable<{ orderId: number }>);
+  return rows[0] ? Number(rows[0].orderId) : null;
+}

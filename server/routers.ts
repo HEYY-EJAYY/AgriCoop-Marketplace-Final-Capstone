@@ -48,7 +48,7 @@ import {
   type PaymentMethod,
 } from "../shared/paymentMethods";
 import { assertOrderPaidBeforeComplete, canReviewOrderPaymentProof, canViewOrder, isOnlinePaymentMethod, redactCounterpartyEmails } from "./orderAccess";
-import { findOrderByClientRequest, isClientRequestConflict } from "./orderIdempotency";
+import { findOrderByClientRequest, isClientRequestConflict, findOrderForQuotation } from "./orderIdempotency";
 import { readPrivacyConsent, recordPrivacyConsent } from "./privacyConsent";
 import { createPublicAuthClient, supabaseAdmin } from "./clients";
 import { publishConversationMessage } from "./realtime";
@@ -2453,6 +2453,11 @@ export const appRouter = router({
             }
             if (quotation.quotedPriceCents === null) {
               throw new TRPCError({ code: "BAD_REQUEST", message: "An accepted quotation can only be ordered for its product and quoted quantity." });
+            }
+            // One accepted quotation yields one order (until that order is cancelled).
+            const existingQuotedOrder = await findOrderForQuotation(tx, quotation.id);
+            if (existingQuotedOrder !== null) {
+              throw new TRPCError({ code: "CONFLICT", message: `This quotation was already used for order #${existingQuotedOrder}.` });
             }
             currentQuotedPrice = quotation.quotedPriceCents;
           }

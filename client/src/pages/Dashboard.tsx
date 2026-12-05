@@ -13,6 +13,7 @@ import AdminShell from "@/components/AdminShell";
 import { adminNavForRole, adminSectionFromSearch } from "@/navigation/adminNav";
 import { OfficerApplicationsPanel } from "@/components/OfficerApplicationsPanel";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
+import { requestIdFor } from "@/lib/checkoutRequestIds";
 import { AddAccountDialog } from "@/components/AddAccountDialog";
 import { CooperativeDuplicateNotice } from "@/components/CooperativeDuplicateNotice";
 import { CooperativeSelect, emptyCooperativeSelectValue, type CooperativeSelectValue } from "@/components/CooperativeSelect";
@@ -37,7 +38,7 @@ import { PAYMENT_PROOF_BUCKET, PAYMENT_PROOF_CONTENT_TYPES, PAYMENT_PROOF_MAX_BY
 import { PROFILE_VERIFICATION_BUCKET, PROFILE_VERIFICATION_CONTENT_TYPES, PROFILE_VERIFICATION_MAX_BYTES } from "../../../shared/profileVerification";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { AlertCircle, BarChart3, Check, ClipboardList, Download, FileText, Leaf, Loader2, LucideIcon, MessageCircle, Package, Plus, Store, Users, QrCode } from "lucide-react";
-import { FormEvent, lazy, ReactNode, Suspense, useEffect, useMemo, useState } from "react";
+import { FormEvent, lazy, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useSearch } from "wouter";
 import { listingIdentity } from "@/lib/listingIdentity";
@@ -627,6 +628,8 @@ function BuyerDashboard() {
     onSuccess: () => { toast.success("Quotation decision saved."); refreshBuyerData(); },
     onError: error => toast.error(error.message),
   });
+  // One idempotency key per quotation: a double-click or retry returns the same order.
+  const quotedOrderRequestIds = useRef(new Map<string, string>());
   const placeQuotedOrder = trpc.orders.create.useMutation({
     onSuccess: () => { toast.success("Order placed at the quoted unit price."); refreshBuyerData(); },
     onError: error => toast.error(error.message),
@@ -690,7 +693,7 @@ function BuyerDashboard() {
             {row.quotation.quotedPriceCents !== null && <p className="mt-3 font-display text-lg font-bold text-[#2c603f]">{peso(row.quotation.quotedPriceCents)} per {row.unit}</p>}
             {row.quotation.sellerNote && <p className="mt-2 text-xs leading-5 text-[#5a6d5f]">“{row.quotation.sellerNote}”</p>}
             {row.quotation.status === "responded" && <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><button type="button" className="agri-ghost px-3 py-2 text-xs" disabled={decideQuotation.isPending} onClick={() => decideQuotation.mutate({ quotationId: row.quotation.id, status: "declined" })}>Decline quote</button><button className="agri-button px-3 py-2 text-xs" disabled={decideQuotation.isPending} onClick={() => decideQuotation.mutate({ quotationId: row.quotation.id, status: "accepted" })}>Accept quote</button></div>}
-            {row.quotation.status === "accepted" && <div className="mt-3 space-y-2"><label className="field-label">Payment method<select className="field-control" value={quotedPaymentMethod} onChange={event => setQuotedPaymentMethod(event.target.value as typeof quotedPaymentMethod)}><option value="cash_pickup">Cash on pickup</option><option value="cash_delivery">Cash on delivery</option></select></label><button className="agri-button px-3 py-2 text-xs" disabled={placeQuotedOrder.isPending} onClick={() => placeQuotedOrder.mutate({ items: [{ productId: row.quotation.productId, quantity: row.quotation.requestedQty }], quotationId: row.quotation.id, paymentMethod: quotedPaymentMethod, fulfillmentMethod: quotedPaymentMethod === "cash_pickup" ? "pickup" : "delivery" })}>Place order at quoted price</button></div>}
+            {row.quotation.status === "accepted" && <div className="mt-3 space-y-2"><label className="field-label">Payment method<select className="field-control" value={quotedPaymentMethod} onChange={event => setQuotedPaymentMethod(event.target.value as typeof quotedPaymentMethod)}><option value="cash_pickup">Cash on pickup</option><option value="cash_delivery">Cash on delivery</option></select></label><button className="agri-button px-3 py-2 text-xs" disabled={placeQuotedOrder.isPending} onClick={() => placeQuotedOrder.mutate({ items: [{ productId: row.quotation.productId, quantity: row.quotation.requestedQty }], quotationId: row.quotation.id, paymentMethod: quotedPaymentMethod, fulfillmentMethod: quotedPaymentMethod === "cash_pickup" ? "pickup" : "delivery", clientRequestId: requestIdFor(quotedOrderRequestIds.current, `quotation:${row.quotation.id}:${quotedPaymentMethod}`) })}>Place order at quoted price</button></div>}
           </div>) : <Empty icon={FileText} title="No quotations yet" body="Request a quotation from any available product in the marketplace."/>}</div>
         </div>
       </section>
