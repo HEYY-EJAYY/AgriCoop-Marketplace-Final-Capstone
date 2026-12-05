@@ -111,7 +111,7 @@ function Donut({ data, height = 180 }: { data: { name: string; value: number }[]
     <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={height}>
       <PieChart role="presentation">
-        <Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={70} paddingAngle={2}>
+        <Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={70} paddingAngle={2} rootTabIndex={-1}>
           {data.map((entry, i) => <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
         </Pie>
         <Tooltip formatter={(v: number, name: string) => [`${v}`, name]} />

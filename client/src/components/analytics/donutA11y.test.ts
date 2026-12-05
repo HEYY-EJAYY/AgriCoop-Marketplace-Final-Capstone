@@ -10,6 +10,10 @@ describe("dashboard donut accessibility", () => {
     expect(donut).toMatch(/<div aria-hidden="true">\s*<ResponsiveContainer/);
     expect(donut).toContain('<figcaption className="sr-only">{summary}</figcaption>');
   });
+
+  it("keeps the Pie layer out of the tab order inside the aria-hidden wrapper (axe aria-hidden-focus)", () => {
+    expect(donut).toMatch(/<Pie [^>]*rootTabIndex=\{-1\}/);
+  });
 });
 
 describe("single page h1", () => {
