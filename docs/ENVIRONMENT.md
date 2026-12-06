@@ -21,6 +21,17 @@ Optional template compatibility variables are `VITE_APP_ID`, `OAUTH_SERVER_URL`,
 
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are browser-safe. Keep all database URLs and `SUPABASE_SERVICE_ROLE_KEY` server-only. `DATABASE_URL` is used by the PostgreSQL runtime and must be restricted to the minimum connection privileges; each authenticated database request runs in a transaction with the JWT identity and `authenticated` role applied. `MIGRATION_DATABASE_URL` is only for explicit Drizzle migration commands, and `SEED_DATABASE_URL` is only for explicit seed scripts. Never point either credential at a production database without a separate approved change window. `JWT_SECRET` is read into a legacy environment object but has no confirmed active consumer and is not required by the current Vercel runtime. The application uses manual cash and GCash QR/proof workflows; it does not currently require a payment-processor API key.
 
+## Vercel environments (as configured on 2026-12-06)
+
+| Variable | Production | Preview | Development |
+| --- | --- | --- | --- |
+| `APP_URL` | yes | yes | — |
+| `DATABASE_URL`, `POSTGRES_*` | yes | **no** | `DATABASE_URL` only |
+| `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET` | yes | **no** | service role only |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | yes | yes |
+
+**Preview deployments have no database connection and no service/secret keys, by design.** Every push to a branch builds a preview, and previews must never be able to change production data. A preview renders the public pages and public Supabase reads only; anything that needs the server database answers with an error there. Use the local QA stack (or a separate staging Supabase project wired only into Preview) for signed-in testing. Add new secrets (for example `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET`) to **Production only**.
+
 `APP_URL` must be the application's origin. Production requires HTTPS and uses this value to construct the Supabase email-confirmation callback; it must never be derived from an untrusted request host. In the Supabase Dashboard, enable email signup and require email confirmation, set the Site URL, and allow the exact callback `APP_URL/auth?verification=success` in Authentication → URL Configuration → Redirect URLs. Configure suitable email delivery/custom SMTP and Auth signup/resend rate limits before enabling public registration. These settings were not changed or verified in production.
 
 The Drizzle migration config is scoped to `agricoop_app`; `public.profiles` and `public.roles` are runtime read mappings, not migration targets. The PostgreSQL migration directory does not yet have a validated baseline for the existing tables. Do not run `pnpm db:push` or `drizzle-kit migrate` until an initial snapshot and reviewed migration set are prepared and the target is proven disposable staging.

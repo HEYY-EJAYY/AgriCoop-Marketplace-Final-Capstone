@@ -11,7 +11,7 @@ if (runningInCi && !testDatabaseUrl) {
 describe("local DB harness safety", () => {
   it("refuses non-localhost TEST_DATABASE_URL hosts", () => {
     expect(() => assertLocalTestDatabaseUrl("postgresql://user:pass@db.example.com:5432/app")).toThrow(/refused/i);
-    expect(() => assertLocalTestDatabaseUrl("postgresql://user:pass@127.0.0.1:55432/app")).not.toThrow();
+    expect(() => assertLocalTestDatabaseUrl("postgresql://user:pass@127.0.0.1:45432/app")).not.toThrow();
   });
 });
 

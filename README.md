@@ -36,7 +36,7 @@ Cooperative-centered agricultural marketplace for Buyers, Sellers, Admins (coop 
 
 ```powershell
 docker compose -f scripts/db-test/docker-compose.yml up -d
-$env:TEST_DATABASE_URL = "postgresql://agricoop_login:agricoop_test_password@127.0.0.1:55432/agricoop_test"
+$env:TEST_DATABASE_URL = "postgresql://agricoop_login:agricoop_test_password@127.0.0.1:45432/agricoop_test"
 node scripts/db-test/setup.mjs
 corepack pnpm test
 ```

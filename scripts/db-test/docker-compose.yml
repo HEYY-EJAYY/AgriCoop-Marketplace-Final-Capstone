@@ -1,10 +1,10 @@
 # Local disposable Postgres for RLS / concurrency tests.
-# NEVER point this at production. Port 55432 avoids colliding with local 5432.
+# NEVER point this at production. Port 45432 avoids local 5432 and sits below the Windows dynamic port range (49152-65535), which Hyper-V/WSL can reserve after a restart.
 services:
   agricoop-test-db:
     image: postgres:16-alpine
     ports:
-      - "55432:5432"
+      - "45432:5432"
     environment:
       POSTGRES_USER: agricoop_login
       POSTGRES_PASSWORD: agricoop_test_password

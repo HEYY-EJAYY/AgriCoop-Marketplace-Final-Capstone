@@ -1,3 +1,4 @@
+import { config as configureZod } from "zod";
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from "@shared/const";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,6 +10,9 @@ import { goToAuth } from "./const";
 import { authSession, logAuthDiagnostic } from "./lib/authSession";
 import { shouldRedirectToAuth } from "./lib/authSessionManager";
 import "./index.css";
+
+// Zod 4 probes for eval support with new Function(""); our CSP forbids eval, so skip the probe.
+configureZod({ jitless: true });
 
 const queryClient = new QueryClient({
   defaultOptions: {
