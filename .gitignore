@@ -145,3 +145,10 @@ supabase/.temp/
 
 # Local QA smoke scripts and credentials (never commit)
 /output/
+
+# Local secret-rotation helper (never commit)
+scripts/rotate-db-password.ps1
+scripts/set-backup-passphrase.ps1
+
+# E2E acceptance run output (screenshots, reports)
+e2e-results/

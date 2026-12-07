@@ -27,7 +27,8 @@
     "docs:manual-sql": "node scripts/build-manual-sql.mjs",
     "seed:demo": "cross-env DOTENV_CONFIG_PATH=.env.local tsx scripts/seed-demo.ts",
     "seed:defaults": "cross-env DOTENV_CONFIG_PATH=.env.local tsx scripts/seed-defaults.ts",
-    "seed:superadmins": "cross-env DOTENV_CONFIG_PATH=.env.local tsx scripts/seed-superadmins.ts"
+    "seed:superadmins": "cross-env DOTENV_CONFIG_PATH=.env.local tsx scripts/seed-superadmins.ts",
+    "e2e": "playwright test -c playwright.prod.config.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",
