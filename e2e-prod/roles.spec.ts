@@ -117,7 +117,30 @@ async function visit(page: Page, role: Role, path: string, shot?: string) {
 test.describe.configure({ mode: "serial" });
 test.skip(missing.length > 0, `Missing: ${missing.join(", ")}`);
 
+// Cleanup runs here, not as a test: in serial mode a failed test skips the remaining tests, and
+// skipped cleanup leaves orders that hold stock and break the next run.
+let cleanupDone = false;
+async function cleanUpEverything() {
+  if (cleanupDone) return;
+  cleanupDone = true;
+  if (!ctx.officer || !ctx.buyer) {
+    record("all", "cleanup: officer and buyer must be signed in", !(created.cartOrderId || created.quotedOrderId || created.quotationId || leftovers.length));
+    return;
+  }
+  try {
+    await cleanUp(created, LABEL);
+    // Older interrupted runs, newest first; the oldest saved the buyer's original cart, so it is restored last.
+    for (const old of leftovers) await cleanUp(old, String(old.label ?? LABEL));
+    if (leftovers.length) created.cleanedLeftovers = leftovers.map(l => l.label);
+  } catch (error) {
+    record("all", "cleanup: finished without an error", false, String((error as Error)?.message ?? error).slice(0, 200));
+  }
+  created.cleanedUp = results.filter(r => !r.ok && r.check.startsWith("cleanup")).length === 0;
+  if (created.cleanedUp) delete created.uncleaned;
+}
+
 test.afterAll(async () => {
+  await cleanUpEverything();
   writeFileSync(`${OUT}/summary.json`, JSON.stringify({ label: LABEL, passed: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length, results, csp, created }, null, 2));
   writeFileSync(`${OUT}/created-ids.json`, JSON.stringify(created, null, 2));
   for (const r of ROLES) await ctx[r]?.context.close().catch(() => {});
@@ -215,6 +238,7 @@ test("5. quotation → accept → double-click place order → 'Ordered (#N)'", 
   const productId = created.productId as number;
   const p = await trpc(buyer, "marketplace.byId", { id: productId });
   const product = p.data?.product ?? p.data;
+  expect(product, `product #${productId} is on the marketplace (open test orders may be holding its stock)`).toBeTruthy();
   const req = await trpc(buyer, "quotations.request", { productId, requestedQty: product.minOrderQty ?? 1, buyerNote: LABEL }, "mutation");
   record("buyer", "requests a quotation", req.ok, req.ok ? "" : req.message);
   const sq = await trpc(seller, "quotations.sellerMine");
@@ -282,11 +306,7 @@ async function cleanUp(set: Record<string, unknown>, label: string) {
 }
 
 test("7. clean up E2E TEST data and report CSP", async () => {
-  await cleanUp(created, LABEL);
-  // Older interrupted runs, newest first; the oldest saved the buyer's original cart, so it is restored last.
-  for (const old of leftovers) await cleanUp(old, String(old.label ?? LABEL));
-  if (leftovers.length) { created.cleanedLeftovers = leftovers.map(l => l.label); delete created.uncleaned; }
-  created.cleanedUp = results.filter(r => !r.ok && r.check.startsWith("cleanup")).length === 0;
+  await cleanUpEverything();
   record("all", `CSP violations while signed in: ${csp.length}`, csp.length === 0, JSON.stringify(csp.slice(0, 5)));
   expect(results.filter(r => !r.ok)).toEqual([]);
 });
