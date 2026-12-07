@@ -45,6 +45,11 @@ describe("nested withRequestDatabaseScope deadlock contract", () => {
         nestedRisk: "safe",
       },
       {
+        file: "server/_core/productPage.ts",
+        note: "Express route (/products/:id HTML); single anon scope, not under tRPC middleware",
+        nestedRisk: "safe",
+      },
+      {
         file: "server/_core/seo.ts",
         note: "Express route (/sitemap.xml); single anon scope, not under tRPC middleware",
         nestedRisk: "safe",

@@ -3,6 +3,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerConversationStreamRoute } from "./conversationStream";
 import { registerPaymongoWebhookRoute } from "./paymongoWebhook";
 import { registerSeoRoutes } from "./seo";
+import { registerProductPageRoute } from "./productPage";
 import { getHealthStatus } from "../health";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -48,6 +49,7 @@ export function createApp(options: CreateAppOptions = {}) {
   });
   registerConversationStreamRoute(app);
   registerSeoRoutes(app);
+  registerProductPageRoute(app);
 
   app.use("/api/trpc", (req, res, next) => {
     const path = req.originalUrl || req.url || "";
