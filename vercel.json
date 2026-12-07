@@ -6,7 +6,8 @@
   ],
   "functions": {
     "api/index.ts": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "dist/public/index.html"
     }
   },
   "headers": [
@@ -75,6 +76,10 @@
     {
       "source": "/api/:path*",
       "destination": "/api/index?__vercel_path=:path*"
+    },
+    {
+      "source": "/products/:id",
+      "destination": "/api/index?__vercel_path=product-page/:id"
     },
     {
       "source": "/sitemap.xml",

@@ -7,6 +7,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { registerConversationStreamRoute } from "./conversationStream";
 import { registerPaymongoWebhookRoute } from "./paymongoWebhook";
 import { registerSeoRoutes } from "./seo";
+import { registerProductPageRoute } from "./productPage";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -64,6 +65,7 @@ async function startServer() {
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
+    registerProductPageRoute(app);
     serveStatic(app);
   }
   app.use(plainErrorHandler);
