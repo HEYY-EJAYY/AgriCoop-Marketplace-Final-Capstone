@@ -33,6 +33,14 @@ Optional template compatibility variables are `VITE_APP_ID`, `OAUTH_SERVER_URL`,
 
 **Preview deployments have no database connection and no service/secret keys, by design.** Every push to a branch builds a preview, and previews must never be able to change production data. A preview renders the public pages and public Supabase reads only; anything that needs the server database answers with an error there. Use the local QA stack (or a separate staging Supabase project wired only into Preview) for signed-in testing. Add new secrets (for example `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET`) to **Production only**.
 
+### Integration-managed variables (Supabase ↔ Vercel integration)
+
+The Supabase integration created `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PASSWORD`, `POSTGRES_DATABASE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` in Production. **No app code, script or workflow reads any of them** (checked 2026-12-07); the app reads `DATABASE_URL` (set by hand) and the `NEXT_PUBLIC_SUPABASE_*` / `SUPABASE_SERVICE_ROLE_KEY` values.
+
+After the database password was reset on 2026-12-07, the `POSTGRES_*` values still contain the old password. They are left in place on purpose: disconnecting the integration would also remove `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, which the app needs, because the same integration manages them. If the integration is ever removed, re-add those three by hand first.
+
+When the database password changes, run `scripts/rotate-db-password.ps1` (local, gitignored): it tests the new password, then updates `DATABASE_URL` in Vercel (Production and Development), `.env.local` and the GitHub secret `SUPABASE_DB_URL`.
+
 `APP_URL` must be the application's origin. Production requires HTTPS and uses this value to construct the Supabase email-confirmation callback; it must never be derived from an untrusted request host. In the Supabase Dashboard, enable email signup and require email confirmation, set the Site URL, and allow the exact callback `APP_URL/auth?verification=success` in Authentication → URL Configuration → Redirect URLs. Configure suitable email delivery/custom SMTP and Auth signup/resend rate limits before enabling public registration. These settings were not changed or verified in production.
 
 The Drizzle migration config is scoped to `agricoop_app`; `public.profiles` and `public.roles` are runtime read mappings, not migration targets. The PostgreSQL migration directory does not yet have a validated baseline for the existing tables. Do not run `pnpm db:push` or `drizzle-kit migrate` until an initial snapshot and reviewed migration set are prepared and the target is proven disposable staging.

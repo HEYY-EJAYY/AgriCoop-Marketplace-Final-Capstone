@@ -1,0 +1,54 @@
+# Every-role acceptance run against production (manual).
+# Uses the E2E_* repository secrets; traces/videos are off and screenshots are blurred.
+# Creates "E2E TEST <stamp>" orders/quotation and cleans them up (refund + cancel + archive).
+name: E2E (production, every role)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-production
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_BASE_URL: https://agricoop-marketplace-final-capstone.vercel.app
+      E2E_BUYER_EMAIL: ${{ secrets.E2E_BUYER_EMAIL }}
+      E2E_BUYER_PASSWORD: ${{ secrets.E2E_BUYER_PASSWORD }}
+      E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL }}
+      E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD }}
+      E2E_OFFICER_EMAIL: ${{ secrets.E2E_OFFICER_EMAIL }}
+      E2E_OFFICER_PASSWORD: ${{ secrets.E2E_OFFICER_PASSWORD }}
+      E2E_SUPERADMIN_EMAIL: ${{ secrets.E2E_SUPERADMIN_EMAIL }}
+      E2E_SUPERADMIN_PASSWORD: ${{ secrets.E2E_SUPERADMIN_PASSWORD }}
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run the acceptance suite
+        run: pnpm e2e
+        env:
+          E2E_CHANNEL: chromium
+      - name: Keep the results (blurred screenshots, summary) for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            e2e-results/*.png
+            e2e-results/summary.json
+            e2e-results/created-ids.json
+          retention-days: 7
+          if-no-files-found: warn
