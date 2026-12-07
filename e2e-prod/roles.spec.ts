@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 /**
  * Every-role acceptance run (production or local QA stack).
@@ -21,6 +21,19 @@ mkdirSync(OUT, { recursive: true });
 const results: Array<{ role: Role | "all"; check: string; ok: boolean; detail?: string }> = [];
 const csp: Array<{ role: Role; page: string; directive: string; blocked: string }> = [];
 const created: Record<string, unknown> = { label: LABEL };
+// Test data left by an earlier run that stopped before its cleanup step (cleaned up again in test 7).
+const leftovers: Array<Record<string, unknown>> = (() => {
+  try {
+    if (!existsSync(`${OUT}/created-ids.json`)) return [];
+    const prev = JSON.parse(readFileSync(`${OUT}/created-ids.json`, "utf8"));
+    const chain: Array<Record<string, unknown>> = [];
+    if (prev && !prev.cleanedUp && prev.label !== LABEL) chain.push(prev);
+    for (const older of (prev?.uncleaned ?? []) as Array<Record<string, unknown>>) chain.push(older);
+    return chain.map(({ uncleaned: _u, ...rest }) => rest);
+  } catch { return []; }
+})();
+// Until this run's cleanup succeeds, keep the older leftovers in its record too.
+if (leftovers.length) created.uncleaned = leftovers;
 const record = (role: Role | "all", check: string, ok: boolean, detail = "") => { results.push({ role, check, ok, detail }); };
 
 const ctx: Partial<Record<Role, { context: BrowserContext; page: Page }>> = {};
@@ -93,6 +106,8 @@ async function consent(page: Page, role: Role) {
 
 async function visit(page: Page, role: Role, path: string, shot?: string) {
   await page.goto(path); await settle(page, 1200);
+  // Large dashboards can still show their loading spinner here; wait for the heading, not a fixed time.
+  await page.locator("h1").first().waitFor({ timeout: 20_000 }).catch(() => {});
   const ok = await noErrorBoundary(page) && (await page.locator("h1").count()) >= 1;
   record(role, `page loads: ${path}`, ok);
   if (shot) await blurAndShot(page, shot);
@@ -233,35 +248,45 @@ test("6. superadmin pages load", async () => {
   expect(results.filter(r => !r.ok)).toEqual([]);
 });
 
-test("7. clean up E2E TEST data and report CSP", async () => {
+async function cleanUp(set: Record<string, unknown>, label: string) {
   const officer = ctx.officer!.page, buyer = ctx.buyer!.page;
   for (const key of ["cartOrderId", "quotedOrderId"]) {
-    const id = created[key] as number | undefined;
+    const id = set[key] as number | undefined;
     if (!id) continue;
     // A recorded payment must be refunded in full before the order can be cancelled (business rule).
     const queue = await trpc(officer, "payments.refundQueue");
     const paid = (queue.data ?? []).map((r: any) => r.payment).find((p: any) => p.orderId === id && (p.status === "verified" || p.status === "paid"));
     if (paid) {
       const refundId = crypto.randomUUID();
-      const rec = await trpc(officer, "payments.recordRefund", { paymentId: paid.id, refundId, amountCents: paid.amountCents, reason: `${LABEL} cleanup` }, "mutation");
+      const rec = await trpc(officer, "payments.recordRefund", { paymentId: paid.id, refundId, amountCents: paid.amountCents, reason: `${label} cleanup` }, "mutation");
       const pend = rec.ok ? await trpc(officer, "payments.updateRefundStatus", { paymentId: paid.id, refundId, status: "pending" }, "mutation") : rec;
-      const done = pend.ok ? await trpc(officer, "payments.updateRefundStatus", { paymentId: paid.id, refundId, status: "completed", confirmationReference: LABEL }, "mutation") : pend;
+      const done = pend.ok ? await trpc(officer, "payments.updateRefundStatus", { paymentId: paid.id, refundId, status: "completed", confirmationReference: label }, "mutation") : pend;
       record("officer", `cleanup: payment for order #${id} refunded in full`, done.ok, done.ok ? "" : done.message);
       (created.refunds ??= []) as unknown;
       (created.refunds as unknown[]).push({ orderId: id, paymentId: paid.id, refundId });
     }
+    const detail = await trpc(officer, "orders.byId", { id });
+    if (detail.ok && detail.data?.order?.status === "cancelled") { record("officer", `cleanup: order #${id} already cancelled`, true); continue; }
     const r = await trpc(officer, "orders.updateStatus", { orderId: id, status: "cancelled" }, "mutation");
     record("officer", `cleanup: order #${id} cancelled`, r.ok, r.ok ? "" : r.message);
   }
-  if (created.quotationId) {
-    const r = await trpc(buyer, "quotations.updateState", { quotationIds: [created.quotationId], action: "archive", side: "buyer" }, "mutation");
-    record("buyer", `cleanup: quotation #${created.quotationId} archived`, r.ok, r.ok ? "" : r.message);
+  if (set.quotationId) {
+    const r = await trpc(buyer, "quotations.updateState", { quotationIds: [set.quotationId], action: "archive", side: "buyer" }, "mutation");
+    record("buyer", `cleanup: quotation #${set.quotationId} archived`, r.ok, r.ok ? "" : r.message);
   }
-  for (const item of (created.savedCart as any[]) ?? []) {
+  for (const item of (set.savedCart as any[]) ?? []) {
     await trpc(buyer, "cart.add", { productId: item.productId }, "mutation");
     const r = await trpc(buyer, "cart.setQuantity", { productId: item.productId, quantity: item.quantity }, "mutation");
     record("buyer", `cleanup: cart item ${item.productId} restored`, r.ok, r.ok ? "" : r.message);
   }
+}
+
+test("7. clean up E2E TEST data and report CSP", async () => {
+  await cleanUp(created, LABEL);
+  // Older interrupted runs, newest first; the oldest saved the buyer's original cart, so it is restored last.
+  for (const old of leftovers) await cleanUp(old, String(old.label ?? LABEL));
+  if (leftovers.length) { created.cleanedLeftovers = leftovers.map(l => l.label); delete created.uncleaned; }
+  created.cleanedUp = results.filter(r => !r.ok && r.check.startsWith("cleanup")).length === 0;
   record("all", `CSP violations while signed in: ${csp.length}`, csp.length === 0, JSON.stringify(csp.slice(0, 5)));
   expect(results.filter(r => !r.ok)).toEqual([]);
 });
