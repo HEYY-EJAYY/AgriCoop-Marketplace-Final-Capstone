@@ -8,6 +8,7 @@ const STATIC_TITLES: Record<string, string> = {
   "/privacy": "Privacy notice",
   "/auth": "Sign in",
   "/checkout": "Checkout",
+  "/payment/return": "Payment",
   "/marketplace": "Marketplace",
   "/activity": "Activity",
   "/messages": "Messages",

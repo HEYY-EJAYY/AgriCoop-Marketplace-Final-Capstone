@@ -39,9 +39,11 @@ import { previewUserCooperativeSelection, resolveUserCooperativeSelection, type 
 import {
   defaultFulfillmentForPayment,
   fulfillmentOptionsForListings,
+  isAutoOnlinePaymentMethod,
   isPaymentSettled,
   methodsForListings,
   normalizePaymentMethodInput,
+  paymentMethodLabel,
   QR_ISSUE_REASONS,
   QR_ISSUE_REPORT_STATUSES,
   QR_PAYMENT_PROVIDERS,
@@ -102,9 +104,12 @@ import {
   ensureSystemPaymentSettings,
   getActiveOnlineAccount,
   getSystemPaymentAvailability,
+  isPaymongoKeyConfigured,
   recordSystemPaymentAudit,
   systemPaymentQrPrefix,
+  withSystemPaymentRead,
 } from "./systemPayment";
+import { createDrizzlePaymongoStore, PaymongoError, paymongoStatusForBuyer, startPaymongoCheckout } from "./paymongo";
 
 function throwIfCooperativeConflict(
   result:
@@ -2190,7 +2195,7 @@ export const appRouter = router({
         items: z.array(z.object({ productId: z.number().int().positive(), quantity: z.number().int().positive() })).min(1),
         buyerNote: z.string().max(600).optional(),
         quotationId: z.number().int().positive().optional(),
-        paymentMethod: z.enum(["cash_pickup", "cash_delivery", "online", "gcash"]).default("cash_pickup"),
+        paymentMethod: z.enum(["cash_pickup", "cash_delivery", "online", "online_auto", "gcash"]).default("cash_pickup"),
         fulfillmentMethod: z.enum(["pickup", "delivery"]).optional(),
         paymentOptionId: z.number().int().positive().optional(),
         receiptUploadIntent: z.string().min(1).max(2048).optional(),
@@ -2214,7 +2219,7 @@ export const appRouter = router({
         }
         // Online payment is fulfillment-agnostic, so the buyer must pick
         // pickup or delivery explicitly instead of silently defaulting.
-        if (isOnlinePaymentMethod(paymentMethod) && !input.fulfillmentMethod) {
+        if ((isOnlinePaymentMethod(paymentMethod) || isAutoOnlinePaymentMethod(paymentMethod)) && !input.fulfillmentMethod) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Choose pickup or delivery for this order." });
         }
         if ((paymentMethod === "cash_delivery" || input.fulfillmentMethod === "delivery") && !input.deliveryDetails) {
@@ -2295,7 +2300,7 @@ export const appRouter = router({
           if (!allowedMethods.includes(paymentMethod)) {
             throw new TRPCError({
               code: "BAD_REQUEST",
-              message: `This order cannot use ${formatEnumLabel(paymentMethod)}. Check pickup, delivery, and the cooperative payment settings.`,
+              message: `This order cannot use ${paymentMethodLabel(paymentMethod)}. Check pickup, delivery, and the cooperative payment settings.`,
             });
           }
 
@@ -2491,7 +2496,8 @@ export const appRouter = router({
             amountCents: pricing.totalCents,
             paymentMethod,
             paymentOptionId: selectedPaymentOptionId ?? null,
-            status: "payment_coordinated",
+            // online_auto: payment, order and transaction all wait for the PayMongo webhook.
+            status: isAutoOnlinePaymentMethod(paymentMethod) ? "pending" : "payment_coordinated",
           });
           await ensureOrderPaymentRecord(tx, {
             id: newOrder.id,
@@ -2532,7 +2538,9 @@ export const appRouter = router({
               eventType: "payment_status",
               fromValue: null,
               toValue: initialPaymentStatus,
-              note: isOnlinePaymentMethod(paymentMethod) ? "Receipt uploaded; awaiting officer verification." : "Awaiting cash payment.",
+              note: isOnlinePaymentMethod(paymentMethod)
+                ? "Receipt uploaded; awaiting officer verification."
+                : isAutoOnlinePaymentMethod(paymentMethod) ? "Awaiting online payment (QR Ph via PayMongo)." : "Awaiting cash payment.",
             },
           ]);
 
@@ -2576,7 +2584,7 @@ export const appRouter = router({
               link: `/orders/${newOrder.id}`,
               relatedEntityId: newOrder.id,
             }, currentOrder.cooperativeId);
-          } else {
+          } else if (!isAutoOnlinePaymentMethod(paymentMethod)) {
             await notifyApprovedOfficers(tx, {
               title: "Cash order awaiting confirmation",
               content: `Order #${newOrder.id} is awaiting payment confirmation.`,
@@ -2587,8 +2595,10 @@ export const appRouter = router({
           await createNotification(tx, {
             userId: currentOrder.sellerId,
             type: "order_status_updated",
-            title: "New order for fulfillment",
-            content: `Order #${newOrder.id} was placed and is waiting for fulfillment. Payment review is handled by a cooperative officer.`,
+            title: isAutoOnlinePaymentMethod(paymentMethod) ? "New order awaiting online payment" : "New order for fulfillment",
+            content: isAutoOnlinePaymentMethod(paymentMethod)
+              ? `Order #${newOrder.id} was placed and is waiting for the buyer's online payment. Don't prepare it yet; you'll be notified when it's paid.`
+              : `Order #${newOrder.id} was placed and is waiting for fulfillment. Payment review is handled by a cooperative officer.`,
             link: `/orders/${newOrder.id}`,
             relatedEntityId: newOrder.id,
             relatedEntityType: "order",
@@ -2717,6 +2727,9 @@ export const appRouter = router({
               throw new TRPCError({ code: "BAD_REQUEST", message });
             }
 
+            if (input.status === "ready" && isAutoOnlinePaymentMethod(orderRow.paymentMethod) && !isPaymentSettled(orderRow.paymentStatus)) {
+              throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Wait for the buyer's online payment before marking this order ready." });
+            }
             if (orderRow.status === "submitted" && input.status === "confirmed") {
               if (actor.role === "seller") {
                 throw new TRPCError({ code: "FORBIDDEN", message: "Orders must be reviewed and approved by a cooperative officer before the seller can confirm fulfillment." });
@@ -3062,13 +3075,15 @@ export const appRouter = router({
     getSettings: protectedProcedure.query(async ({ ctx }) => {
       requireOperationalRole(ctx.user, ["superadmin"]);
       const db = await dbOrThrow();
-      return ensureSystemPaymentSettings(db);
+      const settings = await ensureSystemPaymentSettings(db);
+      return { ...settings, paymongoKeyConfigured: isPaymongoKeyConfigured() };
     }),
     updateSettings: protectedProcedure
       .input(z.object({
         cashPickupEnabled: z.boolean(),
         cashDeliveryEnabled: z.boolean(),
         onlineEnabled: z.boolean(),
+        paymongoEnabled: z.boolean().optional(),
       }).strict())
       .mutation(async ({ ctx, input }) => {
         const actor = requireOperationalRole(ctx.user, ["superadmin"]);
@@ -3078,6 +3093,7 @@ export const appRouter = router({
           cashPickupEnabled: input.cashPickupEnabled,
           cashDeliveryEnabled: input.cashDeliveryEnabled,
           onlineEnabled: input.onlineEnabled,
+          ...(input.paymongoEnabled === undefined ? {} : { paymongoEnabled: input.paymongoEnabled }),
           updatedAt: new Date(),
           updatedBy: actor.id,
         }).where(eq(systemPaymentSettings.id, 1));
@@ -3325,6 +3341,43 @@ export const appRouter = router({
   }),
 
   payments: router({
+    /** One PayMongo QR Ph checkout for the buyer's unpaid online_auto orders from one checkout. */
+    startPaymongoCheckout: protectedProcedure
+      .input(z.object({ orderIds: z.array(z.number().int().positive()).min(1).max(20) }).strict())
+      .mutation(async ({ ctx, input }) => {
+        const buyer = requireVerifiedTransactionActor(requireOperationalRole(ctx.user, ["buyer", "seller"]));
+        const db = await dbOrThrow();
+        const availability = await getSystemPaymentAvailability(db);
+        if (!availability.paymongoReady) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Instant online payment isn't available right now. Open your order to choose another way to pay." });
+        }
+        try {
+          return await withSystemPaymentRead(db, () => startPaymongoCheckout(createDrizzlePaymongoStore(db), {
+            buyerId: buyer.id,
+            orderIds: input.orderIds,
+            secretKey: process.env.PAYMONGO_SECRET_KEY,
+            appUrl: process.env.APP_URL,
+          }));
+        } catch (error) {
+          if (error instanceof PaymongoError) {
+            const code = error.code === "FORBIDDEN" ? "FORBIDDEN"
+              : error.code === "CONFLICT" ? "CONFLICT"
+              : error.code === "BAD_REQUEST" ? "BAD_REQUEST"
+              : error.code === "TIMEOUT" ? "TIMEOUT"
+              : "PRECONDITION_FAILED";
+            throw new TRPCError({ code, message: error.message });
+          }
+          throw error;
+        }
+      }),
+    /** Polled by /payment/return. Only the buyer who started the checkout sees its status. */
+    paymongoStatus: protectedProcedure
+      .input(z.object({ reference: z.string().uuid() }).strict())
+      .query(async ({ ctx, input }) => {
+        const buyer = requireOperationalRole(ctx.user, ["buyer", "seller"]);
+        const db = await dbOrThrow();
+        return withSystemPaymentRead(db, () => paymongoStatusForBuyer(createDrizzlePaymongoStore(db), input.reference, buyer.id));
+      }),
     mine: protectedProcedure.query(async ({ ctx }) => {
       const actor = requireOperationalRole(ctx.user, ["buyer", "seller", "admin", "superadmin"]);
       const db = await dbOrThrow();

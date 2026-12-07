@@ -182,6 +182,14 @@ export default function OrderDetail() {
     onError: problem => toast.error(toUserFacingErrorMessage(problem.message)),
   });
 
+  const startPaymongo = trpc.payments.startPaymongoCheckout.useMutation({
+    onSuccess: session => {
+      toast.success("Opening the secure QR Ph payment page…");
+      window.location.assign(session.checkoutUrl);
+    },
+    onError: problem => toast.error(toUserFacingErrorMessage(problem.message)),
+  });
+
   const canRecordCash = hasPaymentProcedure("recordCashReceipt");
   const canReviewProof = hasPaymentProcedure("reviewProof");
 
@@ -316,6 +324,12 @@ export default function OrderDetail() {
     && proof?.id
     && (proof.verificationStatus === "pending" || paymentStatus === "awaiting_verification");
   const showWaitingForConfirmation = isSeller && paymentUnpaid;
+  const isAutoOnline = paymentMethod === "online_auto";
+  const showPayNow = isAutoOnline
+    && user?.id === order.buyerId
+    && paymentStatus === "pending"
+    && order.status !== "cancelled"
+    && order.status !== "completed";
 
   return (
     <>
@@ -472,7 +486,26 @@ export default function OrderDetail() {
               </p>
             </div>
           )}
-          {receiptUrl ? (
+          {showPayNow && (
+            <div className="mt-4 rounded-xl border border-[#dfe8db] bg-white p-4 text-sm text-[#45614e]" data-testid="pay-now">
+              <p className="font-bold text-[#315640]">This order is waiting for your online payment.</p>
+              <p className="mt-1 text-xs leading-5">Pay {peso(order.totalCents)} with a QR Ph code on PayMongo's secure page using GCash, Maya, GoTyme or your bank app. The order is confirmed automatically.</p>
+              <button
+                type="button"
+                className="agri-button mt-3 min-h-11 px-4 py-2 text-sm"
+                disabled={startPaymongo.isPending}
+                aria-busy={startPaymongo.isPending}
+                onClick={() => startPaymongo.mutate({ orderIds: [order.id] })}
+              >
+                {startPaymongo.isPending ? <Loader2 className="animate-spin" size={16} /> : null} Pay now
+              </button>
+            </div>
+          )}
+          {isAutoOnline ? (
+            <p className="mt-4 text-sm text-[#5a6d5f]">
+              {paymentUnpaid ? "Online payment with QR Ph through PayMongo; no receipt upload is needed." : "Paid online with QR Ph through PayMongo."}
+            </p>
+          ) : receiptUrl ? (
             <a href={receiptUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-bold text-[#397549] underline">
               View payment receipt
             </a>

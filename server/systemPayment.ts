@@ -27,7 +27,7 @@ function roleNameFromExecute(result: unknown): string | null {
  * The connection user (typically postgres) bypasses RLS. Switch for the read, then restore.
  * Mocks without `execute` run the read directly.
  */
-async function withSystemPaymentRead<T>(db: DbLike, read: () => Promise<T>): Promise<T> {
+export async function withSystemPaymentRead<T>(db: DbLike, read: () => Promise<T>): Promise<T> {
   if (typeof db?.execute !== "function") return read();
   let previousRole: string | null = null;
   try {
@@ -48,20 +48,29 @@ export type SystemPaymentSettingsRow = {
   cashPickupEnabled: boolean;
   cashDeliveryEnabled: boolean;
   onlineEnabled: boolean;
+  paymongoEnabled: boolean;
 };
+
+/** True when the server holds a PayMongo secret key (value never leaves the server). */
+export function isPaymongoKeyConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  const key = env.PAYMONGO_SECRET_KEY?.trim();
+  return Boolean(key && /^sk_(test|live)_/.test(key));
+}
 
 export async function ensureSystemPaymentSettings(db: DbLike): Promise<SystemPaymentSettingsRow> {
   const [existing] = await db.select({
     cashPickupEnabled: systemPaymentSettings.cashPickupEnabled,
     cashDeliveryEnabled: systemPaymentSettings.cashDeliveryEnabled,
     onlineEnabled: systemPaymentSettings.onlineEnabled,
+    paymongoEnabled: systemPaymentSettings.paymongoEnabled,
   }).from(systemPaymentSettings).where(eq(systemPaymentSettings.id, 1)).limit(1);
-  if (existing) return existing;
+  if (existing) return { ...existing, paymongoEnabled: existing.paymongoEnabled === true };
   await db.insert(systemPaymentSettings).values({ id: 1 }).onConflictDoNothing();
   return {
     cashPickupEnabled: true,
     cashDeliveryEnabled: true,
     onlineEnabled: false,
+    paymongoEnabled: false,
   };
 }
 
@@ -88,6 +97,7 @@ export async function getSystemPaymentAvailability(db: DbLike): Promise<SystemPa
       cashDeliveryEnabled: settings.cashDeliveryEnabled,
       onlineEnabled: settings.onlineEnabled,
       onlineAccountReady,
+      paymongoReady: settings.paymongoEnabled === true && isPaymongoKeyConfigured(),
     };
   });
 }

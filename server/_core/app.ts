@@ -1,6 +1,7 @@
 import express from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerConversationStreamRoute } from "./conversationStream";
+import { registerPaymongoWebhookRoute } from "./paymongoWebhook";
 import { getHealthStatus } from "../health";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -17,9 +18,7 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
-  app.use(express.json({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES }));
-  app.use(express.urlencoded({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES, extended: true }));
-
+  // Restore the original path first so the PayMongo webhook (raw body, before JSON) matches.
   if (options.restoreVercelFunctionPath) {
     app.use((req, _res, next) => {
       const requestUrl = new URL(req.url, "http://localhost");
@@ -31,6 +30,9 @@ export function createApp(options: CreateAppOptions = {}) {
       next();
     });
   }
+  registerPaymongoWebhookRoute(app);
+  app.use(express.json({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES }));
+  app.use(express.urlencoded({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES, extended: true }));
 
   app.get("/api/health", async (_req, res) => {
     res.setHeader("Cache-Control", "no-store");

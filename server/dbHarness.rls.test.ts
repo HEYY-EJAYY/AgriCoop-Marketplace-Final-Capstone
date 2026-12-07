@@ -2597,6 +2597,53 @@ describe.skipIf(!testDatabaseUrl)("RLS and concurrency against TEST_DATABASE_URL
 });
 
 if (!testDatabaseUrl) {
+  it.skipIf(!testDatabaseUrl)("keeps the PayMongo webhook log server-only: no anon/buyer access, staff read-only (rollback)", async () => {
+    assertLocalTestDatabaseUrl(testDatabaseUrl);
+    const postgres = (await import("postgres")).default;
+    const sql = postgres(testDatabaseUrl!, { max: 1, prepare: false });
+    try {
+      const [priv] = await sql`
+        select
+          has_table_privilege('anon', 'agricoop_app."paymentWebhookEvents"', 'SELECT') as anon_sel,
+          has_table_privilege('anon', 'agricoop_app."paymentWebhookEvents"', 'INSERT') as anon_ins,
+          has_table_privilege('authenticated', 'agricoop_app."paymentWebhookEvents"', 'SELECT') as auth_sel,
+          has_table_privilege('authenticated', 'agricoop_app."paymentWebhookEvents"', 'INSERT') as auth_ins,
+          has_table_privilege('authenticated', 'agricoop_app."paymentWebhookEvents"', 'UPDATE') as auth_upd,
+          has_table_privilege('authenticated', 'agricoop_app."paymentWebhookEvents"', 'DELETE') as auth_del,
+          (select relrowsecurity from pg_class where oid = 'agricoop_app."paymentWebhookEvents"'::regclass) as rls,
+          (select count(*)::int from information_schema.columns where table_schema = 'agricoop_app' and table_name = 'systemPaymentSettings' and column_name = 'paymongoEnabled' and column_default = 'false') as toggle_default_off
+      `;
+      expect(priv).toEqual({ anon_sel: false, anon_ins: false, auth_sel: true, auth_ins: false, auth_upd: false, auth_del: false, rls: true, toggle_default_off: 1 });
+      const [attempts] = await sql`
+        select
+          has_table_privilege('anon', 'agricoop_app."paymentAttempts"', 'SELECT') as anon_sel,
+          has_table_privilege('authenticated', 'agricoop_app."paymentAttempts"', 'INSERT') as auth_ins,
+          has_table_privilege('authenticated', 'agricoop_app."paymentAttempts"', 'UPDATE') as auth_upd,
+          (select relrowsecurity from pg_class where oid = 'agricoop_app."paymentAttempts"'::regclass) as rls
+      `;
+      expect(attempts).toEqual({ anon_sel: false, auth_ins: false, auth_upd: false, rls: true });
+
+      await sql.begin(async tx => {
+        await tx`insert into agricoop_app."paymentWebhookEvents" (id, type) values ('evt_rls_probe', 'checkout_session.payment.paid')`;
+        await tx`savepoint before_buyer`;
+        await tx`select set_config('role', 'authenticated', true)`;
+        await tx.unsafe("set local role authenticated");
+        await tx`select set_config('search_path', 'public, agricoop_app', true)`;
+        await tx`select set_config('request.jwt.claim.sub', '', true)`;
+        await tx`select set_config('request.jwt.claims', '{"role":"authenticated"}', true)`;
+        const visible = await tx`select id from agricoop_app."paymentWebhookEvents"`;
+        expect(visible).toEqual([]);
+        await expect(tx`insert into agricoop_app."paymentWebhookEvents" (id, type) values ('evt_forged', 'x')`).rejects.toThrow(/permission denied/i);
+        await tx`rollback to savepoint before_buyer`;
+        throw new Error("rollback");
+      }).catch(error => {
+        if (!(error instanceof Error) || error.message !== "rollback") throw error;
+      });
+    } finally {
+      await sql.end({ timeout: 5 });
+    }
+  });
+
   describe("RLS harness availability", () => {
     it("marks DB-backed RLS tests as NOT VERIFIED when TEST_DATABASE_URL is unset", () => {
       expect(testDatabaseUrl).toBeFalsy();

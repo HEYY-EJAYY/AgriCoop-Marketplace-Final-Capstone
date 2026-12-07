@@ -80,6 +80,7 @@ export default function AdminRefundManagement() {
               <p className="font-bold text-[#315640]">Order #{payment.orderId} · Payment #{payment.id}</p>
               <p className="mt-1 text-xs text-[#5a6d5f]">{paymentMethodLabel(payment.paymentMethod)} · Verified amount {peso(Number(payment.amountCents))}</p>
               <p className="mt-1 text-xs text-[#5a6d5f]">Refunded {peso(completed)} · Remaining refundable {peso(refundable)}</p>
+              {payment.paymentMethod === "online_auto" && <p className="mt-1 text-xs text-[#8c5a2b]">Paid through PayMongo{payment.paymentReference ? ` (${payment.paymentReference})` : ""}. Refund it first in the PayMongo dashboard (Payments → this payment → Refund), then record it here with PayMongo's refund ID as the confirmation.</p>}
             </div>
             <span className="rounded-full bg-[#edf3e9] px-3 py-1 text-xs font-bold text-[#315640]">{formatEnumLabel(payment.status)}</span>
           </div>

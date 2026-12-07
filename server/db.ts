@@ -146,6 +146,19 @@ export async function getDb(): Promise<RootTransaction> {
   return db;
 }
 
+/**
+ * Server-to-server work with no user session (payment webhooks). Runs in one transaction
+ * as the connection role, which bypasses RLS, so callers must authenticate the request
+ * themselves (for PayMongo: the signed webhook header) before calling this.
+ */
+export async function withServiceDatabaseScope<T>(callback: (tx: RootTransaction) => Promise<T>): Promise<T> {
+  if (!_db) throw new Error("DATABASE_URL is required for application database access.");
+  return _db.transaction(async tx => {
+    await tx.execute(sql`select set_config('search_path', 'public, agricoop_app', true)`);
+    return requestDatabase.run(tx, () => callback(tx));
+  });
+}
+
 export async function withRequestDatabaseScope<T>(
   authUserId: string | null,
   callback: () => Promise<T>,

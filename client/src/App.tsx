@@ -19,6 +19,7 @@ const Privacy = lazy(() => import("@/pages/Privacy"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const AuditLogs = lazy(() => import("@/pages/AuditLogs"));
 const Checkout = lazy(() => import("@/pages/Checkout"));
+const PaymentReturn = lazy(() => import("@/pages/PaymentReturn"));
 const Activity = lazy(() => import("@/pages/Activity"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const CoopAdminApplication = lazy(() => import("@/pages/CoopAdminApplication"));
@@ -52,6 +53,7 @@ function Router() {
       <Route path="/privacy">{() => <LazyPage><Privacy/></LazyPage>}</Route>
       <Route path="/auth">{() => <LazyPage><Auth/></LazyPage>}</Route>
       <Route path="/checkout">{() => <LazyPage><Checkout/></LazyPage>}</Route>
+      <Route path="/payment/return">{() => <LazyPage><PaymentReturn/></LazyPage>}</Route>
       <Route path="/marketplace">{() => <LazyPage><Marketplace/></LazyPage>}</Route>
       <Route path="/products/:id">{() => <LazyPage><ProductDetails/></LazyPage>}</Route>
       <Route path="/orders/:id">{() => <LazyPage><OrderDetail/></LazyPage>}</Route>

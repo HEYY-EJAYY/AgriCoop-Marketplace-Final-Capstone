@@ -405,7 +405,7 @@ function SellerCheckoutGroup({
               value: method,
               label: checkoutMethodLabel(method),
               sublabel: methodAvailability.reason ?? undefined,
-              icon: method === "online" ? <QrCode size={20} /> : <Banknote size={20} />,
+              icon: method === "online" || method === "online_auto" ? <QrCode size={20} /> : <Banknote size={20} />,
               disabled: !methodAvailability.available,
             };
           })}
@@ -414,6 +414,18 @@ function SellerCheckoutGroup({
           <p className="mt-2 text-center text-xs leading-5 text-[#4d6854]">{PAYMENT_METHOD_HELPERS[choice.paymentMethod]}</p>
         )}
 
+      {choice.paymentMethod === "online_auto" && (
+        <div className="mt-4 rounded-xl border border-[#dfe8db] bg-white p-3 text-center sm:p-4" data-testid="paymongo-card">
+          <h4 className="font-bold text-[#315640]">Pay Online (instant)</h4>
+          <p className="mt-1 text-xs leading-5 text-[#4d6854]">
+            After you place the order you go to PayMongo's secure page, which shows a QR Ph code for {peso(groupTotal)}.
+            Scan it with GCash, Maya, GoTyme or your bank app. No receipt upload needed: the order is confirmed as soon as the payment arrives.
+          </p>
+          <p className="mt-1 text-xs font-semibold text-[#4d6854]">
+            Fulfillment: {fulfillmentLabel(choice.fulfillmentMethod)}. The seller starts preparing once you've paid.
+          </p>
+        </div>
+      )}
       {showOnline && (
         <div className="mt-4 rounded-xl border border-[#dfe8db] bg-white p-3 sm:p-4">
           <h4 className="text-center font-bold text-[#315640]">Pay via AgriCoop QR</h4>
@@ -810,6 +822,7 @@ export default function Checkout() {
 
   const utils = trpc.useUtils();
   const createOrder = trpc.orders.create.useMutation();
+  const startPaymongoCheckout = trpc.payments.startPaymongoCheckout.useMutation();
   const [submitting, setSubmitting] = useState(false);
   // Synchronous guard: state updates land a render later, so two fast clicks
   // could both start submitOrder and place duplicate orders.
@@ -877,6 +890,7 @@ export default function Checkout() {
 
     setSubmitting(true);
     const createdIds: number[] = [];
+    const payOnlineIds: number[] = [];
     try {
       for (const [sellerId, items] of Array.from(sellerMap.entries())) {
         const choice = choices.get(sellerId);
@@ -896,14 +910,32 @@ export default function Checkout() {
           buyerNote:
             choice.paymentMethod === "online"
               ? "Buyer paid via the AgriCoop QR; receipt attached at checkout."
-              : "Please confirm availability and arrange the selected cash handover.",
+              : choice.paymentMethod === "online_auto"
+                ? "Buyer is paying online with QR Ph (PayMongo)."
+                : "Please confirm availability and arrange the selected cash handover.",
         });
         createdIds.push(result.orderId);
+        if (choice.paymentMethod === "online_auto") payOnlineIds.push(result.orderId);
       }
       requestIds.current.clear();
       await Promise.all(cart.items.map(item => removeCartItem(item.productId).catch(() => undefined)));
       void utils.cart.mine.invalidate();
       void utils.cart.count.invalidate();
+      void utils.orders.buyerMine.invalidate();
+      if (payOnlineIds.length) {
+        try {
+          const session = await startPaymongoCheckout.mutateAsync({ orderIds: payOnlineIds });
+          toast.success("Order saved. Opening the secure QR Ph payment page…");
+          window.location.assign(session.checkoutUrl);
+          return;
+        } catch (problem) {
+          toast.error(
+            `${toUserFacingErrorMessage(problem instanceof Error ? problem.message : "Couldn't open the payment page.")} Your order is saved; open it and tap Pay now.`,
+          );
+          setLocation(payOnlineIds.length === 1 ? `/orders/${payOnlineIds[0]}` : "/activity");
+          return;
+        }
+      }
       toast.success(
         createdIds.length === 1
           ? "Order submitted. The seller will confirm availability."
@@ -1088,6 +1120,7 @@ export default function Checkout() {
                 <ShoppingBag size={16} />
               )}{" "}
               Place {sellerMap.size > 1 ? `${sellerMap.size} orders` : "order"}
+              {Array.from(choices.values()).some(choice => choice.paymentMethod === "online_auto") ? " and pay" : ""}
             </button>
             {belowMinimumCount > 0 && (
               <p className="mt-3 text-xs text-[#8c574c]" role="alert">

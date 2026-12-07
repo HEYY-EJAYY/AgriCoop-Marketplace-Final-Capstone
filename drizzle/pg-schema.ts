@@ -432,7 +432,12 @@ export const paymentAttempts = appSchema.table("paymentAttempts", {
   metadata: text("metadata"),
   createdAt: timestamp("createdAt", { mode: "date" }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).defaultNow().$onUpdate(() => new Date()).notNull(),
-}, table => [uniqueIndex("payment_attempts_payment_id_attempt_number_idx").on(table.paymentId, table.attemptNumber)]);
+}, table => [
+  uniqueIndex("payment_attempts_payment_id_attempt_number_idx").on(table.paymentId, table.attemptNumber),
+  index("payment_attempts_reference_number_idx").on(table.referenceNumber),
+  index("payment_attempts_external_id_idx").on(table.externalId),
+  index("payment_attempts_reviewed_by_user_id_idx").on(table.reviewedByUserId),
+]);
 
 export const conversations = appSchema.table("conversations", {
   id: serial("id").primaryKey(),
@@ -557,8 +562,17 @@ export const systemPaymentSettings = appSchema.table("systemPaymentSettings", {
   cashPickupEnabled: boolean("cashPickupEnabled").notNull().default(true),
   cashDeliveryEnabled: boolean("cashDeliveryEnabled").notNull().default(true),
   onlineEnabled: boolean("onlineEnabled").notNull().default(false),
+  /** Automatic PayMongo QR Ph payment ("online_auto"). Off by default; also needs PAYMONGO_SECRET_KEY. */
+  paymongoEnabled: boolean("paymongoEnabled").notNull().default(false),
   updatedAt: timestamp("updatedAt", { mode: "date" }).defaultNow().notNull(),
   updatedBy: integer("updatedBy").references(() => users.id, { onDelete: "set null" }),
+});
+
+/** PayMongo webhook idempotency log (server-written; staff read only). */
+export const paymentWebhookEvents = appSchema.table("paymentWebhookEvents", {
+  id: text("id").primaryKey(),
+  type: varchar("type", { length: 80 }).notNull(),
+  receivedAt: timestamp("receivedAt", { mode: "date" }).defaultNow().notNull(),
 });
 
 /** System online payment accounts — one active non-archived at a time. */

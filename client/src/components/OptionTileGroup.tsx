@@ -43,7 +43,7 @@ export function OptionTileGroup({
           return (
             <label
               key={option.value}
-              className={`relative flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border p-3 text-center transition-colors ${
+              className={`relative flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-3 pb-6 pt-3 text-center transition-colors ${
                 option.disabled
                   ? "cursor-not-allowed border-[#e3e9de] bg-[#f4f4f1] opacity-70"
                   : selected

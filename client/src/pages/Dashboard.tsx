@@ -1486,7 +1486,7 @@ function AdminSystemPaymentsPanel() {
   const utils = trpc.useUtils();
   const settingsQuery = trpc.systemPayment.getSettings.useQuery();
   const accountsQuery = trpc.systemPayment.listAccounts.useQuery();
-  const [draft, setDraft] = useState({ cashPickupEnabled: true, cashDeliveryEnabled: true, onlineEnabled: false });
+  const [draft, setDraft] = useState({ cashPickupEnabled: true, cashDeliveryEnabled: true, onlineEnabled: false, paymongoEnabled: false });
   const [accountForm, setAccountForm] = useState({ label: "", accountName: "", accountNumber: "", instructions: "" });
   const updateSettings = trpc.systemPayment.updateSettings.useMutation({
     onSuccess: () => {
@@ -1534,6 +1534,7 @@ function AdminSystemPaymentsPanel() {
       cashPickupEnabled: settingsQuery.data.cashPickupEnabled,
       cashDeliveryEnabled: settingsQuery.data.cashDeliveryEnabled,
       onlineEnabled: settingsQuery.data.onlineEnabled,
+      paymongoEnabled: settingsQuery.data.paymongoEnabled === true,
     });
   }, [settingsQuery.data]);
 
@@ -1568,6 +1569,8 @@ function AdminSystemPaymentsPanel() {
               <label className="flex items-center gap-2 text-sm text-[#45614e]"><input type="checkbox" checked={draft.cashPickupEnabled} onChange={event => setDraft({ ...draft, cashPickupEnabled: event.target.checked })} /> Cash on pickup</label>
               <label className="flex items-center gap-2 text-sm text-[#45614e]"><input type="checkbox" checked={draft.cashDeliveryEnabled} onChange={event => setDraft({ ...draft, cashDeliveryEnabled: event.target.checked })} /> Cash on delivery</label>
               <label className="flex items-center gap-2 text-sm text-[#45614e]"><input type="checkbox" checked={draft.onlineEnabled} onChange={event => setDraft({ ...draft, onlineEnabled: event.target.checked })} /> Online payment</label>
+              <label className="flex items-center gap-2 text-sm text-[#45614e]"><input type="checkbox" checked={draft.paymongoEnabled} onChange={event => setDraft({ ...draft, paymongoEnabled: event.target.checked })} /> Pay Online (instant) with PayMongo QR Ph</label>
+              <p className="-mt-1 ml-6 text-xs leading-5 text-[#5a6d5f]">{settingsQuery.data?.paymongoKeyConfigured ? "Buyers pay by QR Ph and orders are marked paid automatically by PayMongo's signed webhook. Refunds are made in the PayMongo dashboard, then recorded under Refund management." : "PayMongo keys are not set on the server, so buyers won't see this option even when it's ticked."}</p>
               <button className="agri-button text-sm" disabled={updateSettings.isPending}>Save settings</button>
             </form>}
       </section>
