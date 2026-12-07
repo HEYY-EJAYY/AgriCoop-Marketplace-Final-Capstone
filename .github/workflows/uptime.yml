@@ -1,0 +1,34 @@
+name: Uptime check
+
+# Every 30 minutes: the home page and /api/health must answer, and the database must be available.
+# A failed run makes GitHub email the repository owner (Settings → Notifications → Actions).
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production
+        env:
+          SITE: https://agricoop-marketplace-final-capstone.vercel.app
+        run: |
+          set -u
+          ok=0
+          for attempt in 1 2 3; do
+            home=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$SITE/")
+            health=$(curl -s --max-time 20 "$SITE/api/health" || true)
+            echo "attempt $attempt: home=$home health=$health"
+            if [ "$home" = "200" ] && echo "$health" | grep -q '"status":"ok"'; then ok=1; break; fi
+            sleep 20
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::AgriCoop is down or degraded (home=$home, health=$health)"
+            exit 1
+          fi
