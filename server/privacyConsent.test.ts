@@ -25,7 +25,7 @@ describe("sign-up privacy consent", () => {
   });
 
   it("the registration path records consent right after creating the user", () => {
-    const routers = readFileSync(new URL("./routers.ts", import.meta.url), "utf8");
+    const routers = readFileSync(new URL("./routers.ts", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const upsert = routers.indexOf('loginMethod: "supabase",\n              }, undefined, { intent: registrationIntent });');
     const record = routers.indexOf("await recordPrivacyConsent(db, authUserId!);");
     expect(upsert).toBeGreaterThan(0);
