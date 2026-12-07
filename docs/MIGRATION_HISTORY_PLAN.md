@@ -1,8 +1,29 @@
 # Migration history plan (file → production version)
 
-Status: **plan only, nothing applied.** Scheduled for Part 5. Written 2026-12-07 from a read-only
-comparison of `supabase/migrations/*.sql` (68 files) with production's
-`supabase_migrations.schema_migrations` (59 rows).
+Status: **done 2026-12-07 (history table only).** Backup `agricoop-backup-20261207T0558Z` was taken first.
+
+## What was done (2026-12-07)
+
+1. **Objects verified.** A database built from all 69 repo files was compared with production's
+   catalogue (tables, columns, indexes, functions, policies, triggers in `agricoop_app` and
+   `agricoop_private`, plus storage policies). Nothing is missing in production except two index
+   *names* whose equivalents exist: `transactions_order_id_idx` (the same unique index on
+   `orderId`) and `cooperatives_normalized_name_location_uidx` (the later, stricter
+   name + location rule).
+2. **Renaming was rejected.** Renaming group B files to production's versions reorders them, and a
+   fresh database no longer builds (`ux_inbox_and_indexes` would run before the helper functions it
+   uses). The files keep their names.
+3. **History recorded.** In one transaction, 57 rows were added to
+   `supabase_migrations.schema_migrations`, one per repo file whose version was missing (groups B
+   and C). Every repo file is now recorded (69/69). No schema object or data was changed.
+4. **Left as is:** 49 older rows with no matching file (the 37 superseded group-B versions and the
+   12 group-D rows). They are harmless for the app. The Supabase CLI lists them as "remote only";
+   to clear that, mark them reverted with `supabase migration repair --status reverted <version>`
+   (this deletes only those history rows, so take a backup first).
+
+## Original analysis
+
+The sections below are the read-only comparison from 2026-12-07 that led to the steps above.
 
 ## Why they differ
 
