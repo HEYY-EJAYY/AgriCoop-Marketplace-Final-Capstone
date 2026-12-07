@@ -18,7 +18,7 @@ export function getPaymentQrStoragePrefix(cooperativeId: number | null): string 
 }
 
 export function assertPaymentOptionSelection(
-  paymentMethod: "cash_pickup" | "cash_delivery" | "gcash" | "online",
+  paymentMethod: "cash_pickup" | "cash_delivery" | "gcash" | "online" | "online_auto",
   paymentOptionId: number | undefined,
   activeOptionMatchesOrder: boolean,
 ): void {

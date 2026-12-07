@@ -1,7 +1,7 @@
 import { formatEnumLabel } from "./enumLabels";
 
 /** Canonical payment methods for new orders. Legacy values are display-mapped only. */
-export const PAYMENT_METHODS = ["cash_pickup", "cash_delivery", "online"] as const;
+export const PAYMENT_METHODS = ["cash_pickup", "cash_delivery", "online", "online_auto"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const FULFILLMENT_METHODS = ["pickup", "delivery"] as const;
@@ -24,16 +24,23 @@ export type SystemPaymentAvailability = {
   cashDeliveryEnabled: boolean;
   onlineEnabled: boolean;
   onlineAccountReady: boolean;
+  /** Automatic PayMongo QR Ph: platform toggle on AND the server has a PayMongo key. */
+  paymongoReady?: boolean;
 };
 
 export function isPaymentMethod(value: string | null | undefined): value is PaymentMethod {
-  return value === "cash_pickup" || value === "cash_delivery" || value === "online";
+  return value === "cash_pickup" || value === "cash_delivery" || value === "online" || value === "online_auto";
+}
+
+/** Automatic PayMongo QR Ph payment: no receipt upload; a webhook marks it paid. */
+export function isAutoOnlinePaymentMethod(value: string | null | undefined): boolean {
+  return value === "online_auto";
 }
 
 /** Normalize API input: accept legacy `gcash` as `online` for new creates. */
 export function normalizePaymentMethodInput(value: string): PaymentMethod | null {
   if (value === "gcash" || value === "online") return "online";
-  if (value === "cash_pickup" || value === "cash_delivery") return value;
+  if (value === "cash_pickup" || value === "cash_delivery" || value === "online_auto") return value;
   return null;
 }
 
@@ -46,6 +53,8 @@ export function paymentMethodLabel(value: string | null | undefined): string {
     case "online":
     case "gcash":
       return "Online Payment";
+    case "online_auto":
+      return "Pay Online (instant)";
     case "f2f":
       return "F2F";
     default:
@@ -117,6 +126,7 @@ export function methodsForListings(
       cashDeliveryEnabled: true,
       onlineEnabled: availability,
       onlineAccountReady: availability,
+      paymongoReady: false,
     }
     : availability;
   const pickup = system.cashPickupEnabled && listings.every(l => l.allowsPickup);
@@ -125,9 +135,13 @@ export function methodsForListings(
     && system.onlineAccountReady
     && listings.every(listing => listing.onlinePaymentEnabled !== false)
     && (listings.every(listing => listing.allowsPickup) || listings.every(listing => listing.allowsDelivery));
+  const onlineAuto = system.paymongoReady === true
+    && listings.every(listing => listing.onlinePaymentEnabled !== false)
+    && (listings.every(listing => listing.allowsPickup) || listings.every(listing => listing.allowsDelivery));
   const methods: PaymentMethod[] = [];
   if (pickup) methods.push("cash_pickup");
   if (delivery) methods.push("cash_delivery");
+  if (onlineAuto) methods.push("online_auto");
   if (online) methods.push("online");
   return methods;
 }
@@ -165,6 +179,17 @@ export function paymentMethodAvailability(
       return { available: false, reason: "Online payment isn't set up yet." };
     }
   }
+  if (method === "online_auto") {
+    if (listings.some(listing => listing.onlinePaymentEnabled === false)) {
+      return { available: false, reason: "Online payment is disabled for one or more items in this order." };
+    }
+    if (!listings.every(listing => listing.allowsPickup) && !listings.every(listing => listing.allowsDelivery)) {
+      return { available: false, reason: "These listings don't share a pickup or delivery option." };
+    }
+    if (availability.paymongoReady !== true) {
+      return { available: false, reason: "Instant online payment is not available right now." };
+    }
+  }
   return { available: true, reason: null };
 }
 
@@ -178,7 +203,7 @@ export function fulfillmentOptionsForListings(listings: ListingPaymentFlags[]): 
 
 /**
  * Payment methods compatible with a chosen fulfillment method.
- * `online` works for both pickup and delivery; cash methods are bound to
+ * `online` and `online_auto` work for both pickup and delivery; cash methods are bound to
  * their matching fulfillment (`cash_pickup`↔pickup, `cash_delivery`↔delivery).
  */
 export function paymentMethodsForFulfillment(
@@ -187,6 +212,7 @@ export function paymentMethodsForFulfillment(
 ): PaymentMethod[] {
   return methods.filter(method =>
     method === "online"
+    || method === "online_auto"
     || (method === "cash_pickup" && fulfillment === "pickup")
     || (method === "cash_delivery" && fulfillment === "delivery"));
 }
@@ -199,6 +225,7 @@ export const PAYMENT_METHOD_HELPERS: Record<PaymentMethod, string> = {
   cash_pickup: "Pay in cash when you collect your order. An officer confirms cash received.",
   cash_delivery: "Pay in cash when your order is delivered. An officer confirms cash received.",
   online: "Pay via the AgriCoop QR code and upload your receipt before placing the order.",
+  online_auto: "Scan the QR Ph code on the next screen with GCash, Maya, GoTyme or your bank app. Your order is confirmed automatically.",
 };
 
 /** Providers a cooperative payment-option QR code can represent. */

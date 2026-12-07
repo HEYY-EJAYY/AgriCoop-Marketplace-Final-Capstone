@@ -5,6 +5,7 @@ import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerStorageProxy } from "./storageProxy";
 import { registerConversationStreamRoute } from "./conversationStream";
+import { registerPaymongoWebhookRoute } from "./paymongoWebhook";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -39,6 +40,7 @@ async function startServer() {
     const health = await getHealthStatus();
     res.status(health.status === "ok" ? 200 : 503).json(health);
   });
+  registerPaymongoWebhookRoute(app);
   app.use(express.json({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES }));
   app.use(express.urlencoded({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES, extended: true }));
   registerConversationStreamRoute(app);

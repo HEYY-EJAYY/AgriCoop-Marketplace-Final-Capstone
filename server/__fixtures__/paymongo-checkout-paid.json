@@ -1,0 +1,60 @@
+{
+  "data": {
+    "id": "evt_test_fixture",
+    "type": "event",
+    "attributes": {
+      "type": "checkout_session.payment.paid",
+      "livemode": false,
+      "data": {
+        "id": "cs_test_fixture",
+        "type": "checkout_session",
+        "attributes": {
+          "billing": { "address": { "city": null, "country": null, "line1": null, "line2": null, "postal_code": null, "state": null }, "email": null, "name": null, "phone": null },
+          "checkout_url": "https://checkout.paymongo.com/cs_test_fixture",
+          "client_key": "cs_test_fixture_client_REDACTED",
+          "description": "AgriCoop order",
+          "line_items": [
+            { "amount": 12500, "currency": "PHP", "description": null, "images": [], "name": "AgriCoop Order #0 – Fixture Cooperative", "quantity": 1 }
+          ],
+          "livemode": false,
+          "merchant": "AgriCoop",
+          "payments": [
+            {
+              "id": "pay_test_fixture_1",
+              "type": "payment",
+              "attributes": {
+                "amount": 12500,
+                "currency": "PHP",
+                "description": "AgriCoop order",
+                "fee": 0,
+                "livemode": false,
+                "net_amount": 12500,
+                "payment_intent_id": "pi_test_fixture",
+                "source": { "id": "qrph_test_fixture", "type": "qrph" },
+                "status": "paid",
+                "paid_at": 1765000000
+              }
+            }
+          ],
+          "payment_intent": { "id": "pi_test_fixture", "type": "payment_intent", "attributes": { "amount": 12500, "currency": "PHP", "status": "succeeded" } },
+          "payment_method_types": ["qrph"],
+          "payment_method_used": "qrph",
+          "reference_number": "00000000-0000-4000-8000-000000000000",
+          "send_email_receipt": false,
+          "show_description": true,
+          "show_line_items": true,
+          "status": "active",
+          "success_url": "https://agricoop.example/payment/return?ref=00000000-0000-4000-8000-000000000000",
+          "cancel_url": "https://agricoop.example/payment/return?ref=00000000-0000-4000-8000-000000000000&cancelled=1",
+          "metadata": { "orderIds": "0", "buyerId": "0" },
+          "created_at": 1765000000,
+          "updated_at": 1765000000,
+          "paid_at": 1765000000
+        }
+      },
+      "previous_data": {},
+      "created_at": 1765000000,
+      "updated_at": 1765000000
+    }
+  }
+}

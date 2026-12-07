@@ -19,7 +19,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
 Optional template compatibility variables are `VITE_APP_ID`, `OAUTH_SERVER_URL`, `BUILT_IN_FORGE_API_URL`, `BUILT_IN_FORGE_API_KEY`, `VITE_FRONTEND_FORGE_API_URL`, and `VITE_FRONTEND_FORGE_API_KEY`.
 
-`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are browser-safe. Keep all database URLs and `SUPABASE_SERVICE_ROLE_KEY` server-only. `DATABASE_URL` is used by the PostgreSQL runtime and must be restricted to the minimum connection privileges; each authenticated database request runs in a transaction with the JWT identity and `authenticated` role applied. `MIGRATION_DATABASE_URL` is only for explicit Drizzle migration commands, and `SEED_DATABASE_URL` is only for explicit seed scripts. Never point either credential at a production database without a separate approved change window. `JWT_SECRET` is read into a legacy environment object but has no confirmed active consumer and is not required by the current Vercel runtime. The application uses manual cash and GCash QR/proof workflows; it does not currently require a payment-processor API key.
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are browser-safe. Keep all database URLs and `SUPABASE_SERVICE_ROLE_KEY` server-only. `DATABASE_URL` is used by the PostgreSQL runtime and must be restricted to the minimum connection privileges; each authenticated database request runs in a transaction with the JWT identity and `authenticated` role applied. `MIGRATION_DATABASE_URL` is only for explicit Drizzle migration commands, and `SEED_DATABASE_URL` is only for explicit seed scripts. Never point either credential at a production database without a separate approved change window. `JWT_SECRET` is read into a legacy environment object but has no confirmed active consumer and is not required by the current Vercel runtime. Cash and the manual QR + receipt workflow need no payment-processor key. The optional automatic QR Ph payment ("Pay Online (instant)", see `docs/PAYMONGO.md`) uses `PAYMONGO_SECRET_KEY` and `PAYMONGO_WEBHOOK_SECRET`, both **Production only**; without the key the option never appears.
 
 ## Vercel environments (as configured on 2026-12-06)
 
@@ -29,6 +29,7 @@ Optional template compatibility variables are `VITE_APP_ID`, `OAUTH_SERVER_URL`,
 | `DATABASE_URL`, `POSTGRES_*` | yes | **no** | `DATABASE_URL` only |
 | `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET` | yes | **no** | service role only |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | yes | yes |
+| `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` (optional) | yes | **no** | **no** |
 
 **Preview deployments have no database connection and no service/secret keys, by design.** Every push to a branch builds a preview, and previews must never be able to change production data. A preview renders the public pages and public Supabase reads only; anything that needs the server database answers with an error there. Use the local QA stack (or a separate staging Supabase project wired only into Preview) for signed-in testing. Add new secrets (for example `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET`) to **Production only**.
 
