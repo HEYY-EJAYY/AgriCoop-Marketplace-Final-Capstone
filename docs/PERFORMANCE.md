@@ -124,3 +124,29 @@ Playwright home (prod): overflow / padding / badge placement / axe serious+criti
 | Menu open CLS / content push | In-flow drawer grew header → heading `y` shifted | Fixed overlay; Playwright asserts heading `getBoundingClientRect` unchanged (±2px) |
 | Body scroll while open | Page could still scroll behind | `position: fixed` lock + restore; scrollbar gap compensated |
 | Desktop CLS (home) | **0.001** (prior hero pass) | Unchanged expectation (menu is `lg:hidden`) |
+
+## Load test (2026-12-07)
+
+Read-only, signed out: each virtual user loads `/marketplace` and then calls `marketplace.list`, in a loop.
+
+| Target | Users × time | Think time | Requests | Errors | p50 / p95 / p99 |
+| --- | --- | --- | --- | --- | --- |
+| Local QA stack (same build, local Postgres) | 50 × 120 s | 1–3 s | 6,062 (49 req/s) | 0% | 4 / 11 / 53 ms |
+| Local QA stack | 50 × 60 s | none (flat out) | 552 req/s | 0% | – / 199 / 232 ms |
+| Production (Vercel) | 50 × 120 s | none | 29,030 (241 req/s) | 68% HTTP 403 | 188 / 203 / 382 ms |
+
+On production, Vercel's default firewall (no custom rules) began answering 403 once one IP
+address sustained ~240 req/s of scripted traffic. After that it kept refusing the load-test
+client even at a realistic pace. Before the block, every request succeeded with p95 ≈ 200 ms.
+This is the platform's own DDoS/bot protection working as intended. It was **not** bypassed
+(that would mean disguising the test as a browser). A true production load test needs a
+firewall bypass rule for the testing IP, added by the project owner in Vercel → Firewall, and
+removed afterwards. Browser traffic from the same machine was served normally throughout.
+
+## Product page LCP
+
+The LCP element is the product photo. It waited on a chain: document → JS → session check
+(`auth.me`) → `marketplace.byId` → image. Public catalogue reads (`marketplace.list|byId|categories`)
+don't depend on the signed-in user, so `client/src/lib/publicQueries.ts` sends them on a separate
+link that doesn't wait for the session. Locally the product request now starts at ~400 ms, in
+parallel with the session check, instead of after it.
