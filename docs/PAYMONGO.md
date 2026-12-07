@@ -149,3 +149,8 @@ If a payment arrives for an order that was already cancelled, officers get a
 - Local QA flow (20 checks, mock PayMongo on :4599): toggle, checkout card, redirect, pending
   states, seller blocked until paid, Pay now reuse, bad signatures, simulated paid/failed,
   duplicate, return page, mismatch, cancel, toggle off.
+- `e2e-prod/paymongo.spec.ts` (`pnpm e2e`, runs only with `E2E_PAYMONGO=1` and
+  `PAYMONGO_WEBHOOK_SECRET`): SuperAdmin switches the option on → buyer places an `online_auto`
+  order → **Pay now** opens PayMongo's hosted page (nothing is paid) → the signed simulator sends
+  "paid" → `/payment/return` lands on the order showing Paid → cleanup records the refund, cancels
+  the order and restores the toggle. Local QA run: 11/11.
