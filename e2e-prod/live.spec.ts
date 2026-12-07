@@ -84,15 +84,24 @@ test("chat message and notification arrive without a reload", async ({ browser }
 
     // Notification: the seller answers a quotation the buyer asked for; the buyer's bell must update in place.
     const mine = await trpc(seller, "products.mine");
-    const listing = (mine.data ?? []).map((r: any) => r.product ?? r).find((p: any) => p.status === "published" && p.verificationStatus === "approved" && p.visibility === "visible" && !p.deletedAt);
+    // Pick a listing that is actually on sale right now (stock not held by open orders).
+    let listing: any = null;
+    for (const p of (mine.data ?? []).map((r: any) => r.product ?? r)) {
+      if (p.status !== "published" || p.verificationStatus !== "approved" || p.visibility !== "visible" || p.deletedAt) continue;
+      const live = await trpc(buyer, "marketplace.byId", { id: p.id });
+      if (live.ok) { listing = (live.data?.product ?? live.data); break; }
+    }
+    expect(listing, "seller has a listing on sale").toBeTruthy();
     const req = await trpc(buyer, "quotations.request", { productId: listing.id, requestedQty: listing.minOrderQty ?? 1, buyerNote: LABEL }, "mutation");
     const quotes = await trpc(buyer, "quotations.buyerMine");
-    const quotationId = ((quotes.data ?? []) as any[]).map(r => r.quotation ?? r).filter(q => q.productId === listing.id).sort((a, b) => b.id - a.id)[0]?.id;
+    // Only ever touch the quotation this run created (matched by its unique label).
+    const quotationId = ((quotes.data ?? []) as any[]).map(r => r.quotation ?? r).find(q => q.buyerNote === LABEL)?.id;
     record("buyer asked for a quotation", req.ok && Boolean(quotationId), req.ok ? "" : req.message);
     await buyer.goto("/dashboard"); await buyer.waitForLoadState("networkidle").catch(() => {});
     reloads = 0;
     const unreadBefore = unreadFromLabel(await bell.getAttribute("aria-label"));
     const respondedAt = Date.now();
+    expect(quotationId, "this run's quotation exists").toBeTruthy();
     const resp = await trpc(seller, "quotations.respond", { quotationId, quotedPriceCents: Math.max(100, listing.priceCents ?? 100), status: "responded" }, "mutation");
     record("seller answered the quotation", resp.ok, resp.ok ? "" : resp.message);
     let unreadAfter = unreadBefore;
