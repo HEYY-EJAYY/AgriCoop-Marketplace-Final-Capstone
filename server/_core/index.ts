@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerStorageProxy } from "./storageProxy";
 import { registerConversationStreamRoute } from "./conversationStream";
 import { registerPaymongoWebhookRoute } from "./paymongoWebhook";
+import { registerSeoRoutes } from "./seo";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -44,6 +45,7 @@ async function startServer() {
   app.use(express.json({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES }));
   app.use(express.urlencoded({ limit: MAX_IMAGE_UPLOAD_REQUEST_BODY_BYTES, extended: true }));
   registerConversationStreamRoute(app);
+  registerSeoRoutes(app);
   registerStorageProxy(app);
   // tRPC API
   app.use(

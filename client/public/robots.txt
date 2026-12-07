@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /checkout
+Disallow: /activity
+Disallow: /messages
+Disallow: /orders/
+Disallow: /payment/
+Disallow: /profile
+Disallow: /support-tickets
+Disallow: /reports
+Disallow: /admin/
+Disallow: /applications/
+
+Sitemap: https://agricoop-marketplace-final-capstone.vercel.app/sitemap.xml

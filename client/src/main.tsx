@@ -2,7 +2,8 @@ import { config as configureZod } from "zod";
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from "@shared/const";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink, TRPCClientError } from "@trpc/client";
+import { httpBatchLink, splitLink, TRPCClientError } from "@trpc/client";
+import { isPublicCatalogueQuery } from "./lib/publicQueries";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
@@ -59,37 +60,43 @@ queryClient.getMutationCache().subscribe(event => {
   }
 });
 
+async function apiFetch(input: RequestInfo | URL, init?: RequestInit) {
+  const friendlyMessage = "Something went wrong on our side. Please try again.";
+  try {
+    const response = await globalThis.fetch(input, { ...(init ?? {}), credentials: "include" });
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      throw new TRPCClientError(friendlyMessage);
+    }
+    return response;
+  } catch (error) {
+    if (error instanceof TRPCClientError) throw error;
+    throw new TRPCClientError(friendlyMessage);
+  }
+}
+
 const trpcClient = trpc.createClient({
-  links: [httpBatchLink({
-    url: "/api/trpc",
-    transformer: superjson,
-    headers: async ({ opList }) => {
-      const stateBeforeWait = authSession.getSnapshot();
-      await authSession.waitUntilInitialized();
-      const token = authSession.getAccessToken();
-      const stateAtSend = authSession.getSnapshot();
-      logAuthDiagnostic("trpc_request_auth_state", {
-        operationPaths: opList.map(operation => operation.path).join(","),
-        sessionInitializedBeforeRequest: stateBeforeWait.initialized,
-        sessionInitializedBeforeSend: stateAtSend.initialized,
-        accessTokenPresent: Boolean(token),
-      });
-      return token ? { Authorization: `Bearer ${token}` } : {};
-    },
-    async fetch(input, init) {
-      const friendlyMessage = "Something went wrong on our side. Please try again.";
-      try {
-        const response = await globalThis.fetch(input, { ...(init ?? {}), credentials: "include" });
-        const contentType = response.headers.get("content-type") ?? "";
-        if (!contentType.includes("application/json")) {
-          throw new TRPCClientError(friendlyMessage);
-        }
-        return response;
-      } catch (error) {
-        if (error instanceof TRPCClientError) throw error;
-        throw new TRPCClientError(friendlyMessage);
-      }
-    },
+  links: [splitLink({
+    condition: isPublicCatalogueQuery,
+    true: httpBatchLink({ url: "/api/trpc", transformer: superjson, fetch: apiFetch }),
+    false: httpBatchLink({
+      url: "/api/trpc",
+      transformer: superjson,
+      headers: async ({ opList }) => {
+        const stateBeforeWait = authSession.getSnapshot();
+        await authSession.waitUntilInitialized();
+        const token = authSession.getAccessToken();
+        const stateAtSend = authSession.getSnapshot();
+        logAuthDiagnostic("trpc_request_auth_state", {
+          operationPaths: opList.map(operation => operation.path).join(","),
+          sessionInitializedBeforeRequest: stateBeforeWait.initialized,
+          sessionInitializedBeforeSend: stateAtSend.initialized,
+          accessTokenPresent: Boolean(token),
+        });
+        return token ? { Authorization: `Bearer ${token}` } : {};
+      },
+      fetch: apiFetch,
+    }),
   })],
 });
 
