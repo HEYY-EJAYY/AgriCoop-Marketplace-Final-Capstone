@@ -46,13 +46,25 @@ import {
   type RegistrationIntent,
 } from "./authIdentity";
 
+/**
+ * Connection pool per function instance. Vercel Fluid compute sends many concurrent requests to one
+ * instance, and every request holds its own transaction for its whole duration, so a pool of 1
+ * serialized them: under 50 concurrent users requests queued past the 30 s function limit (504s).
+ * The Supabase transaction pooler (port 6543) multiplexes these client connections onto its own
+ * small server pool, so a handful per instance is safe. Override with DATABASE_POOL_MAX.
+ */
+export function databasePoolMax(env: NodeJS.ProcessEnv = process.env): number {
+  const configured = Number(env.DATABASE_POOL_MAX);
+  if (Number.isInteger(configured) && configured >= 1 && configured <= 50) return configured;
+  return 10;
+}
+
 function createDb(url: string | undefined) {
   if (!url) return null;
   const client = postgres(url, {
     connect_timeout: 10,
     idle_timeout: 20,
-    // Serverless: one connection per isolate; rely on Supabase pooler for concurrency.
-    max: 1,
+    max: databasePoolMax(),
     prepare: false,
   });
   return drizzle(client, { schema: {
