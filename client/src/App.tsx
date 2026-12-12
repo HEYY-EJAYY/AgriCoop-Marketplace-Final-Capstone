@@ -16,6 +16,7 @@ const Marketplace = lazy(() => import("@/pages/Marketplace"));
 
 const About = lazy(() => import("@/pages/About"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
+const Terms = lazy(() => import("@/pages/Terms"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const AuditLogs = lazy(() => import("@/pages/AuditLogs"));
 const Checkout = lazy(() => import("@/pages/Checkout"));
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/" component={Home}/>
       <Route path="/about">{() => <LazyPage><About/></LazyPage>}</Route>
       <Route path="/privacy">{() => <LazyPage><Privacy/></LazyPage>}</Route>
+      <Route path="/terms">{() => <LazyPage><Terms/></LazyPage>}</Route>
       <Route path="/auth">{() => <LazyPage><Auth/></LazyPage>}</Route>
       <Route path="/checkout">{() => <LazyPage><Checkout/></LazyPage>}</Route>
       <Route path="/payment/return">{() => <LazyPage><PaymentReturn/></LazyPage>}</Route>

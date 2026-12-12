@@ -5,11 +5,11 @@ import { expect, test } from "@playwright/test";
  * the draft privacy notice renders, the footer links to it and labels sample
  * data, and the sign-up form cannot be submitted without privacy consent.
  */
-test("privacy notice renders as a draft with RA 10173 rights", async ({ page }) => {
+test("privacy notice renders with RA 10173 rights and a last-updated date", async ({ page }) => {
   await page.goto("/privacy");
   await expect(page).toHaveTitle("Privacy notice | AgriCoop");
   await expect(page.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeVisible();
-  await expect(page.getByRole("note")).toContainText("Draft for review");
+  await expect(page.getByText(/Last updated/)).toBeVisible();
   await expect(page.getByText("Republic Act No. 10173")).toBeVisible();
 });
 

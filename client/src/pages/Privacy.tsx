@@ -3,11 +3,11 @@ import { Link } from "wouter";
 import { PRIVACY_REQUEST_HREF } from "@/lib/supportCategories";
 
 /**
- * DRAFT privacy notice for Joan's review before it is treated as final.
- * Written against the Philippine Data Privacy Act of 2012 (RA 10173).
- * Items in [brackets] must be filled in by the project owner; nothing here
- * should be presented as legal advice.
+ * Privacy notice, written against the Philippine Data Privacy Act of 2012 (RA 10173).
+ * Reviewed by the project team, not by a lawyer (see docs/KNOWN_LIMITATIONS.md).
+ * Update PRIVACY_LAST_UPDATED when the text changes.
  */
+export const PRIVACY_LAST_UPDATED = "12 December 2026";
 
 const sections: Array<{ title: string; body: React.ReactNode }> = [
   {
@@ -62,13 +62,11 @@ export default function Privacy() {
   return (
     <PageFrame>
       <main className={`${marketingShellClass} py-12`}>
-        <p className="rounded-xl border border-[#e3c98a] bg-[#fff6dd] px-4 py-3 text-sm font-semibold text-[#6b4f12]" role="note">
-          Draft for review: this notice has not been finalized and is not legal advice.
-        </p>
-        <h1 className="mt-6 font-display text-4xl font-bold text-[#1e4933]">Privacy notice</h1>
+        <h1 className="font-display text-4xl font-bold text-[#1e4933]">Privacy notice</h1>
         <p className="mt-3 max-w-2xl leading-7 text-[#4c5f52]">
           AgriCoop handles personal data in line with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173). This page explains, in plain language, what we collect and what you can do about it.
         </p>
+        <p className="mt-2 text-sm text-[#5a6d5f]">Last updated {PRIVACY_LAST_UPDATED}. See also the <Link href="/terms">Terms of use</Link>.</p>
         <div className="mt-8 space-y-5">
           {sections.map(section => (
             <section key={section.title} className="agri-card p-5 sm:p-6">

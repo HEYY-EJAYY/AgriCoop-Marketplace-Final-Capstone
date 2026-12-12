@@ -635,8 +635,13 @@ export function PublicFooter() {
         </div>
         <div className="self-end text-sm text-[#57705e] md:text-right">
           <p className="font-bold text-[#315640]">Trade fairly. Grow together.</p>
-          <p className="mt-1">Payments are coordinated face-to-face through AgriCoop support.</p>
-          <p className="mt-2"><Link href="/privacy" className="font-bold text-[#1f5a3c] underline">Privacy notice</Link></p>
+          <p className="mt-1">Pay in cash, by QR receipt or, where offered, online through PayMongo.</p>
+          <nav aria-label="Legal and help" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 md:justify-end">
+            <Link href="/privacy" className="font-bold text-[#1f5a3c] underline">Privacy notice</Link>
+            <Link href="/terms" className="font-bold text-[#1f5a3c] underline">Terms of use</Link>
+            <Link href="/about" className="font-bold text-[#1f5a3c] underline">About</Link>
+            <Link href="/support" className="font-bold text-[#1f5a3c] underline">Contact &amp; support</Link>
+          </nav>
         </div>
       </div>
       <p className={`${MARKETING_SHELL} pb-6 text-xs leading-5 text-[#4c5f52]`} data-testid="sample-data-notice">
