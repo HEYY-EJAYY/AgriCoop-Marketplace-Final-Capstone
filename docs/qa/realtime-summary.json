@@ -1,0 +1,162 @@
+{
+  "label": "E2E TEST 2026-12-12T0829Z RT",
+  "budgetMs": 5000,
+  "passed": 12,
+  "failed": 0,
+  "medianMs": 1793,
+  "maxMs": 4810,
+  "cases": [
+    {
+      "case": "buyer places order → seller dashboard shows it",
+      "ok": true,
+      "latencyMs": 1812,
+      "detail": ""
+    },
+    {
+      "case": "buyer places order → officer dashboard shows it",
+      "ok": true,
+      "latencyMs": 4810,
+      "detail": ""
+    },
+    {
+      "case": "seller marks ready → buyer order page shows Ready",
+      "ok": true,
+      "latencyMs": 1793,
+      "detail": ""
+    },
+    {
+      "case": "notification badge count updates live (buyer)",
+      "ok": true,
+      "latencyMs": 1793,
+      "detail": ""
+    },
+    {
+      "case": "officer records cash → buyer sees Paid",
+      "ok": true,
+      "latencyMs": 1793,
+      "detail": ""
+    },
+    {
+      "case": "chat: buyer's message appears for seller",
+      "ok": true,
+      "latencyMs": 2296,
+      "detail": ""
+    },
+    {
+      "case": "chat: seller's reply appears for buyer",
+      "ok": true,
+      "latencyMs": 786,
+      "detail": ""
+    },
+    {
+      "case": "quotation request appears for seller",
+      "ok": true,
+      "latencyMs": 800,
+      "detail": ""
+    },
+    {
+      "case": "quotation response appears for buyer",
+      "ok": true,
+      "latencyMs": 793,
+      "detail": ""
+    },
+    {
+      "case": "new listing appears in officer review queue",
+      "ok": true,
+      "latencyMs": 1304,
+      "detail": ""
+    },
+    {
+      "case": "approved listing visible to a guest after refresh (edge cache ≤150 s)",
+      "ok": true,
+      "latencyMs": 2216,
+      "detail": "includes public edge-cache delay; not a live push"
+    },
+    {
+      "case": "PayMongo paid event → buyer return page shows Paid",
+      "ok": true,
+      "latencyMs": 1084,
+      "detail": "routed to the order page"
+    }
+  ],
+  "notes": [
+    {
+      "check": "officer approved the order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "officer approved the listing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "signed simulator 'paid' accepted",
+      "ok": true,
+      "detail": "paid → <url> : HTTP 200 {\"received\":true,\"outcome\":\"paid\"}"
+    },
+    {
+      "check": "cleanup: order #94 payment refunded (recorded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: order #94 cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: order #95 payment refunded (recorded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: order #95 cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: quotation #19 archived",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: listing #77 deleted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: thread #112 archived",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: thread #112 archived",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: Pay Online (instant) toggle restored",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "created": {
+    "label": "E2E TEST 2026-12-12T0829Z RT",
+    "listingId": 69,
+    "listingMinQty": 5,
+    "orderIds": [
+      94,
+      95
+    ],
+    "conversationId": 112,
+    "quotationId": 19,
+    "productId": 77,
+    "paymongoSettings": {
+      "cashPickupEnabled": true,
+      "cashDeliveryEnabled": true,
+      "onlineEnabled": true,
+      "paymongoEnabled": false
+    }
+  }
+}

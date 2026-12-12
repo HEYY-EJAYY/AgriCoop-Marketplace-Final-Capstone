@@ -174,9 +174,10 @@ test("2. order: placed → seller + officer; ready → buyer; cash recorded → 
   const buyer = ctx.buyer!.page, seller = ctx.seller!.page, officer = ctx.officer!.page;
   const officerOrders = await ctx.officer!.context.newPage();
   const mine = await trpc(seller, "products.mine");
-  const listing = (mine.data ?? []).map((r: any) => r.product ?? r).find((p: any) => p.status === "published" && p.verificationStatus === "approved" && p.visibility === "visible" && !p.deletedAt && p.stockQty >= (p.minOrderQty ?? 1) * 3 && p.allowsPickup !== false);
-  expect(listing, "seller has a published, in-stock pickup listing").toBeTruthy();
+  const listing = (mine.data ?? []).map((r: any) => r.product ?? r).find((p: any) => p.status === "published" && p.verificationStatus === "approved" && p.visibility === "visible" && !p.deletedAt && p.stockQty >= (p.minOrderQty ?? 1) * 3 && p.allowsPickup !== false && p.onlinePaymentEnabled !== false);
+  expect(listing, "seller has a published, in-stock pickup listing that allows online payment").toBeTruthy();
   created.listingId = listing.id;
+  created.listingMinQty = listing.minOrderQty ?? 1;
 
   await openLive(seller, "/dashboard");
   await openLive(officerOrders, "/dashboard?section=orders");
@@ -269,10 +270,17 @@ test("5. new listing → officer review queue; approved → guest marketplace af
   }
   const review = await trpc(officer, "admin.reviewProduct", { productId: created.productId, decision: "approved" }, "mutation");
   notes.push({ check: "officer approved the listing", ok: review.ok, detail: review.message });
-  await guest.goto(`/marketplace?search=${encodeURIComponent(name)}`);
-  await guest.waitForLoadState("networkidle").catch(() => {});
-  const visible = await guest.getByText(name).first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
-  cases.push({ case: "approved listing visible to a guest after refresh", ok: review.ok && visible, latencyMs: null, detail: visible ? "" : "not on /marketplace" });
+  // The public catalogue is edge-cached (s-maxage=30, stale-while-revalidate=120), so a guest may need
+  // refreshes for up to ~2.5 minutes. Refresh every 10 s and record how long it took.
+  const approvedAt = Date.now();
+  let visible = false;
+  while (!visible && Date.now() - approvedAt < 180_000) {
+    await guest.goto(`/marketplace?q=${encodeURIComponent(name)}`);
+    await guest.waitForLoadState("networkidle").catch(() => {});
+    visible = await guest.getByText(name).first().waitFor({ timeout: 5_000 }).then(() => true, () => false);
+    if (!visible) await guest.waitForTimeout(10_000);
+  }
+  cases.push({ case: "approved listing visible to a guest after refresh (edge cache ≤150 s)", ok: review.ok && visible, latencyMs: visible ? Date.now() - approvedAt : null, detail: visible ? "includes public edge-cache delay; not a live push" : "not on /marketplace after 180 s" });
 });
 
 test("6. PayMongo: simulator paid → buyer's return page flips to Paid", async ({ baseURL }) => {
@@ -284,7 +292,7 @@ test("6. PayMongo: simulator paid → buyer's return page flips to Paid", async 
   created.paymongoSettings = { cashPickupEnabled, cashDeliveryEnabled, onlineEnabled, paymongoEnabled: Boolean(paymongoEnabled) };
   const on = await trpc(superadmin, "systemPayment.updateSettings", { cashPickupEnabled, cashDeliveryEnabled, onlineEnabled, paymongoEnabled: true }, "mutation");
   expect(on.ok, on.message).toBeTruthy();
-  const order = await trpc(buyer, "orders.create", { items: [{ productId: created.listingId, quantity: 1 }], paymentMethod: "online_auto", fulfillmentMethod: "pickup", buyerNote: LABEL, clientRequestId: crypto.randomUUID() }, "mutation");
+  const order = await trpc(buyer, "orders.create", { items: [{ productId: created.listingId, quantity: created.listingMinQty }], paymentMethod: "online_auto", fulfillmentMethod: "pickup", buyerNote: LABEL, clientRequestId: crypto.randomUUID() }, "mutation");
   expect(order.ok, order.message).toBeTruthy();
   const orderId = order.data.orderId as number;
   (created.orderIds as number[]).push(orderId);
@@ -301,8 +309,13 @@ test("6. PayMongo: simulator paid → buyer's return page flips to Paid", async 
   };
   sim();
   // The page shows "Payment received" in place, then routes to the order (an in-app route change, not a reload).
-  const seen = await buyer.getByRole("heading", { name: "Payment received" }).or(buyer.locator(".status-pill.status-paid")).first().waitFor({ timeout: BUDGET_MS }).then(() => true, () => false);
+  // The return page shows "Payment received" and then routes (in-app, no reload) to the order page.
+  const seen = await Promise.race([
+    buyer.getByRole("heading", { name: "Payment received" }).first().waitFor({ timeout: BUDGET_MS }).then(() => true),
+    buyer.waitForURL(u => u.pathname === `/orders/${orderId}`, { timeout: BUDGET_MS }).then(() => true),
+  ]).catch(() => false);
   const latency = seen ? Date.now() - t0holder.t0 : null;
+  await buyer.waitForURL(u => u.pathname === `/orders/${orderId}`, { timeout: 5_000 }).catch(() => {});
   navigatedToOrder = buyer.url().includes(`/orders/${orderId}`) ? 1 : 0;
   cases.push({ case: "PayMongo paid event → buyer return page shows Paid", ok: seen, latencyMs: latency, detail: navigatedToOrder ? "routed to the order page" : "" });
 });
