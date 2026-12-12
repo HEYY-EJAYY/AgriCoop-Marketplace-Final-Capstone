@@ -142,7 +142,7 @@ export function RealtimeStatusIndicator() {
   const dot = status === "live" ? "bg-[#3f8a50]" : status === "offline" ? "bg-[#a34838]" : "animate-pulse bg-[#c48a1c]";
   return (
     <span
-      className="inline-flex h-8 w-4 shrink-0 items-center justify-center gap-1.5 text-xs font-semibold text-[#4c5f52] sm:w-[7.25rem] sm:justify-start"
+      className="inline-flex h-8 w-4 shrink-0 items-center justify-center gap-1.5 text-xs font-semibold text-[#4c5f52] xl:w-[7.25rem] xl:justify-start"
       role="status"
       aria-live="polite"
       title={status === "live" ? "Live updates are on" : `Live updates: ${label}`}
@@ -150,7 +150,7 @@ export function RealtimeStatusIndicator() {
       data-status={status}
     >
       <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
-      <span className="sr-only sm:not-sr-only">{label}</span>
+      <span className="sr-only xl:not-sr-only">{label}</span>
     </span>
   );
 }

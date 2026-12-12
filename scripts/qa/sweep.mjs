@@ -18,7 +18,7 @@ const OUT = "docs/qa"; mkdirSync(`${OUT}/screens`, { recursive: true });
 const env = k => process.env[k]?.trim() ?? "";
 
 const ROUTES = {
-  guest: ["/", "/about", "/privacy", "/marketplace", "/products/65", "/cooperatives/agricoopbutuanproducerscooperative", "/support", "/auth", "/this-page-does-not-exist"],
+  guest: ["/", "/about", "/privacy", "/terms", "/marketplace", "/products/65", "/cooperatives/agricoopbutuanproducerscooperative", "/support", "/auth", "/this-page-does-not-exist"],
   buyer: ["/marketplace", "/checkout", "/activity", "/messages", "/support", "/profile", "/dashboard"],
   seller: ["/dashboard", "/messages", "/support", "/profile", "/marketplace"],
   officer: ["/dashboard", "/dashboard?section=orders", "/dashboard?section=products", "/dashboard?section=payments", "/support-tickets", "/reports", "/admin/payment-options", "/admin/audit-logs", "/profile"],
@@ -79,7 +79,9 @@ const results = { base: BASE, startedAt: new Date().toISOString(), pages: [], xb
 
 // 1. Every route, every role, Chromium.
 const browser = await chromium.launch();
-for (const role of Object.keys(ROUTES)) {
+const ONLY_ROLES = arg("--roles", "") ? arg("--roles", "").split(",") : null;
+const XBROWSER_ONLY = process.argv.includes("--xbrowser-only");
+for (const role of XBROWSER_ONLY ? [] : Object.keys(ROUTES).filter(r => !ONLY_ROLES || ONLY_ROLES.includes(r))) {
   for (const width of [1280, 375]) {
     const context = await browser.newContext({ viewport: { width, height: width < 500 ? 812 : 900 } });
     const page = await context.newPage();
@@ -116,7 +118,7 @@ await browser.close();
 if (!process.argv.includes("--skip-xbrowser")) {
   for (const [name, type] of [["chromium", chromium], ["firefox", firefox], ["webkit", webkit]]) {
     const b = await type.launch();
-    for (const role of Object.keys(KEY_PAGE)) {
+    for (const role of Object.keys(KEY_PAGE).filter(r => !ONLY_ROLES || ONLY_ROLES.includes(r))) {
       const context = await b.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await context.newPage();
       await signIn(page, role);
@@ -124,6 +126,8 @@ if (!process.argv.includes("--skip-xbrowser")) {
         await page.setViewportSize({ width, height: width < 500 ? 812 : width < 1000 ? 1024 : 1080 });
         await page.goto(`${BASE}${KEY_PAGE[role]}`);
         await settle(page);
+        // Charts size themselves after a resize observer tick; measure once more after they settle.
+        await page.waitForTimeout(1500);
         const ov = await overflow(page);
         await blur(page);
         const shot = `${OUT}/screens/${name}-${role}-${width}.png`;
