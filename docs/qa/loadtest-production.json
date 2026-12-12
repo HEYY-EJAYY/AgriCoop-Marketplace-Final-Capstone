@@ -1,0 +1,22 @@
+{
+ "target": "https://agricoop-marketplace-final-capstone.vercel.app",
+ "users": 50,
+ "seconds": 125,
+ "requests": 3352,
+ "rps": 26.8,
+ "errorRate": "0%",
+ "statusCodes": {
+  "200": 3352
+ },
+ "p50": 209,
+ "p95": 872,
+ "p99": 2801,
+ "page": {
+  "p50": 209,
+  "p95": 945
+ },
+ "api": {
+  "p50": 209,
+  "p95": 871
+ }
+}
