@@ -29,4 +29,9 @@ describe("accessibility guards", () => {
     expect(tooltips.length).toBeGreaterThan(0);
     for (const tooltip of tooltips) expect(tooltip).toContain("allowEscapeViewBox={{ x: false, y: false }}");
   });
+  it("lets the header profile button shrink on tablets instead of pushing past the edge", () => {
+    const shell = readFileSync("client/src/components/AgriShell.tsx", "utf8");
+    expect(shell).toMatch(/inline-flex min-w-0 shrink max-w-\[min\(100%,14rem\)\][^"]*lg:max-w-xs/);
+    expect(shell).not.toMatch(/14rem\)\][^"]* sm:max-w-xs/);
+  });
 });

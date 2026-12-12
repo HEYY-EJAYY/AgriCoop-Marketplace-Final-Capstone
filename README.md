@@ -47,7 +47,7 @@ The harness refuses any non-localhost database. CI runs the same harness on ever
 
 | Command | What |
 | --- | --- |
-| `pnpm test` | 110 files, 703 tests (24 database tests skip without `TEST_DATABASE_URL`) |
+| `pnpm test` | 113 files, 708 tests (24 database tests skip without `TEST_DATABASE_URL`) |
 | `pnpm db:test:rls` | RLS / grants / realtime-scope proofs against local Postgres (33 tests) |
 | `pnpm e2e` | Production end-to-end: every role, realtime across two users, live chat (needs `.env.e2e`); PayMongo with `E2E_PAYMONGO=1` |
 | `node scripts/qa/sweep.mjs` | Read-only production QA: axe, console errors, failed requests, overflow, cross-browser screenshots |

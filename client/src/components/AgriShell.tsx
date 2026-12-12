@@ -370,7 +370,7 @@ export function ProfileMenu({ onNavigate }: { onNavigate?: () => void }) {
     <div className="relative min-w-0">
       <button
         type="button"
-        className="inline-flex max-w-[min(100%,14rem)] min-h-11 items-center gap-1.5 rounded-xl border border-[#dce4d6] bg-white px-3 text-sm font-bold text-[#315640] hover:bg-[#edf3e9] sm:max-w-xs"
+        className="inline-flex min-w-0 shrink max-w-[min(100%,14rem)] min-h-11 items-center gap-1.5 rounded-xl border border-[#dce4d6] bg-white px-3 text-sm font-bold text-[#315640] hover:bg-[#edf3e9] lg:max-w-xs"
         aria-expanded={open}
         aria-haspopup="menu"
         data-testid="nav-profile-menu"
