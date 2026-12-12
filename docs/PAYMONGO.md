@@ -154,3 +154,15 @@ If a payment arrives for an order that was already cancelled, officers get a
   order → **Pay now** opens PayMongo's hosted page (nothing is paid) → the signed simulator sends
   "paid" → `/payment/return` lands on the order showing Paid → cleanup records the refund, cancels
   the order and restores the toggle. Local QA run: 11/11.
+
+## Going live (real payments)
+
+Do this only when the cooperative is ready to accept real QR Ph payments.
+
+1. **Deadline: Jan 29 2027.** PayMongo deactivates unverified *individual* accounts after that date. Either upgrade the current account or, better, have the cooperative open its own **business** account at https://dashboard.paymongo.com (business registration documents, bank account for payouts). Accounts cannot be transferred (`docs/OWNERSHIP_TRANSFER.md`).
+2. In the PayMongo dashboard, finish activation and make sure **QR Ph** is enabled for live payments. Fee: about 1.34–1.5% per successful payment plus VAT on the fee (https://www.paymongo.com/pricing).
+3. Create the **live** webhook with `scripts/paymongo-webhook.mjs create` using the live secret key (`sk_live_…`), pointing at `https://agricoop-marketplace-final-capstone.vercel.app/api/webhooks/paymongo` (or the cooperative's own domain).
+4. In Vercel → Settings → Environment Variables (**Production only**), replace `PAYMONGO_SECRET_KEY` with `sk_live_…` and `PAYMONGO_WEBHOOK_SECRET` with the live `whsk_…`. Redeploy.
+5. Make one small real payment (₱1–₱20) end to end, confirm the order shows **Paid**, then refund it in the PayMongo dashboard and record the refund in AgriCoop.
+6. SuperAdmin → Settings → switch **Pay Online (instant)** on. The simulator (`scripts/paymongo-simulate.mjs`) only works with test keys; never use it against live keys.
+7. To stop taking online payments at any time, switch the toggle off. Open sessions can still complete and will still be marked paid.

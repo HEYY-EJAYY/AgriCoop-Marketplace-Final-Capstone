@@ -1,81 +1,49 @@
 # AgriCoop handover
 
-AgriCoop is a cooperative marketplace: farmers list produce, buyers order (cash, QR receipt, or
-instant QR Ph through PayMongo), and cooperative officers approve listings, orders and payments.
+**Start here.** AgriCoop is a cooperative farm marketplace: farmers list produce through their cooperative, buyers order for pickup or delivery and pay in cash, by QR receipt or (optionally) online through PayMongo QR Ph, cooperative officers approve listings, orders and payments, and a System Admin runs the platform. Pages update live across users.
 
 ## Where everything is
 
 | What | Where |
 | --- | --- |
 | Live site | https://agricoop-marketplace-final-capstone.vercel.app |
-| Code | https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone (`main` = production) |
-| Hosting | Vercel project `agricoop-marketplace-final-capstone` (team EJAY, region sin1) |
-| Database, sign-in, files | Supabase project `adxprwseqawqrwuijata` |
-| Payments (optional) | PayMongo account (test mode), webhook `/api/webhooks/paymongo` |
-| Backups | GitHub Actions → "Nightly production backup" (7 days, encrypted) |
+| Health check | https://agricoop-marketplace-final-capstone.vercel.app/api/health |
+| Code | https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone (`main` = production, auto-deploy on merge) |
+| Hosting | Vercel project `agricoop-marketplace-final-capstone`, team `ejay5`, region sin1 — https://vercel.com/ejay5/agricoop-marketplace-final-capstone |
+| Database, sign-in, files, realtime | Supabase project `adxprwseqawqrwuijata` — https://supabase.com/dashboard/project/adxprwseqawqrwuijata |
+| Online payments (optional, test mode) | PayMongo, webhook `/api/webhooks/paymongo` |
+| CI, backups, uptime, E2E | GitHub Actions — https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions |
+| Analytics | Vercel → Analytics and Speed Insights |
+| Final report and QA evidence | [`FINAL-REPORT-2.md`](../FINAL-REPORT-2.md), `docs/qa/` |
 
-## Documents
+## Read next
 
-| Read this | For |
+| Document | For |
 | --- | --- |
-| `README.md` | Local setup and scripts |
-| `docs/guides/BUYER.md`, `SELLER.md`, `OFFICER.md`, `SUPERADMIN.md` | How each role uses the site (with screenshots) |
-| `docs/DATABASE.md` | Schemas, tables, buckets, how access/RLS works, how to change the schema |
-| `docs/RESTORE.md` | Restoring a backup |
-| `docs/ENVIRONMENT.md` | Every environment variable and where it is set |
-| `docs/PAYMONGO.md` | The Pay Online (instant) module, setup, refunds, simulator |
-| `docs/E2E.md` | The end-to-end tests and their results |
-| `docs/PERFORMANCE.md` | Lighthouse and load-test results |
-| `docs/SUPABASE_ADVISORS.md` | Remaining Supabase advisor findings |
-| `docs/MIGRATION_HISTORY_PLAN.md` | How migration history was aligned |
+| [`ADMIN_GUIDE.md`](ADMIN_GUIDE.md) | System Admin and Cooperative Officer |
+| [`USER_GUIDE_BUYER.md`](USER_GUIDE_BUYER.md), [`USER_GUIDE_SELLER.md`](USER_GUIDE_SELLER.md) | Buyers and farmers |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Diagram, data flow, realtime, payments, environments |
+| [`OPERATIONS.md`](OPERATIONS.md) | Deploy, roll back, back up/restore, rotate secrets, monitoring, site down |
+| [`REALTIME.md`](REALTIME.md) | Live updates: tables, security, limits, troubleshooting |
+| [`PAYMONGO.md`](PAYMONGO.md) | Pay Online (instant): test mode, simulator, going live, Jan 29 2027 deadline |
+| [`DATABASE.md`](DATABASE.md), [`RESTORE.md`](RESTORE.md), [`ENVIRONMENT.md`](ENVIRONMENT.md), [`RLS_POLICY_MATRIX.md`](RLS_POLICY_MATRIX.md) | Schema, restore, env vars, access rules |
+| [`COSTS_AND_LIMITS.md`](COSTS_AND_LIMITS.md) | Free-tier limits and what to upgrade first |
+| [`OWNERSHIP_TRANSFER.md`](OWNERSHIP_TRANSFER.md) | Moving every account to the client and revoking Ej's and the agent's access |
+| [`CREDENTIALS_SHEET.md`](CREDENTIALS_SHEET.md) | Logins to fill in privately |
+| [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) | What is not done or has limits |
+| [`FEATURE_MATRIX.md`](FEATURE_MATRIX.md), [`MANUSCRIPT_CHANGES.md`](MANUSCRIPT_CHANGES.md) | Features per role with tests; what the thesis must update |
+| [`E2E.md`](E2E.md), [`UX_DECISIONS.md`](UX_DECISIONS.md) | Test suites; design decisions |
 
-## Architecture in one paragraph
-
-React 19 + Vite single-page app (`client/`), served by Vercel. One Express + tRPC serverless
-function (`api/index.ts` → `server/`) handles all API calls. Every request runs in one Postgres
-transaction under the caller's Supabase identity, so row-level security in the database is the
-final access check (`server/db.ts`). Drizzle describes the tables (`drizzle/pg-schema.ts`); SQL
-migrations in `supabase/migrations/` hold grants and policies. Realtime updates use Supabase
-Realtime plus polling fallbacks.
+PDF copies of the guides and key documents are in `docs/pdf/`. Old reports are in `docs/archive/` (history only; they may contradict the current system).
 
 ## Accounts
 
-Production has four working accounts, one per role (SuperAdmin "Joan", Cooperative Officer,
-Marketplace Buyer, Marketplace Seller). Their emails are in the owner's password manager and in
-the `E2E_*` GitHub secrets. Passwords are never stored in the repository.
+One working account per role exists on production (System Admin ×2, Cooperative Officer, Buyer, Seller) plus demo accounts ending in `@agricoop.demo`. Emails and passwords are not in the repository: fill in [`CREDENTIALS_SHEET.md`](CREDENTIALS_SHEET.md) by hand. The E2E tests read the role accounts from `.env.e2e` locally and from the `E2E_*` GitHub secrets.
 
-## Routine operations
+## Ground rules for changes
 
-| Task | How |
-| --- | --- |
-| Deploy | Merge a pull request into `main`; Vercel builds and deploys production. Branch pushes only make previews (previews have no database access by design). |
-| Before merging | `pnpm check`, `pnpm test`, `pnpm build` (CI runs the RLS harness). Keep new features behind toggles that default off. |
-| Database change | `docs/DATABASE.md` → "Changing the schema" (backup first; migration + history row in one transaction). |
-| Backup now | GitHub → Actions → "Nightly production backup" → Run workflow. |
-| Restore | `docs/RESTORE.md`. |
-| Rotate the DB password | Reset it in Supabase, then run `scripts/rotate-db-password.ps1` (local helper; updates Vercel, `.env.local` and the backup secret). |
-| Production check | `scripts/e2e-production.ps1` (owner starts it; signs in as the four accounts). |
-| Errors | Vercel → Project → Logs / Observability; Supabase → Logs. CSP violation reports appear in Vercel logs as `[csp]`. |
-
-## Security notes
-
-- Secrets live only in Vercel (Production), GitHub secrets and the owner's `.env.local`. Never commit
-  `.env*` files.
-- The Content-Security-Policy is enforced (`vercel.json`); a new third-party script or image host
-  must be added there first.
-- Vercel's default firewall blocks heavy scripted traffic from one address (see the load test in
-  `docs/PERFORMANCE.md`); that is expected.
-- Leaked-password protection in Supabase Auth requires a paid plan (advisor WARN, accepted).
-
-## Known limits and open items
-
-- **Staging**: there is no separate staging Supabase project; local development and production
-  share one database, so all testing of writes happens on the local QA stack. A free second
-  Supabase project wired only into Vercel Preview would close this gap.
-- **Email**: Supabase's built-in email sender is used for sign-up confirmation (low hourly limit).
-  For real use, configure custom SMTP (e.g. Resend) in Supabase → Auth → SMTP.
-- **Monitoring**: no uptime monitor or analytics yet. Options: Vercel Web Analytics (Project →
-  Analytics → Enable) and a free uptime check on `/api/health`.
-- **PayMongo**: test mode only; the individual account must be upgraded with business documents
-  before Jan 29 2027 to take real payments.
-- 49 old rows in the migration history table have no matching file (harmless; see the plan doc).
+1. Branch → pull request into `main` → CI (`DB RLS harness`, `Secret scan`, Vercel preview) green → merge. Production deploys automatically.
+2. New features stay behind toggles that default off.
+3. Schema changes: backup first, then migration + history row in one transaction (`OPERATIONS.md`).
+4. Never run seeds, resets or destructive tests against the shared database; use the local QA stack (`README.md`).
+5. Test data is labelled `E2E TEST <timestamp>` and cleaned up by the specs.

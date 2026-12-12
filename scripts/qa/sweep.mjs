@@ -18,7 +18,7 @@ const OUT = "docs/qa"; mkdirSync(`${OUT}/screens`, { recursive: true });
 const env = k => process.env[k]?.trim() ?? "";
 
 const ROUTES = {
-  guest: ["/", "/about", "/privacy", "/marketplace", "/products/65", "/cooperatives/agricoopbutuanproducerscooperative", "/support", "/auth", "/this-page-does-not-exist"],
+  guest: ["/", "/about", "/privacy", "/terms", "/marketplace", "/products/65", "/cooperatives/agricoopbutuanproducerscooperative", "/support", "/auth", "/this-page-does-not-exist"],
   buyer: ["/marketplace", "/checkout", "/activity", "/messages", "/support", "/profile", "/dashboard"],
   seller: ["/dashboard", "/messages", "/support", "/profile", "/marketplace"],
   officer: ["/dashboard", "/dashboard?section=orders", "/dashboard?section=products", "/dashboard?section=payments", "/support-tickets", "/reports", "/admin/payment-options", "/admin/audit-logs", "/profile"],
