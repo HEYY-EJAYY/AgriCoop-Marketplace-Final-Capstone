@@ -3,6 +3,9 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { goToAuth } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { ProductImage } from "@/components/ProductImage";
+
+/** Card grid: 2 columns on phones, then 3/4/5/6 (matches the grid classes below). */
+const LISTING_CARD_IMAGE_SIZES = "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, 20vw";
 import { toUserFacingErrorMessage } from "@shared/userFacingErrors";
 import { ListingOptionBadges } from "@/components/ListingOptionBadges";
 import { FulfillmentBadge } from "@/components/FulfillmentBadge";
@@ -159,6 +162,7 @@ function ListingCardImage({
       alt={product.name}
       productName={product.name}
       eager={eager}
+      sizes={LISTING_CARD_IMAGE_SIZES}
     />
   );
 }
