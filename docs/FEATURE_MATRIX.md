@@ -69,7 +69,7 @@ Test locations: unit/integration tests are in `server/*.test.ts` and `client/**/
 | Review seller identity and association requests | Ch. 1.5 | `account.reviewVerification`, `cooperativeAdmin.reviewAssociationRequest` | U `profileVerificationWorkflow`, `cooperativeAssociations`; R association review test |
 | Payment options (cooperative QR) | Fig. 4-11 | `pages/PaymentOptions.tsx` | U `adminPaymentOptions`, `paymentOptions` |
 | Support tickets | Fig. 4-9 | `pages/SupportTickets.tsx` | U `supportTickets`, `SupportTicketStatusSelect` |
-| CSV reports | Ch. 1.3 obj. 5 | `pages/Reports.tsx` (CSV built client-side) | U `reportCsv`; E roles test 6 (page loads) |
+| CSV reports | Ch. 1.3 obj. 5 | `pages/Reports.tsx`, `shared/reportCsv.ts` | U `reportCsv`; E roles test 6 (page loads) |
 | Audit log (own cooperative) | Ch. 3.4 security | `pages/AuditLogs.tsx` | U `productionAccessAudit`; R audit writer tests; E roles test 4 |
 
 ## System Admin (`superadmin`)

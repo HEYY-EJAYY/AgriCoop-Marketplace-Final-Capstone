@@ -41,4 +41,13 @@ describe("product page HTML", () => {
     expect(idx("/products/:id")).toBeLessThan(idx("/(.*)"));
     expect(config.functions["api/index.ts"].includeFiles).toBe("dist/public/index.html");
   });
+  it("preloads the optimized responsive photo on Vercel", () => {
+    const photo = "https://adxprwseqawqrwuijata.supabase.co/storage/v1/object/public/product-images/catalog/65-sugarcane.webp";
+    const optimized = injectProductHead(template, { origin: "https://agricoop.example", id: 65, name: "Sugarcane", description: "", imageSrc: photo, optimizeImages: true });
+    expect(optimized).toContain('href="/_vercel/image?url=');
+    expect(optimized).toContain("imagesrcset=");
+    expect(optimized).toContain("320w");
+    const plain = injectProductHead(template, { origin: "https://agricoop.example", id: 65, name: "Sugarcane", description: "", imageSrc: photo, optimizeImages: false });
+    expect(plain).toContain(`<link rel="preload" as="image" href="${photo}"`);
+  });
 });

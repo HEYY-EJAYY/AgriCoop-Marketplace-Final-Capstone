@@ -65,3 +65,36 @@ export function resolveProductImageSrc(url: string | null | undefined, fallbackN
   }
   return raw;
 }
+
+/** Widths Vercel Image Optimization is configured for (vercel.json "images.sizes"). */
+export const OPTIMIZED_IMAGE_WIDTHS = [320, 640, 960] as const;
+
+/**
+ * Vercel Image Optimization (`/_vercel/image`) for Supabase Storage photos: resized and served as
+ * AVIF/WebP from Vercel's edge cache. Only on Vercel builds (the endpoint does not exist locally)
+ * and only for `*.supabase.co/storage/v1/object/public/` URLs (vercel.json remotePatterns).
+ * Anything else, including bundled /images/*, is returned unchanged.
+ */
+export function optimizedImageSrc(src: string, width: number, enabled: boolean): string {
+  if (!enabled) return src;
+  try {
+    const parsed = new URL(src);
+    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".supabase.co") || !parsed.pathname.startsWith("/storage/v1/object/public/")) return src;
+  } catch {
+    return src;
+  }
+  // Only configured widths are accepted by the optimizer; round up to the next one.
+  const w = OPTIMIZED_IMAGE_WIDTHS.find(size => size >= width) ?? OPTIMIZED_IMAGE_WIDTHS[OPTIMIZED_IMAGE_WIDTHS.length - 1];
+  return `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=70`;
+}
+
+export function optimizedImageSrcSet(src: string, enabled: boolean): string | undefined {
+  const first = optimizedImageSrc(src, OPTIMIZED_IMAGE_WIDTHS[0], enabled);
+  if (first === src) return undefined;
+  return OPTIMIZED_IMAGE_WIDTHS.map(w => `${optimizedImageSrc(src, w, enabled)} ${w}w`).join(", ");
+}
+
+/** Build-time flag: true only for builds running on Vercel (see vite.config.ts). */
+export const imageOptimizerEnabled = (): boolean => import.meta.env?.VITE_IMAGE_OPTIMIZER === "1";
+
+export const PRODUCT_IMAGE_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px";

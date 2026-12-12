@@ -60,6 +60,8 @@ export default defineConfig({
   define: {
     "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(process.env.VITE_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),
     "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""),
+    // Vercel Image Optimization only exists on Vercel deployments.
+    "import.meta.env.VITE_IMAGE_OPTIMIZER": JSON.stringify(process.env.VERCEL ? "1" : ""),
   },
   resolve: {
     alias: {
