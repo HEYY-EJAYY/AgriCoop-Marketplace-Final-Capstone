@@ -2,6 +2,7 @@ import { PageFrame, shellContainerClass, WorkspaceHeader } from "@/components/Ag
 import { useAuth } from "@/_core/hooks/useAuth";
 import { formatDateTimeManila } from "@/lib/datetime";
 import { trpc } from "@/lib/trpc";
+import { useRealtimeStatus } from "@/lib/useRealtimeInvalidation";
 import { toUserFacingErrorMessage } from "@shared/userFacingErrors";
 import { Loader2, MessageCircle, Pin, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -22,9 +23,10 @@ export default function Messages() {
   const activeId = selectedId && threads.some(t => t.conversation.id === selectedId)
     ? selectedId
     : threads[0]?.conversation.id ?? null;
+  const realtimeStatus = useRealtimeStatus();
   const messagesQuery = trpc.conversations.messages.useQuery(
     { conversationId: activeId! },
-    { enabled: !!activeId, refetchInterval: 15_000 },
+    { enabled: !!activeId, refetchInterval: realtimeStatus === "live" ? 30_000 : 5_000 },
   );
   const send = trpc.conversations.send.useMutation({
     onSuccess: () => {

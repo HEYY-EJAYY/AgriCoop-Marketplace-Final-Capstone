@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { centerNavBadges, mobileNavBadges, usePendingCounts } from "@/lib/usePendingCounts";
+import { RealtimeStatusIndicator } from "@/lib/useRealtimeInvalidation";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 
@@ -131,7 +132,19 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** Notification bell plus the live-updates indicator (shown in every signed-in header). */
 export function NotificationBell() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <div className="flex items-center">
+      <RealtimeStatusIndicator />
+      <NotificationBellMenu />
+    </div>
+  );
+}
+
+function NotificationBellMenu() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const utils = trpc.useUtils();

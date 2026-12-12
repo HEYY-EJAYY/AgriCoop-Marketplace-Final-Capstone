@@ -2,6 +2,7 @@ import { PageFrame, marketingShellClass } from "@/components/AgriShell";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { formatDateTimeManila } from "@/lib/datetime";
 import { trpc } from "@/lib/trpc";
+import { useRealtimeStatus } from "@/lib/useRealtimeInvalidation";
 import { supabase } from "@/lib/supabase";
 import { toUserFacingErrorMessage } from "@shared/userFacingErrors";
 import { useEffect, useMemo, useState } from "react";
@@ -26,9 +27,10 @@ export default function Support() {
   const activeId = selectedId && threads.some(t => t.conversation.id === selectedId)
     ? selectedId
     : threads[0]?.conversation.id ?? null;
+  const realtimeStatus = useRealtimeStatus();
   const messagesQuery = trpc.conversations.messages.useQuery(
     { conversationId: activeId! },
-    { enabled: !!activeId, refetchInterval: 30_000, refetchOnWindowFocus: true },
+    { enabled: !!activeId, refetchInterval: realtimeStatus === "live" ? 30_000 : 5_000, refetchOnWindowFocus: true },
   );
   const create = trpc.conversations.create.useMutation({
     onSuccess: data => {

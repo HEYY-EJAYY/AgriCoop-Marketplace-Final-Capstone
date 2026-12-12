@@ -17,7 +17,7 @@ describe("staffFocusRefreshPaths", () => {
 });
 
 describe("realtime subscription list", () => {
-  const source = readFileSync(new URL("./useRealtimeInvalidation.tsx", import.meta.url), "utf8");
+  const source = readFileSync(new URL("./realtimeTables.ts", import.meta.url), "utf8");
 
   it("no longer subscribes to the unpublished users table", () => {
     expect(source).not.toMatch(/^\s*users:/m);
