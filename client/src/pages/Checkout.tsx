@@ -448,7 +448,7 @@ function SellerCheckoutGroup({
                 <div className="mt-3 space-y-4">
                   {qrOptions.length > 0 && (
                     <div className="min-w-0">
-                      <p className="text-center text-xs font-extrabold uppercase tracking-wide text-[#638947]">Choose a payment QR</p>
+                      <p className="text-center text-xs font-extrabold uppercase tracking-wide text-[#4a6d34]">Choose a payment QR</p>
                       {qrNotice && <p role="alert" className="mt-2 text-center text-xs font-semibold text-[#8c574c]">{qrNotice}</p>}
                       <div className="mt-2">
                         <OptionTileGroup
@@ -741,7 +741,7 @@ function PickupLocationCard({
   const pickupAddressComplete = info ? isPickupAddressComplete(info) : false;
   return (
     <div className="mt-3 rounded-lg border border-[#e2e9dd] bg-white/70 p-3">
-      <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#638947]">Pickup location</h4>
+      <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#4a6d34]">Pickup location</h4>
       {query.isLoading ? (
         <Loader2 className="mt-3 animate-spin text-[#4e8257]" size={18} />
       ) : !info ? (

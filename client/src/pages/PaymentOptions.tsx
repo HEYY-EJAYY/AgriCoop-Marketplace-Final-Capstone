@@ -283,7 +283,7 @@ export default function PaymentOptions() {
             <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2"><button type="button" className="agri-ghost text-sm" onClick={() => setEditing(null)}>Cancel</button><button className="agri-button text-sm" disabled={updateOption.isPending || uploadQrImage.isPending}><Upload size={15}/> Save changes</button></div>
           </form> : <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             {option.qrImageUrl ? <img src={option.qrImageUrl} alt={`${option.methodName} QR code`} className="h-28 w-28 rounded-xl border border-[#dce4d6] object-contain"/> : <div className="grid h-28 w-28 place-items-center rounded-xl bg-[#f0f5ed] text-[#82987a]"><QrCode size={34}/></div>}
-            <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-xl font-bold text-[#264f37]">{option.methodName}</h2><span className="rounded-full bg-[#e8f0e4] px-2.5 py-1 text-xs font-bold text-[#3d6b45]">{qrPaymentProviderLabel(option.paymentMethod)}</span><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${option.isActive ? "bg-[#e6f3e5] text-[#397347]" : "bg-[#f3eee6] text-[#806b4e]"}`}>{option.isActive ? "Available" : "Inactive"}</span><span className="text-xs text-[#738174]">{option.cooperativeId === null ? "Unassigned — hidden from buyers" : cooperativeNameById.get(option.cooperativeId) ?? `Cooperative #${option.cooperativeId}`}</span></div><p className="mt-2 text-sm text-[#5d7062]">{option.accountName}{option.accountNumber ? ` · ${option.accountNumber}` : ""}</p>{option.instructions && <p className="mt-1 whitespace-pre-wrap text-sm text-[#5a6d5f]">{option.instructions}</p>}</div>
+            <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-xl font-bold text-[#264f37]">{option.methodName}</h2><span className="rounded-full bg-[#e8f0e4] px-2.5 py-1 text-xs font-bold text-[#3d6b45]">{qrPaymentProviderLabel(option.paymentMethod)}</span><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${option.isActive ? "bg-[#e6f3e5] text-[#397347]" : "bg-[#f3eee6] text-[#806b4e]"}`}>{option.isActive ? "Available" : "Inactive"}</span><span className="text-xs text-[#5a6d5f]">{option.cooperativeId === null ? "Unassigned — hidden from buyers" : cooperativeNameById.get(option.cooperativeId) ?? `Cooperative #${option.cooperativeId}`}</span></div><p className="mt-2 text-sm text-[#5d7062]">{option.accountName}{option.accountNumber ? ` · ${option.accountNumber}` : ""}</p>{option.instructions && <p className="mt-1 whitespace-pre-wrap text-sm text-[#5a6d5f]">{option.instructions}</p>}</div>
             <div className="flex gap-2"><button className="agri-ghost text-sm" onClick={() => setEditing({ id: option.id, paymentMethod: option.paymentMethod, methodName: option.methodName, accountName: option.accountName ?? "", accountNumber: option.accountNumber ?? "", qrImageUrl: option.qrImageUrl, instructions: option.instructions ?? "", isActive: option.isActive, cooperativeId: option.cooperativeId })}><Pencil size={15}/> Edit</button><button className="agri-ghost text-sm text-[#a34838]" disabled={deleteOption.isPending} onClick={() => setDeleteTarget({ id: option.id, methodName: option.methodName })}><Trash2 size={15}/> Delete</button></div>
           </div>}
         </article>)}</div>)}
@@ -309,14 +309,14 @@ export default function PaymentOptions() {
                   {report.accountNumber ? ` · ${report.accountNumber}` : ""}
                 </p>
                 {report.details && <p className="mt-1 whitespace-pre-wrap text-sm text-[#5a6d5f]">{report.details}</p>}
-                <p className="mt-2 text-xs text-[#738174]">
+                <p className="mt-2 text-xs text-[#5a6d5f]">
                   Reported by {row.reporterName ?? row.reporterEmail ?? "a buyer"}
                   {row.cooperativeName ? ` · ${row.cooperativeName}` : " · Platform"}
                   {report.orderId ? ` · Order #${report.orderId}` : ""}
                   {` · ${new Date(report.createdAt).toLocaleString()}`}
                 </p>
                 {report.status !== "pending" && report.reviewedAt && (
-                  <p className="mt-1 text-xs text-[#738174]">Reviewed {new Date(report.reviewedAt).toLocaleString()}</p>
+                  <p className="mt-1 text-xs text-[#5a6d5f]">Reviewed {new Date(report.reviewedAt).toLocaleString()}</p>
                 )}
                 <p className="mt-1 text-xs font-semibold text-[#8a5a1e]">
                   This QR is hidden from buyer checkout until an admin re-enables it under the QR codes tab.

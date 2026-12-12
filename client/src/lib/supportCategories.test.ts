@@ -20,9 +20,10 @@ describe("support categories", () => {
 describe("privacy notice wording", () => {
   const source = readFileSync(new URL("../pages/Privacy.tsx", import.meta.url), "utf8");
 
-  it("has no remaining placeholders and stays marked as a draft", () => {
+  it("has no remaining placeholders or draft banner, and shows its last-updated date", () => {
     expect(source).not.toMatch(/\[[^\]]*(to be (added|confirmed))[^\]]*\]/i);
-    expect(source).toContain("Draft for review");
+    expect(source).not.toMatch(/Draft for review/i);
+    expect(source).toContain("PRIVACY_LAST_UPDATED");
   });
 
   it("states the agreed retention periods and reply time without an email address", () => {

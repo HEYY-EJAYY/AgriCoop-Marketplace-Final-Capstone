@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { getCooperatives, getMarketplace, withRequestDatabaseScope } from "../db";
 
-const STATIC_PATHS = ["/", "/marketplace", "/about", "/privacy"];
+const STATIC_PATHS = ["/", "/marketplace", "/about", "/privacy", "/terms"];
 
 function siteOrigin(): string {
   const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
