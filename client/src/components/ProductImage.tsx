@@ -17,6 +17,8 @@ type ProductImageProps = {
   height?: number;
   className?: string;
   eager?: boolean;
+  /** Responsive `sizes` for the optimized srcset (defaults to a single large photo). */
+  sizes?: string;
 };
 
 /**
@@ -36,6 +38,7 @@ export function ProductImage({
   height = 384,
   className = "aspect-[4/3] w-full object-cover",
   eager = false,
+  sizes = PRODUCT_IMAGE_SIZES,
 }: ProductImageProps) {
   const resolved = resolveProductImageSrc(src, productName ?? alt);
   const [current, setCurrent] = useState(resolved);
@@ -59,7 +62,7 @@ export function ProductImage({
       key={attempt}
       src={imgSrc}
       srcSet={srcSet}
-      sizes={srcSet ? PRODUCT_IMAGE_SIZES : undefined}
+      sizes={srcSet ? sizes : undefined}
       alt={alt}
       width={width}
       height={height}
