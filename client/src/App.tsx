@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { RealtimeInvalidator } from "./lib/useRealtimeInvalidation";
+import { VercelInsights } from "./lib/vercelInsights";
 import { RouteTitle } from "./lib/pageTitle";
 import { PrivacyConsentPrompt } from "./components/PrivacyConsentPrompt";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -84,6 +85,7 @@ function App() {
           <Toaster richColors position="top-right" closeButton toastOptions={{ closeButtonAriaLabel: "Dismiss notification" }}/>
           <Router/>
           <PrivacyConsentPrompt/>
+          <VercelInsights/>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
