@@ -53,4 +53,4 @@ if (existsSync(bucket)) {
 }
 
 writeFileSync(join(root, "docs", "MANUAL_SQL.md"), lines.join("\n"));
-console.log(`Wrote docs/MANUAL_SQL.md (${files.length} migrations + bucket)`);
+console.log(`Wrote docs/archive/MANUAL_SQL.md (${files.length} migrations + bucket)`);
