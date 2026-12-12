@@ -63,7 +63,9 @@ async function settle(page) {
   await page.waitForTimeout(800);
 }
 
-const overflow = page => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth);
+// The page scrolls sideways only if the root scroller is wider than the viewport. (body.scrollWidth also counts
+// hidden absolutely positioned layers, e.g. an invisible chart tooltip, which do not cause scrolling.)
+const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function blur(page) {
   await page.evaluate(() => {

@@ -61,9 +61,20 @@ Median 1.8 s, max 4.8 s. All test data was cleaned up (orders refunded/cancelled
 
 **Accessibility, console, network, layout** (`node scripts/qa/sweep.mjs`, production, Chromium, every route × every role × 1280 and 375 px; axe WCAG 2.2 A/AA):
 
-SWEEP_TABLE
+| Check | Result |
+| --- | --- |
+| Page checks (5 roles × all their routes × 2 widths) | 78 |
+| axe serious or critical violations | **0** (before the PR 18 fixes: 8 — colour contrast on checkout and payment options, unfocusable audit-log scroll region) |
+| Console errors | **0** |
+| Failed network requests (4xx/5xx/blocked) | **0** (before PR 17: 504s on staff pages under concurrent load) |
+| Pages with horizontal scroll | **0** |
+| First Tab lands on a visible, focus-ringed control | 78/78 |
+| Error boundaries shown | 0 |
+| 404 page | `/this-page-does-not-exist` renders the friendly "Page not found" page |
 
-**Cross-browser and responsive:** SWEEP_XBROWSER
+Raw data: `docs/qa/sweep-summary.json`, log `docs/qa/sweep-log.txt`.
+
+**Cross-browser and responsive:** 75 checks (Chromium, Firefox, WebKit × 360/375/768/1280/1920 px × guest, buyer, seller, officer, superadmin key page), screenshots in `docs/qa/screens/` with emails, phone numbers and addresses blurred. Guest, buyer and seller pages: no horizontal scroll in any browser. Officer and SuperAdmin workspaces: 10 flags. 8 were real (the header profile button ran past the right edge at 768 px in all three browsers, and Chromium/Firefox at 360/375 px before the tooltip fix): fixed in PR 18/19, and the re-check after deploy passes in Firefox and WebKit at every width and in Chromium at 768–1920 px. The remaining 2 (SuperAdmin dashboard, Chromium, 360/375 px) are a measurement artefact: a hidden chart tooltip widens `body.scrollWidth`, but the page itself is not scrollable (`documentElement.scrollWidth` 345 px ≤ 360 px viewport); the sweep now measures the root scroller.
 
 **Lighthouse** (production, `docs/qa/lighthouse/{before,final}`):
 
@@ -91,14 +102,14 @@ Accessibility, Best Practices and SEO are 100 on every run. CLS ≤ 0.067.
 
 | Item | Value |
 | --- | --- |
-| Commit on `main` | FINAL_COMMIT |
-| Deployment | FINAL_DEPLOY (READY, aliased to the production domain) |
+| Last code change on `main` | `63c7a86` (merge of PR 19); this report is added by a docs-only PR after it |
+| Deployment | `dpl_EdZbHAXKzMnXY9hd11YtDbe7UASw` (READY, aliased to agricoop-marketplace-final-capstone.vercel.app) — https://vercel.com/ejay5/agricoop-marketplace-final-capstone/EdZbHAXKzMnXY9hd11YtDbe7UASw |
 | Health | `{"status":"ok","database":"available"}` |
 | Headers | CSP (enforced), HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP — verified with `curl -I` |
 | Last backup | [48955259826](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/runs/48955259826) (scheduled, 12 Dec 09:00 UTC, success) |
 | Uptime | GitHub `Uptime check` green; external monitor pending (section 6) |
 | Analytics | Web Analytics enabled and receiving data; Speed Insights enabled |
-| Zip | `deliverables/AgriCoop-Handover-2026-12-12.zip`: ZIP_CHECK |
+| Zip | `deliverables/AgriCoop-Handover-2026-12-12.zip`: 58 MB, built with `git archive` from the final commit (tracked files only, so no `.env*`, dumps, `node_modules` or `e2e-results`; includes `docs/pdf/` and `docs/qa/`). Extracted into an empty folder: `pnpm install --frozen-lockfile` and `pnpm build` both succeed. |
 
 ## 5. Reviewer QA checklist
 
