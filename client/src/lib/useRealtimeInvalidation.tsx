@@ -1,42 +1,54 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
 import { staffFocusRefreshPaths } from "@/lib/staffFocusRefresh";
+import {
+  POLLED_ONLY_QUERIES,
+  REALTIME_FALLBACK_POLL_MS,
+  REALTIME_TABLE_QUERIES,
+  nextRealtimeStatus,
+  shouldPollFallback,
+  type RealtimeStatus,
+} from "@/lib/realtimeTables";
 
 /**
  * Subscribes to Supabase Realtime postgres_changes for operational tables and
  * invalidates the matching tRPC queries so dashboards update without refresh.
  * RLS on the published tables scopes events to rows the user may SELECT.
- * agricoop_app.users is deliberately not published (full rows would carry
- * contact details); account changes reach users through notifications, and
- * staff overviews also refresh on window focus.
+ *
+ * Resilience:
+ *  - supabase-js rejoins the channel after a socket drop; every SUBSCRIBED
+ *    (first join or rejoin) reconciles by invalidating everything, so events
+ *    missed while disconnected are recovered.
+ *  - While the channel is not live (connecting, reconnecting, offline) a
+ *    polling fallback invalidates every query each 30 s.
+ *  - The current state is exposed to the "Live" indicator in the app shell.
  */
 
-const TABLE_QUERIES: Record<string, string[]> = {
-  notifications: ["notifications.mine", "notifications.pendingCounts", "auth.me"],
-  orders: [
-    "orders.buyerMine", "orders.sellerMine", "orders.buyerMineCounts", "notifications.pendingCounts",
-    "orders.sellerMineCounts", "orders.byId", "orders.history",
-    "payments.mine", "payments.reviewQueue", "cooperativeAdmin.overview", "admin.overview",
-  ],
-  orderHistory: ["orders.history", "orders.byId", "admin.overview", "cooperativeAdmin.overview"],
-  orderEvents: ["orders.byId", "admin.overview", "cooperativeAdmin.overview"],
-  transactions: ["admin.overview", "cooperativeAdmin.overview", "payments.mine"],
-  paymentProofs: ["payments.mine", "payments.reviewQueue", "admin.overview", "cooperativeAdmin.overview", "notifications.pendingCounts"],
-  payments: ["payments.mine", "payments.reviewQueue", "admin.overview", "cooperativeAdmin.overview", "notifications.pendingCounts"],
-  supportTickets: ["supportTickets.mine", "notifications.pendingCounts"],
-  supportTicketMessages: ["supportTickets.mine", "notifications.pendingCounts"],
-  profileVerificationSubmissions: ["account.verificationQueue", "notifications.pendingCounts", "admin.overview"],
-  cooperativeAssociationRequests: ["cooperativeAdmin.associationRequests", "notifications.pendingCounts", "admin.overview"],
-  conversations: ["conversations.mine", "conversations.messages", "cooperativeAdmin.orderThreadStates", "notifications.pendingCounts"],
-  conversationMessages: ["conversations.messages", "conversations.mine"],
-  threadStates: ["conversations.mine", "cooperativeAdmin.orderThreadStates"],
-  quotations: ["quotations.buyerMine", "quotations.sellerMine", "quotations.counts", "admin.overview", "cooperativeAdmin.overview", "notifications.pendingCounts"],
-  products: ["marketplace.list", "marketplace.byId", "products.mine", "admin.overview", "cooperativeAdmin.overview", "notifications.pendingCounts"],
-  cooperatives: ["admin.overview", "cooperativeAdmin.overview", "marketplace.list", "notifications.pendingCounts"],
-  cooperativeAdminApplications: ["notifications.pendingCounts", "officerApplications.pendingList", "admin.overview"],
-};
+let currentStatus: RealtimeStatus = "idle";
+const statusListeners = new Set<() => void>();
+
+function setRealtimeStatus(next: RealtimeStatus) {
+  if (next === currentStatus) return;
+  currentStatus = next;
+  statusListeners.forEach(listener => listener());
+}
+
+export function getRealtimeStatus() {
+  return currentStatus;
+}
+
+export function useRealtimeStatus(): RealtimeStatus {
+  return useSyncExternalStore(
+    listener => {
+      statusListeners.add(listener);
+      return () => statusListeners.delete(listener);
+    },
+    () => currentStatus,
+    () => "idle" as RealtimeStatus,
+  );
+}
 
 function invalidatePath(utils: ReturnType<typeof trpc.useUtils>, path: string) {
   const [routerName, procName] = path.split(".");
@@ -51,22 +63,41 @@ export function RealtimeInvalidator() {
   const role = user?.role;
 
   useEffect(() => {
-    if (!isAuthenticated || !userId || !isSupabaseConfigured) return;
+    if (!isAuthenticated || !userId || !isSupabaseConfigured) {
+      setRealtimeStatus("idle");
+      return;
+    }
 
+    const allPaths = Array.from(new Set([...Object.values(REALTIME_TABLE_QUERIES).flat(), ...POLLED_ONLY_QUERIES]));
     const invalidateAll = () => {
-      for (const paths of Object.values(TABLE_QUERIES)) for (const p of paths) invalidatePath(utils, p);
+      for (const p of allPaths) invalidatePath(utils, p);
     };
 
+    let lastChannelStatus = "CONNECTING";
+    const isOnline = () => typeof navigator === "undefined" || navigator.onLine !== false;
+    setRealtimeStatus(isOnline() ? "connecting" : "offline");
+
     const channel = supabase.channel(`agricoop-realtime-${userId}`);
-    for (const table of Object.keys(TABLE_QUERIES)) {
+    for (const table of Object.keys(REALTIME_TABLE_QUERIES)) {
       channel.on("postgres_changes", { event: "*", schema: "agricoop_app", table }, () => {
-        for (const p of TABLE_QUERIES[table]) invalidatePath(utils, p);
+        for (const p of REALTIME_TABLE_QUERIES[table]) invalidatePath(utils, p);
       });
     }
-    channel.subscribe((status) => {
+    channel.subscribe(status => {
+      lastChannelStatus = status;
+      setRealtimeStatus(nextRealtimeStatus(status, isOnline(), currentStatus));
       // Reconcile on (re)subscribe so missed events during disconnects are recovered.
       if (status === "SUBSCRIBED") invalidateAll();
     });
+
+    const onConnectivity = () => setRealtimeStatus(nextRealtimeStatus(lastChannelStatus, isOnline(), currentStatus === "offline" ? "reconnecting" : currentStatus));
+    window.addEventListener("online", onConnectivity);
+    window.addEventListener("offline", onConnectivity);
+
+    // Polling fallback: only while the socket is not delivering events.
+    const poll = window.setInterval(() => {
+      if (shouldPollFallback(currentStatus, document.visibilityState === "visible")) invalidateAll();
+    }, REALTIME_FALLBACK_POLL_MS);
 
     const focusPaths = staffFocusRefreshPaths(role);
     const onFocus = () => {
@@ -78,12 +109,48 @@ export function RealtimeInvalidator() {
     }
 
     return () => {
+      window.clearInterval(poll);
+      window.removeEventListener("online", onConnectivity);
+      window.removeEventListener("offline", onConnectivity);
       supabase.removeChannel(channel);
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
+      setRealtimeStatus("idle");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, userId, role]);
 
   return null;
+}
+
+const STATUS_LABEL: Record<Exclude<RealtimeStatus, "idle">, string> = {
+  live: "Live",
+  connecting: "Connecting…",
+  reconnecting: "Reconnecting…",
+  offline: "Offline",
+};
+
+/**
+ * Small live-updates indicator for the app shell. Fixed width (the dot is
+ * always there; the label only shows from sm up inside a fixed box), so
+ * switching states never shifts the header layout.
+ */
+export function RealtimeStatusIndicator() {
+  const status = useRealtimeStatus();
+  if (status === "idle") return null;
+  const label = STATUS_LABEL[status];
+  const dot = status === "live" ? "bg-[#3f8a50]" : status === "offline" ? "bg-[#a34838]" : "animate-pulse bg-[#c48a1c]";
+  return (
+    <span
+      className="inline-flex h-8 w-4 shrink-0 items-center justify-center gap-1.5 text-xs font-semibold text-[#4c5f52] sm:w-[7.25rem] sm:justify-start"
+      role="status"
+      aria-live="polite"
+      title={status === "live" ? "Live updates are on" : `Live updates: ${label}`}
+      data-testid="realtime-status"
+      data-status={status}
+    >
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
+      <span className="sr-only sm:not-sr-only">{label}</span>
+    </span>
+  );
 }

@@ -23,7 +23,7 @@ vi.mock("../realtime", () => ({
 }));
 
 import express from "express";
-import { registerConversationStreamRoute } from "./conversationStream";
+import { conversationStreamMaxMs, registerConversationStreamRoute } from "./conversationStream";
 
 const authUser = { id: "buyer-auth-id", email_confirmed_at: "2026-01-01T00:00:00Z" };
 const buyer = {
@@ -173,5 +173,27 @@ describe("conversation stream authorization", () => {
     expect(new TextDecoder().decode(firstChunk?.value)).toContain("event: ready");
     expect(mocks.subscribeConversation).toHaveBeenCalledWith(7, expect.any(Function));
     await reader?.cancel();
+  });
+  it("ends the stream itself with a rotate event before the serverless cap", async () => {
+    process.env.CONVERSATION_STREAM_MAX_MS = "150";
+    try {
+      const response = await fetch(`${baseUrl}/api/conversations/7/stream`, {
+        headers: { Authorization: "Bearer test-token" },
+      });
+      const body = await response.text();
+      expect(response.status).toBe(200);
+      expect(body).toContain("event: ready");
+      expect(body).toContain("event: rotate");
+    } finally {
+      delete process.env.CONVERSATION_STREAM_MAX_MS;
+    }
+  });
+});
+
+describe("conversationStreamMaxMs", () => {
+  it("caps at 25 s on Vercel and is unlimited on a long-lived server", () => {
+    expect(conversationStreamMaxMs({ VERCEL: "1" } as NodeJS.ProcessEnv)).toBe(25_000);
+    expect(conversationStreamMaxMs({} as NodeJS.ProcessEnv)).toBeNull();
+    expect(conversationStreamMaxMs({ CONVERSATION_STREAM_MAX_MS: "5000" } as NodeJS.ProcessEnv)).toBe(5_000);
   });
 });

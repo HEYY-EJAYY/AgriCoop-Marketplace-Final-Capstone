@@ -2594,6 +2594,114 @@ describe.skipIf(!testDatabaseUrl)("RLS and concurrency against TEST_DATABASE_URL
       await sql.end({ timeout: 5 });
     }
   });
+
+  it("publishes realtime tables without users and scopes every published table to the subscriber (rollback)", async () => {
+    // Supabase Realtime authorizes each postgres_changes event by running the
+    // subscriber's SELECT under RLS with their JWT claims. This replays that
+    // check for every published table: a buyer never sees another buyer's rows.
+    assertLocalTestDatabaseUrl(testDatabaseUrl);
+    const postgres = (await import("postgres")).default;
+    const sql = postgres(testDatabaseUrl!, { max: 1, prepare: false });
+    const buyerAAuth = "41414141-4141-4414-8414-414141414141";
+    const buyerBAuth = "42424242-4242-4424-8424-424242424242";
+    const sellerAuth = "43434343-4343-4434-8434-434343434343";
+    try {
+      const published = (await sql`
+        select tablename from pg_publication_tables
+        where pubname = 'supabase_realtime' and schemaname = 'agricoop_app'
+        order by tablename
+      `).map(row => row.tablename as string);
+      expect(published).not.toContain("users");
+      for (const table of ["orders", "notifications", "conversations", "conversationMessages", "payments", "supportTickets", "supportTicketMessages", "quotations", "products"]) {
+        expect(published).toContain(table);
+      }
+
+      await sql.begin(async tx => {
+        await tx`insert into auth.users (id, email) values
+          (${buyerAAuth}::uuid, 'harness-rt-a@example.test'),
+          (${buyerBAuth}::uuid, 'harness-rt-b@example.test'),
+          (${sellerAuth}::uuid, 'harness-rt-seller@example.test')
+          on conflict (id) do nothing`;
+        const [coop] = await tx`
+          insert into agricoop_app.cooperatives (name, "normalizedName", location, address, "normalizedLocation", status, source)
+          values ('Harness Realtime Coop', 'harnessrealtimecoop', 'Test City', 'Barangay 9', 'testcity9', 'active', 'seed')
+          returning id
+        `;
+        const [buyerA] = await tx`
+          insert into agricoop_app.users ("openId", name, email, "loginMethod", role, "approvalStatus")
+          values (${buyerAAuth}, 'Realtime Buyer A', 'harness-rt-a@example.test', 'supabase', 'buyer', 'approved') returning id
+        `;
+        const [buyerB] = await tx`
+          insert into agricoop_app.users ("openId", name, email, "loginMethod", role, "approvalStatus")
+          values (${buyerBAuth}, 'Realtime Buyer B', 'harness-rt-b@example.test', 'supabase', 'buyer', 'approved') returning id
+        `;
+        const [seller] = await tx`
+          insert into agricoop_app.users ("openId", name, email, "loginMethod", role, "approvalStatus", "cooperativeId")
+          values (${sellerAuth}, 'Realtime Seller', 'harness-rt-seller@example.test', 'supabase', 'seller', 'approved', ${coop.id}) returning id
+        `;
+        const rows: Record<string, { a: number; b: number }> = {};
+        for (const [buyer, key] of [[buyerA, "a"], [buyerB, "b"]] as const) {
+          const [order] = await tx`
+            insert into agricoop_app.orders ("buyerId", "sellerId", "cooperativeId", "orderType", status, "paymentStatus", "totalCents")
+            values (${buyer.id}, ${seller.id}, ${coop.id}, 'regular', 'submitted', 'pending', 100) returning id
+          `;
+          const [payment] = await tx`
+            insert into agricoop_app.payments ("orderId", "amountCents", "buyerId", "sellerId", "cooperativeId")
+            values (${order.id}, 100, ${buyer.id}, ${seller.id}, ${coop.id}) returning id
+          `;
+          const [notification] = await tx`
+            insert into agricoop_app.notifications ("userId", type, title, content)
+            values (${buyer.id}, 'order_update', 'Harness', 'Realtime scope') returning id
+          `;
+          const [conversation] = await tx`
+            insert into agricoop_app.conversations (subject, "buyerId", "sellerId")
+            values ('Harness realtime', ${buyer.id}, ${seller.id}) returning id
+          `;
+          const [message] = await tx`
+            insert into agricoop_app."conversationMessages" ("conversationId", "senderId", body)
+            values (${conversation.id}, ${buyer.id}, 'hello') returning id
+          `;
+          const [ticket] = await tx`
+            insert into agricoop_app."supportTickets" (subject, category, description, priority, "userId", status)
+            values ('Harness realtime', 'general', 'body', 'low', ${buyer.id}, 'open') returning id
+          `;
+          for (const [table, id] of [["orders", order.id], ["payments", payment.id], ["notifications", notification.id], ["conversations", conversation.id], ["conversationMessages", message.id], ["supportTickets", ticket.id]] as const) {
+            rows[table] = { ...(rows[table] ?? { a: 0, b: 0 }), [key]: id };
+          }
+        }
+
+        const asAuth = async (openId: string, fn: () => Promise<void>) => {
+          await tx`select set_config('role', 'authenticated', true)`;
+          await tx.unsafe("set local role authenticated");
+          await tx`select set_config('search_path', 'public, agricoop_app', true)`;
+          await tx`select set_config('request.jwt.claim.sub', ${openId}, true)`;
+          await tx`select set_config('request.jwt.claims', ${JSON.stringify({ aud: "authenticated", role: "authenticated", sub: openId })}, true)`;
+          await fn();
+          await tx.unsafe("reset role");
+        };
+
+        for (const [auth, own, other] of [[buyerAAuth, "a", "b"], [buyerBAuth, "b", "a"]] as const) {
+          await asAuth(auth, async () => {
+            for (const [table, ids] of Object.entries(rows)) {
+              const visible = (await tx.unsafe(`select id from agricoop_app."${table}" where id in (${ids.a}, ${ids.b})`)).map(r => Number(r.id));
+              expect(visible, `${table} as buyer ${own}`).toEqual([ids[own]]);
+              expect(visible).not.toContain(ids[other]);
+            }
+          });
+        }
+        // The seller in the conversation sees both buyers' threads with them.
+        await asAuth(sellerAuth, async () => {
+          const visible = await tx.unsafe(`select id from agricoop_app.orders where id in (${rows.orders.a}, ${rows.orders.b})`);
+          expect(visible).toHaveLength(2);
+        });
+        throw new Error("harness_rollback");
+      }).catch((error: unknown) => {
+        if (!(error instanceof Error) || error.message !== "harness_rollback") throw error;
+      });
+    } finally {
+      await sql.end({ timeout: 5 });
+    }
+  });
 });
 
 if (!testDatabaseUrl) {

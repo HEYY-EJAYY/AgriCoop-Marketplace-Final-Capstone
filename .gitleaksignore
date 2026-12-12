@@ -1,0 +1,15 @@
+# Reviewed false positives (2026-12-12). Format: commit:file:rule:line
+# Test fixtures: fake Supabase Auth user UUIDs, not credentials.
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/context.test.ts:generic-api-key:125
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/context.test.ts:generic-api-key:150
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/migrationCrosswalk.test.ts:generic-api-key:7
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:scripts/migration/identityCrosswalk.test.ts:generic-api-key:4
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/authIdentity.test.ts:generic-api-key:8
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/databaseScope.test.ts:generic-api-key:21
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/databaseScope.test.ts:generic-api-key:42
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:server/postgresSchema.test.ts:generic-api-key:64
+# Copied advisory text (example payloads from public GitHub advisories), not credentials.
+cb9a780f0711e6a39c7d67fcbc884681f287f5b4:docs/REVIEW_PACKAGE/DEPENDENCY_AUDIT.md:generic-api-key:3425
+9ce75f785c30d24fe4030b83425b528e46b5adfa:docs/REVIEW_PACKAGE/DEPENDENCY_AUDIT.md:generic-api-key:3425
+9ce75f785c30d24fe4030b83425b528e46b5adfa:docs/REVIEW_PACKAGE/DEPENDENCY_AUDIT.md:generic-api-key:4826
+9ce75f785c30d24fe4030b83425b528e46b5adfa:docs/REVIEW_PACKAGE/DEPENDENCY_AUDIT.md:generic-api-key:5307

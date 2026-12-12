@@ -14,8 +14,10 @@ loadEnv({ path: ".env.e2e", quiet: true });
 
 const baseURL = process.env.E2E_BASE_URL ?? "";
 const allowed = new Set(["agricoop-marketplace-final-capstone.vercel.app", "localhost", "127.0.0.1"]);
-if (!baseURL || !allowed.has(new URL(baseURL).hostname)) {
-  throw new Error("Set E2E_BASE_URL to https://agricoop-marketplace-final-capstone.vercel.app or a local server.");
+// This project's own Vercel preview deployments (e.g. a PR preview) are allowed too.
+const isOwnPreview = (host: string) => /^agricoop-marketplace-final-capstone-[a-z0-9-]+-ejay5\.vercel\.app$/.test(host);
+if (!baseURL || !(allowed.has(new URL(baseURL).hostname) || isOwnPreview(new URL(baseURL).hostname))) {
+  throw new Error("Set E2E_BASE_URL to https://agricoop-marketplace-final-capstone.vercel.app, one of its preview URLs, or a local server.");
 }
 
 export default defineConfig({

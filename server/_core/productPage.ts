@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Express, Request } from "express";
 import { getMarketplaceProduct, withRequestDatabaseScope } from "../db";
-import { resolveProductImageSrc } from "../../client/src/lib/productImages";
+import { PRODUCT_IMAGE_SIZES, optimizedImageSrc, optimizedImageSrcSet, resolveProductImageSrc } from "../../client/src/lib/productImages";
 
 /**
  * Product pages are the same single-page app, but the HTML is served by the server so the
@@ -48,7 +48,7 @@ function setMeta(html: string, selector: RegExp, value: string): string {
   return html.replace(selector, (_m, before: string) => `${before}${attr(value)}"`);
 }
 
-export function injectProductHead(template: string, input: { origin: string; id: number; name: string; description: string; imageSrc: string }): string {
+export function injectProductHead(template: string, input: { origin: string; id: number; name: string; description: string; imageSrc: string; optimizeImages?: boolean }): string {
   const title = `${input.name} | AgriCoop`;
   const description = input.description.replace(/\s+/g, " ").trim().slice(0, 200) || `Buy ${input.name} directly from cooperative farmers on AgriCoop.`;
   const absoluteImage = /^https?:\/\//.test(input.imageSrc) ? input.imageSrc : `${input.origin}${input.imageSrc.startsWith("/") ? "" : "/"}${input.imageSrc}`;
@@ -64,7 +64,11 @@ export function injectProductHead(template: string, input: { origin: string; id:
   html = setMeta(html, /(<meta name="twitter:description" content=")[^"]*"/, description);
   html = setMeta(html, /(<meta name="twitter:image" content=")[^"]*"/, absoluteImage);
   html = html.replace(/<meta property="og:image:(width|height)" content="[^"]*" \/>\s*/g, "");
-  const preload = `<link rel="preload" as="image" href="${attr(input.imageSrc)}" fetchpriority="high" />`;
+  const optimize = input.optimizeImages ?? Boolean(process.env.VERCEL);
+  const srcSet = optimizedImageSrcSet(input.imageSrc, optimize);
+  const preload = srcSet
+    ? `<link rel="preload" as="image" href="${attr(optimizedImageSrc(input.imageSrc, 640, true))}" imagesrcset="${attr(srcSet)}" imagesizes="${attr(PRODUCT_IMAGE_SIZES)}" fetchpriority="high" />`
+    : `<link rel="preload" as="image" href="${attr(input.imageSrc)}" fetchpriority="high" />`;
   return html.replace("</head>", `    ${preload}\n  </head>`);
 }
 

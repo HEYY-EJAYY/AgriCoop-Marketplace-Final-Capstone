@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { RealtimeInvalidator } from "./lib/useRealtimeInvalidation";
+import { VercelInsights } from "./lib/vercelInsights";
 import { RouteTitle } from "./lib/pageTitle";
 import { PrivacyConsentPrompt } from "./components/PrivacyConsentPrompt";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -78,13 +78,14 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
+        <>
           <RealtimeInvalidator/>
           <RouteTitle/>
           <Toaster richColors position="top-right" closeButton toastOptions={{ closeButtonAriaLabel: "Dismiss notification" }}/>
           <Router/>
           <PrivacyConsentPrompt/>
-        </TooltipProvider>
+          <VercelInsights/>
+        </>
       </ThemeProvider>
     </ErrorBoundary>
   );

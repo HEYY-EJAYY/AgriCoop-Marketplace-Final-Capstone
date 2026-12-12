@@ -37,3 +37,31 @@ describe("productImages", () => {
     expect(resolveProductImageSrc("", "Mystery")).toBe(PRODUCT_IMAGE_PLACEHOLDER);
   });
 });
+
+describe("Vercel image optimization", () => {
+  const photo = "https://adxprwseqawqrwuijata.supabase.co/storage/v1/object/public/product-images/catalog/65-sugarcane.webp";
+
+  it("rewrites only Supabase public Storage photos, and only when enabled", async () => {
+    const { optimizedImageSrc } = await import("./productImages");
+    expect(optimizedImageSrc(photo, 640, false)).toBe(photo);
+    expect(optimizedImageSrc(photo, 640, true)).toBe(`/_vercel/image?url=${encodeURIComponent(photo)}&w=640&q=70`);
+    expect(optimizedImageSrc("/images/Rice.webp", 640, true)).toBe("/images/Rice.webp");
+    expect(optimizedImageSrc("https://evil.example/storage/v1/object/public/x.png", 640, true)).toBe("https://evil.example/storage/v1/object/public/x.png");
+  });
+
+  it("only asks for configured widths (rounds up)", async () => {
+    const { optimizedImageSrc, optimizedImageSrcSet } = await import("./productImages");
+    expect(optimizedImageSrc(photo, 160, true)).toContain("&w=320&");
+    expect(optimizedImageSrc(photo, 4000, true)).toContain("&w=960&");
+    expect(optimizedImageSrcSet(photo, true)).toMatch(/320w, .*640w, .*960w$/);
+    expect(optimizedImageSrcSet("/images/Rice.webp", true)).toBeUndefined();
+  });
+
+  it("matches vercel.json image sizes and remote pattern", async () => {
+    const { OPTIMIZED_IMAGE_WIDTHS } = await import("./productImages");
+    const { readFileSync } = await import("node:fs");
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+    expect(vercel.images.sizes).toEqual([...OPTIMIZED_IMAGE_WIDTHS]);
+    expect(vercel.images.remotePatterns[0]).toMatchObject({ hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" });
+  });
+});

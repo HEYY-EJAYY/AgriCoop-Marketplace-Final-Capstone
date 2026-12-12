@@ -1,4 +1,11 @@
-import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageSrc } from "@/lib/productImages";
+import {
+  PRODUCT_IMAGE_PLACEHOLDER,
+  PRODUCT_IMAGE_SIZES,
+  imageOptimizerEnabled,
+  optimizedImageSrc,
+  optimizedImageSrcSet,
+  resolveProductImageSrc,
+} from "@/lib/productImages";
 import { cn } from "@/lib/utils";
 import React, { useEffect, useState } from "react";
 
@@ -42,11 +49,17 @@ export function ProductImage({
   }, [resolved]);
 
   const displaySrc = failed ? PRODUCT_IMAGE_PLACEHOLDER : current;
+  // First attempt goes through Vercel's image optimizer; the retry uses the original URL.
+  const optimize = attempt === 0 && !failed && imageOptimizerEnabled();
+  const imgSrc = optimize ? optimizedImageSrc(displaySrc, width, true) : displaySrc;
+  const srcSet = optimize ? optimizedImageSrcSet(displaySrc, true) : undefined;
 
   return (
     <img
       key={attempt}
-      src={displaySrc}
+      src={imgSrc}
+      srcSet={srcSet}
+      sizes={srcSet ? PRODUCT_IMAGE_SIZES : undefined}
       alt={alt}
       width={width}
       height={height}

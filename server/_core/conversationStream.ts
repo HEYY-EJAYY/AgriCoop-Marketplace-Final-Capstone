@@ -7,6 +7,18 @@ import { getDb, getUserByVerifiedAuthId, withRequestDatabaseScope } from "../db"
 import { isVerifiedSupabaseEmail } from "../registration";
 import { subscribeConversation } from "../realtime";
 
+/**
+ * Serverless functions are capped (vercel.json maxDuration 30 s). The stream
+ * ends itself cleanly before the cap with an `event: rotate` so the client
+ * reconnects at once instead of the platform killing it mid-read. Locally
+ * (long-lived Node server) there is no cap.
+ */
+export function conversationStreamMaxMs(env: NodeJS.ProcessEnv = process.env): number | null {
+  const configured = Number(env.CONVERSATION_STREAM_MAX_MS);
+  if (Number.isFinite(configured) && configured > 0) return configured;
+  return env.VERCEL ? 25_000 : null;
+}
+
 export function registerConversationStreamRoute(app: Express) {
   app.get("/api/conversations/:conversationId/stream", async (req, res) => {
     const bearer = req.headers.authorization?.replace(/^Bearer\s+/i, "");
@@ -62,10 +74,16 @@ export function registerConversationStreamRoute(app: Express) {
     const unsubscribe = subscribeConversation(conversationId, event => res.write(`event: message\ndata: ${JSON.stringify(event)}\n\n`));
     const heartbeat = setInterval(() => res.write(": keepalive\n\n"), 25_000);
     let closed = false;
+    const maxMs = conversationStreamMaxMs();
+    const rotateTimer = maxMs === null ? null : setTimeout(() => {
+      res.write(`event: rotate\ndata: {}\n\n`);
+      res.end();
+    }, maxMs);
     const close = () => {
       if (closed) return;
       closed = true;
       clearInterval(heartbeat);
+      if (rotateTimer) clearTimeout(rotateTimer);
       unsubscribe();
     };
     req.on("close", close);

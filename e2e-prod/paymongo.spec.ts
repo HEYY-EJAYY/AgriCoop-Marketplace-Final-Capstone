@@ -31,7 +31,8 @@ async function signIn(page: Page, role: string) {
   await page.getByLabel("Email", { exact: true }).fill(env(`E2E_${role}_EMAIL`));
   await page.locator("#auth-password").fill(env(`E2E_${role}_PASSWORD`));
   await page.getByRole("button", { name: /^Sign in$/ }).click();
-  await page.waitForURL(u => !u.pathname.startsWith("/auth"), { timeout: 90_000 });
+  // On a failed sign-in, wipe the typed password first: Playwright's error-context page snapshot records field values.
+  await page.waitForURL(u => !u.pathname.startsWith("/auth"), { timeout: 90_000 }).catch(async error => { await page.locator("#auth-password").fill("").catch(() => {}); throw error; });
   await page.waitForLoadState("networkidle").catch(() => {});
   const dlg = page.getByRole("alertdialog");
   if (await dlg.isVisible().catch(() => false)) {

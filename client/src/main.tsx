@@ -1,4 +1,5 @@
-import { config as configureZod } from "zod";
+// Import from core only: the full zod API is not needed before a lazy page loads it.
+import { config as configureZod } from "zod/v4/core";
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from "@shared/const";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

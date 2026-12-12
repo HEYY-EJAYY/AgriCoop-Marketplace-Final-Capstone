@@ -80,7 +80,8 @@ async function openRole(browser: Browser, role: Role) {
   await page.getByLabel("Email", { exact: true }).fill(creds[role].email);
   await page.locator("#auth-password").fill(creds[role].password);
   await page.getByRole("button", { name: /^Sign in$/ }).click();
-  await page.waitForURL(u => !u.pathname.startsWith("/auth"), { timeout: 90_000 });
+  // On a failed sign-in, wipe the typed password first: Playwright's error-context page snapshot records field values.
+  await page.waitForURL(u => !u.pathname.startsWith("/auth"), { timeout: 90_000 }).catch(async error => { await page.locator("#auth-password").fill("").catch(() => {}); throw error; });
   await settle(page, 1500);
   ctx[role] = { context, page };
   return page;

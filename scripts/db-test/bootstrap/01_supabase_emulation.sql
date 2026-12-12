@@ -60,3 +60,12 @@ CREATE TABLE IF NOT EXISTS storage.objects (
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON TABLE storage.buckets TO anon, authenticated, service_role;
 GRANT ALL ON TABLE storage.objects TO anon, authenticated, service_role;
+
+-- Supabase creates this (empty) publication in every project; the realtime
+-- migrations add tables to it only when it exists.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    CREATE PUBLICATION supabase_realtime;
+  END IF;
+END $$;
