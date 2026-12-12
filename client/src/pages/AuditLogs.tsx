@@ -57,7 +57,7 @@ export default function AuditLogs() {
       ) : query.isLoading ? (
         <Loader2 className="mx-auto my-12 animate-spin text-[#5d8a5e]" aria-label="Loading audit logs" />
       ) : query.data?.items.length ? (
-        <div className="agri-card overflow-x-auto">
+        <div className="agri-card overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1f5a3c]" tabIndex={0} role="region" aria-label="Audit log entries (scroll sideways on small screens)">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-[#f1f6ee] text-xs uppercase tracking-wide text-[#5a6d5f]">
               <tr>

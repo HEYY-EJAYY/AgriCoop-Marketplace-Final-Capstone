@@ -35,7 +35,7 @@ export function OptionTileGroup({
   return (
     <fieldset className={className ?? "min-w-0"}>
       {legend && (
-        <legend className="text-xs font-extrabold uppercase tracking-wide text-[#638947]">{legend}</legend>
+        <legend className="text-xs font-extrabold uppercase tracking-wide text-[#4a6d34]">{legend}</legend>
       )}
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2.5">
         {options.map(option => {

@@ -114,7 +114,7 @@ function Donut({ data, height = 180 }: { data: { name: string; value: number }[]
         <Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={70} paddingAngle={2} rootTabIndex={-1}>
           {data.map((entry, i) => <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
         </Pie>
-        <Tooltip formatter={(v: number, name: string) => [`${v}`, name]} />
+        <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} formatter={(v: number, name: string) => [`${v}`, name]} />
       </PieChart>
     </ResponsiveContainer>
     </div>
@@ -256,7 +256,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={d => d.slice(5)} minTickGap={24} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} />
               <Area type="monotone" dataKey="value" stroke={AGRI.primary} fill={AGRI.primary} fillOpacity={0.15} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
@@ -267,7 +267,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={d => d.slice(5)} minTickGap={24} />
               <YAxis tick={{ fontSize: 10 }} tickFormatter={v => `₱${Math.round(v / 100)}`} width={54} />
-              <Tooltip formatter={(v: number) => [peso(v), "Sales"]} />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} formatter={(v: number) => [peso(v), "Sales"]} />
               <Area type="monotone" dataKey="value" stroke={AGRI.accent} fill={AGRI.accent} fillOpacity={0.18} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
@@ -278,7 +278,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={d => d.slice(5)} minTickGap={24} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} />
               <Line type="monotone" dataKey="value" stroke={AGRI.secondary} strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -289,7 +289,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={d => d.slice(5)} minTickGap={24} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} />
               <Bar dataKey="value" fill={isPlatformAdmin ? AGRI.secondary : AGRI.primary} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -300,7 +300,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={d => d.slice(5)} minTickGap={24} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} />
               <Bar dataKey="value" fill={AGRI.accent} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -311,7 +311,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={d => d.slice(5)} minTickGap={24} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} />
               <Bar dataKey="value" fill={AGRI.secondary} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -342,7 +342,7 @@ export function DashboardAnalytics({ overview, isPlatformAdmin, healthOk }: {
               <CartesianGrid stroke={AGRI.grid} horizontal={false} />
               <XAxis type="number" tick={{ fontSize: 10 }} />
               <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 10 }} />
-              <Tooltip formatter={(v: number, name: string) => [name === "sales" ? peso(v) : v, name === "sales" ? "Sales" : "Orders"]} />
+              <Tooltip allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ maxWidth: "calc(100vw - 2rem)", whiteSpace: "normal" }} formatter={(v: number, name: string) => [name === "sales" ? peso(v) : v, name === "sales" ? "Sales" : "Orders"]} />
               <Bar dataKey="orders" fill={AGRI.primary} radius={[0, 4, 4, 0]} name="orders" />
               <Bar dataKey="sales" fill={AGRI.accent} radius={[0, 4, 4, 0]} name="sales" />
             </BarChart>

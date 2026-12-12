@@ -1,59 +1,71 @@
 # AgriCoop Marketplace
 
-Cooperative-centered agricultural marketplace for Buyers, Sellers, Admins (coop officers), and SuperAdmins.
+AgriCoop is a cooperative-centred farm marketplace. Farmers (sellers) list produce through their cooperative, buyers order it for pickup or delivery and pay in cash, by QR receipt or (optionally) online through PayMongo QR Ph, and cooperative officers approve listings, orders and payments. A System Admin runs the platform. Pages update live.
+
+| | |
+| --- | --- |
+| Live site | https://agricoop-marketplace-final-capstone.vercel.app |
+| Health | https://agricoop-marketplace-final-capstone.vercel.app/api/health |
+| Code | https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone (`main` = production, auto-deploys) |
+| Start here | [`docs/HANDOVER.md`](docs/HANDOVER.md) |
+| Final report | [`FINAL-REPORT-2.md`](FINAL-REPORT-2.md) |
 
 ## Stack
 
-- React 19 + Vite 7 + Wouter + Tailwind 4
-- Express 4 + tRPC 11 (Vercel serverless adapter in `api/index.ts`, `maxDuration` 30s)
-- Drizzle ORM 0.44 + **PostgreSQL** (`drizzle/pg-schema.ts`, schema `agricoop_app`)
-- Supabase Auth, Storage; Vitest; pnpm
+- **Web:** React 19, Vite 7, Wouter, Tailwind CSS 4 (`client/`)
+- **API:** Express 4 + tRPC 11 as one Vercel serverless function (`api/index.ts` → `server/`)
+- **Data:** Supabase Postgres (schema `agricoop_app`, row-level security on every table), Drizzle ORM (`drizzle/pg-schema.ts`), SQL migrations in `supabase/migrations/`
+- **Platform:** Supabase Auth, Storage and Realtime; Vercel hosting, Image Optimization, Web Analytics and Speed Insights; PayMongo (optional); GitHub Actions (CI, RLS harness, secret scan, nightly backup, uptime, E2E)
 
-> MySQL-era files under `drizzle/0000–0011_*.sql` and `drizzle/schema.ts` are **LEGACY**. Do not run them against Supabase. `supabase/rls.sql` is **DEPRECATED**.
+`drizzle/schema.ts` and `drizzle/*.sql` are legacy MySQL files and are not used.
 
-## Roles
+## Quick start (local)
 
-- **Buyer:** browse approved+visible products, cart/checkout, GCash proof upload, quotations, messaging, support
-- **Seller:** products/images, association request, orders (confirm/ready), quotations, cash receipt on own ready cash orders
-- **Admin:** cooperative-scoped members, product review, payment verification, payment options, support, audit logs
-- **SuperAdmin:** platform-wide admin plus cooperatives create/update/deactivate
-
-## Local setup
-
-1. Copy `.env.example` → `.env.local` and fill **names only documented there** (never commit secrets).
-2. `corepack pnpm install`
-3. Point `DATABASE_URL` at a **local** Postgres only for `pnpm dev`. Never use production credentials for seeds or `db:push`.
-4. `corepack pnpm check` / `corepack pnpm test` / `corepack pnpm build`
-5. `corepack pnpm dev` (loads `.env.local`)
-
-### Database scripts (safety)
-
-- `pnpm db:generate` — Drizzle SQL generate only
-- `pnpm db:push` — **blocked by default** (B12). Production migrations are owner-run SQL in `supabase/migrations/` (see `docs/PRODUCTION_MIGRATION_RUNBOOK.md`)
-- Seeds require `AGRICOOP_SEED_TARGET=local` and localhost `SEED_DATABASE_URL`
-
-### Local RLS / concurrency harness
+Requirements: Node 22, pnpm 10 (`corepack enable`).
 
 ```powershell
-docker compose -f scripts/db-test/docker-compose.yml up -d
-$env:TEST_DATABASE_URL = "postgresql://agricoop_login:agricoop_test_password@127.0.0.1:45432/agricoop_test"
-node scripts/db-test/setup.mjs
-corepack pnpm test
+corepack pnpm install
+copy .env.example .env.local   # fill in values; never commit them
+corepack pnpm check            # typecheck
+corepack pnpm test             # unit and integration tests
+corepack pnpm build            # production build
+corepack pnpm dev              # http://localhost:3000
 ```
 
-Harness refuses non-localhost URLs. If Docker/`TEST_DATABASE_URL` is unavailable, DB-backed harness tests skip and are **NOT VERIFIED**.
+`.env.local` normally points at the **production** database, so never run seeds, resets or destructive tests with it. For the database security tests use a throwaway local Postgres:
 
-## Production migrations
+```powershell
+docker compose -f scripts/db-test/docker-compose.yml up -d --wait
+$env:TEST_DATABASE_URL = "postgresql://agricoop_login:agricoop_test_password@127.0.0.1:45432/agricoop_test"
+node scripts/db-test/setup.mjs
+corepack pnpm db:test:rls
+```
 
-Owner-only, in Supabase SQL Editor, after backup/PITR. Ordered files and SKIP list: [`docs/PRODUCTION_MIGRATION_RUNBOOK.md`](docs/PRODUCTION_MIGRATION_RUNBOOK.md). Policy matrix: [`docs/RLS_POLICY_MATRIX.md`](docs/RLS_POLICY_MATRIX.md).
+The harness refuses any non-localhost database. CI runs the same harness on every pull request.
 
-## Realtime note
+## Tests
 
-Conversation SSE is process-local and unsuitable as the sole mechanism on multi-instance Vercel (30s cap). UI polling is the reliable primary path; SSE is a best-effort enhancement.
+| Command | What |
+| --- | --- |
+| `pnpm test` | 110 files, 703 tests (24 database tests skip without `TEST_DATABASE_URL`) |
+| `pnpm db:test:rls` | RLS / grants / realtime-scope proofs against local Postgres (33 tests) |
+| `pnpm e2e` | Production end-to-end: every role, realtime across two users, live chat (needs `.env.e2e`); PayMongo with `E2E_PAYMONGO=1` |
+| `node scripts/qa/sweep.mjs` | Read-only production QA: axe, console errors, failed requests, overflow, cross-browser screenshots |
+| `node scripts/loadtest.mjs` | Read-only load test (50 users × 120 s) |
 
-## Docs
+## Documentation
 
-- [`docs/AgriCoop_System_Documentation.md`](docs/AgriCoop_System_Documentation.md) — canonical system documentation (architecture, roles, order lifecycle, API, security, testing)
-- [`docs/COMPLETION_INVENTORY.md`](docs/COMPLETION_INVENTORY.md) — running checklist
-- [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) — env var **names**
-- [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md) — deploy notes (update alongside Gate 2 `DEPLOYMENT.md`)
+| Document | For |
+| --- | --- |
+| [`docs/HANDOVER.md`](docs/HANDOVER.md) | Single entry point |
+| [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md), [`docs/USER_GUIDE_BUYER.md`](docs/USER_GUIDE_BUYER.md), [`docs/USER_GUIDE_SELLER.md`](docs/USER_GUIDE_SELLER.md) | How each role uses the site (PDFs in `docs/pdf/`) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/REALTIME.md`](docs/REALTIME.md), [`docs/PAYMONGO.md`](docs/PAYMONGO.md), [`docs/DATABASE.md`](docs/DATABASE.md) | How it works |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md), [`docs/RESTORE.md`](docs/RESTORE.md), [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) | Running it |
+| [`docs/COSTS_AND_LIMITS.md`](docs/COSTS_AND_LIMITS.md), [`docs/OWNERSHIP_TRANSFER.md`](docs/OWNERSHIP_TRANSFER.md), [`docs/CREDENTIALS_SHEET.md`](docs/CREDENTIALS_SHEET.md), [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) | Handing it over |
+| [`docs/FEATURE_MATRIX.md`](docs/FEATURE_MATRIX.md), [`docs/MANUSCRIPT_CHANGES.md`](docs/MANUSCRIPT_CHANGES.md), [`MANUSCRIPT_COMPLIANCE.md`](MANUSCRIPT_COMPLIANCE.md) | Thesis alignment |
+
+Older reports are kept in `docs/archive/` for history only.
+
+## License
+
+MIT (see `LICENSE`).
