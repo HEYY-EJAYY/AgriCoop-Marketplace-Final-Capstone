@@ -12,7 +12,7 @@ Everything below links to evidence a reviewer can open: PRs, CI runs, files in t
 | **1.1 Feature matrix** | Done | [`docs/FEATURE_MATRIX.md`](docs/FEATURE_MATRIX.md) |
 | **1.2–1.3 Walk every route/role, fix** | Done through the automated production sweep (every route × every role, 1280 and 375 px) plus the role and realtime E2E suites. Found and fixed: DB pool timeouts, colour contrast (3 places), unfocusable scroll table, tooltip overflow, missing Terms page, draft privacy banner, outdated footer text. Each fix has a test. | [PR 17](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/pull/17), [PR 18](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/pull/18), `scripts/qa/sweep.mjs`, `docs/qa/sweep-summary.json` |
 | **2.1 Realtime setup** | Done. Publication = exactly the 16 tables the client subscribes to (users excluded); 4 missing tables added by migration `20261216000000` (backup run first, migration + history row in one transaction). RLS scoping proven in the harness. Reconnect + reconcile on every SUBSCRIBED; 30 s polling fallback. | [PR 15](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/pull/15), backup run [48949552704](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/runs/48949552704), `client/src/lib/realtimeTables.test.ts`, harness test "scopes every published table to the subscriber" |
-| **2.2 Live indicator** | Done (Live / Connecting… / Reconnecting… / Offline, fixed width) | `RealtimeStatusIndicator` in `client/src/lib/useRealtimeInvalidation.tsx` |
+| **2.2 Connection status** | Done, revised 13 Dec at the owner's request: the header **Live** badge was removed (it crowded the header). Realtime is unchanged; after 30 s without a connection a non-blocking "Connection lost — retrying…" toast appears at the bottom and clears on reconnect. | `client/src/lib/useRealtimeInvalidation.tsx`, `client/src/lib/realtimeTables.test.ts` |
 | **2.3 Realtime E2E on production** | Done: 7/7 tests, 12/12 cases within 5 s | `e2e-prod/realtime.spec.ts`, `docs/qa/realtime-summary.json`, section 2 |
 | **2.4 Chat SSE through Vercel** | Done. Stream ends itself with `event: rotate` at 25 s (before the 30 s cap); client reconnects; Realtime + 5 s polling carry messages across instances. | `server/_core/conversationStream.ts` + test |
 | **2.5 Realtime doc** | Done | [`docs/REALTIME.md`](docs/REALTIME.md) |
@@ -117,7 +117,7 @@ Use two different browsers (or one normal + one private window) for the realtime
 
 1. Open https://agricoop-marketplace-final-capstone.vercel.app/api/health → `{"status":"ok","database":"available"}`.
 2. **Guest:** open `/`, `/marketplace`, a product (e.g. `/products/65`), `/about`, `/privacy`, `/terms`, `/support`, `/no-such-page` (friendly 404). Footer shows Privacy · Terms · About · Contact & support. No horizontal scroll on a phone.
-3. **Buyer** (window A) and **Seller** (window B), both signed in. Each header shows a green **Live** dot next to the bell.
+3. **Buyer** (window A) and **Seller** (window B), both signed in. The header has no connection badge.
 4. A: add a product to the basket → Checkout → Pickup + Cash on Pickup → Place order. B (Seller Center) shows "Order #N" within ~5 s without reloading.
 5. Sign in as **Officer** in window B (or a third window): Dashboard → Orders shows the order live → **Approve order**.
 6. Seller: **Mark ready**. Buyer's order page (`/orders/N`) changes to Ready and the bell count increases, live.
@@ -125,7 +125,7 @@ Use two different browsers (or one normal + one private window) for the realtime
 8. Buyer: "Message about this order" → send a message; Seller sees it in Messages live; reply; Buyer sees it live.
 9. Buyer: on a product, **Request quotation**; Seller sees it live → responds with a price; Buyer's dashboard shows "Accept quote" live → accept → **Place order at quoted price** (double-click: still one order, shows "Ordered (#N)").
 10. Seller: **Add harvest** (submit for review); Officer's Products queue shows it live → Approve; a guest sees it on `/marketplace` after a refresh (allow up to ~2.5 min for the public cache).
-11. Turn off Wi-Fi in one window: indicator turns **Offline**, back on → **Reconnecting…** → **Live**, and the page catches up.
+11. Turn off Wi-Fi in one window for more than 30 s: a "Connection lost — retrying…" notice appears at the bottom; turn it back on and the notice disappears and the page catches up.
 12. **SuperAdmin:** Dashboard (Users, Cooperatives, Settings: Pay Online (instant) is **off**), System → Payment options, Audit Logs, Reports (CSV export).
 13. Clean up what you created: Officer cancels your test order (refund first if paid), Buyer archives the quotation, Seller deletes the test listing.
 14. Optional: GitHub → Actions → **E2E (production, every role)** → Run workflow → expect green.

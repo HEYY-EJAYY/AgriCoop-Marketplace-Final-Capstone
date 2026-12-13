@@ -61,3 +61,14 @@ export function nextRealtimeStatus(channelStatus: string, online: boolean, previ
 export function shouldPollFallback(status: RealtimeStatus, visible: boolean): boolean {
   return visible && status !== "live" && status !== "idle";
 }
+
+/** The connection-lost toast appears only after the socket has been down this long. */
+export const CONNECTION_LOST_TOAST_DELAY_MS = 30_000;
+export const CONNECTION_LOST_TOAST_ID = "realtime-connection-lost";
+/** A separate bottom-centre toaster (App.tsx), so the toast never covers header buttons. */
+export const CONNECTION_TOASTER_ID = "connection";
+
+/** True while signed in and the socket is not delivering events. */
+export function isConnectionLost(status: RealtimeStatus): boolean {
+  return status === "reconnecting" || status === "offline";
+}

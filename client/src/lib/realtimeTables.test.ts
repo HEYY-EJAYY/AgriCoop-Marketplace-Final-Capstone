@@ -72,3 +72,26 @@ describe("realtime status", () => {
     expect(shouldPollFallback("reconnecting", false)).toBe(false);
   });
 });
+
+describe("connection-lost notice (no header badge)", () => {
+  it("counts only reconnecting/offline as lost, and waits 30 s", async () => {
+    const { isConnectionLost, CONNECTION_LOST_TOAST_DELAY_MS } = await import("./realtimeTables");
+    expect(isConnectionLost("reconnecting")).toBe(true);
+    expect(isConnectionLost("offline")).toBe(true);
+    expect(isConnectionLost("live")).toBe(false);
+    expect(isConnectionLost("connecting")).toBe(false);
+    expect(isConnectionLost("idle")).toBe(false);
+    expect(CONNECTION_LOST_TOAST_DELAY_MS).toBe(30_000);
+  });
+
+  it("has no realtime badge in the header and uses its own bottom toaster", async () => {
+    const { readFileSync } = await import("node:fs");
+    const shell = readFileSync("client/src/components/AgriShell.tsx", "utf8");
+    const realtime = readFileSync("client/src/lib/useRealtimeInvalidation.tsx", "utf8");
+    const app = readFileSync("client/src/App.tsx", "utf8");
+    expect(shell).not.toMatch(/RealtimeStatusIndicator|realtime-status/);
+    expect(realtime).not.toMatch(/RealtimeStatusIndicator|data-testid="realtime-status"/);
+    expect(realtime).toContain("Connection lost — retrying…");
+    expect(app).toMatch(/<Toaster id="connection" position="bottom-center"/);
+  });
+});

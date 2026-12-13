@@ -30,5 +30,5 @@ to arrange pickup or delivery details. You don't see buyers' email addresses; us
 
 ## Live updates
 
-Pages update on their own: new orders, status changes, payments, messages and the notification count appear within a few seconds without reloading. The small indicator next to the bell shows **Live** (green) when this is working. **Reconnecting…** (amber) means the connection dropped (for example on weak mobile data); the page then refreshes itself every 30 seconds until it is back. **Offline** (red) means your device has no internet.
+Pages update on their own: new orders, status changes, payments, messages and the notification count appear within a few seconds without reloading. If your connection drops (for example on weak mobile data), the page keeps refreshing itself every 30 seconds, and after 30 seconds a small **"Connection lost — retrying…"** notice appears at the bottom of the screen. It disappears by itself once you are back online.
 
