@@ -20,5 +20,5 @@ Honest list as of 13 December 2026. Each item says what it means for users and w
 8. **Legal text not lawyer-reviewed.** The Privacy notice and Terms of use were written by the project team against RA 10173; have them reviewed before commercial launch.
 9. **Load capacity.** Tested at 50 concurrent users for 2 minutes: 0% errors, p95 under 0.9 s. Not tested beyond that on the free plans.
 10. **Storage files are not in the nightly backup.** Photos, receipts and IDs stay in Supabase Storage; download buckets manually if an offline copy is needed.
-11. **Test records remain in production.** Cancelled and refunded `E2E TEST …` orders and archived quotations from automated runs are kept on purpose: they are part of the audit trail (order events, payment events) and are hidden from active lists. Demo accounts (`@agricoop.demo`) can be removed with `node scripts/demo/demo-data.mjs --remove --yes`.
+11. **Test records remain in production.** Cancelled and refunded `E2E TEST …` orders and archived quotations from automated runs are kept on purpose: they are part of the audit trail (order events, payment events) and are hidden from active lists.
 12. **Dashboard code size.** `client/src/pages/Dashboard.tsx` holds four role workspaces in one large file; it works but is harder to change.

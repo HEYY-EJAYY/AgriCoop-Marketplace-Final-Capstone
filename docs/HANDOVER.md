@@ -38,7 +38,7 @@ PDF copies of the guides and key documents are in `docs/pdf/`. Old reports are i
 
 ## Accounts
 
-One working account per role exists on production (System Admin ×2, Cooperative Officer, Buyer, Seller) plus demo accounts ending in `@agricoop.demo`. Emails and passwords are not in the repository: fill in [`CREDENTIALS_SHEET.md`](CREDENTIALS_SHEET.md) by hand. The E2E tests read the role accounts from `.env.e2e` locally and from the `E2E_*` GitHub secrets.
+Production has exactly five accounts: two System Admins, one Cooperative Officer, one Seller and one Buyer (emails in `CREDENTIALS_SHEET.md`). Passwords are never in the repository: fill them in on [`CREDENTIALS_SHEET.md`](CREDENTIALS_SHEET.md) by hand. The E2E tests read the role accounts from `.env.e2e` locally and from the `E2E_*` GitHub secrets.
 
 ## Ground rules for changes
 

@@ -1,0 +1,246 @@
+{
+  "label": "E2E TEST 2026-12-13T0756Z",
+  "passed": 35,
+  "failed": 0,
+  "results": [
+    {
+      "role": "buyer",
+      "check": "consent already stored (no prompt shown)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "seller",
+      "check": "consent already stored (no prompt shown)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "officer",
+      "check": "consent already stored (no prompt shown)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "superadmin",
+      "check": "consent already stored (no prompt shown)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "all",
+      "check": "password rule: 'password' is rejected with the plain rule",
+      "ok": true,
+      "detail": "Include at least one letter and one number in your password."
+    },
+    {
+      "role": "all",
+      "check": "plain error for invalid input (no codes, no stack)",
+      "ok": true,
+      "detail": "Some details are missing or not valid. Please check the form and try again."
+    },
+    {
+      "role": "buyer",
+      "check": "profile password field requires 8+ characters",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "page loads: /marketplace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "product page opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "add to cart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "checkout created exactly one order",
+      "ok": true,
+      "detail": "new: 106"
+    },
+    {
+      "role": "buyer",
+      "check": "page loads: /activity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "My Orders lists the new order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "officer",
+      "check": "approves the order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "seller",
+      "check": "sees the new order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "seller",
+      "check": "status updated to ready",
+      "ok": true,
+      "detail": "ready"
+    },
+    {
+      "role": "officer",
+      "check": "cash received recorded (payment paid)",
+      "ok": true,
+      "detail": "paid"
+    },
+    {
+      "role": "officer",
+      "check": "audit log lists the order's actions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "officer",
+      "check": "Category is a dropdown with 'Add new category…'",
+      "ok": true,
+      "detail": "19 options"
+    },
+    {
+      "role": "buyer",
+      "check": "requests a quotation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "seller",
+      "check": "responds with a price",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "double-click created exactly one order from the quotation",
+      "ok": true,
+      "detail": "order 107"
+    },
+    {
+      "role": "buyer",
+      "check": "dashboard shows 'Ordered (#N)' and hides the place-order button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "superadmin",
+      "check": "page loads: /dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "superadmin",
+      "check": "page loads: /dashboard?section=users",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "superadmin",
+      "check": "page loads: /dashboard?section=settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "superadmin",
+      "check": "page loads: /admin/audit-logs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "superadmin",
+      "check": "page loads: /reports",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "officer",
+      "check": "cleanup: payment for order #106 refunded in full",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "officer",
+      "check": "cleanup: order #106 cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "officer",
+      "check": "cleanup: order #107 cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "cleanup: quotation #28 archived",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "cleanup: cart item 68 restored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "buyer",
+      "check": "cleanup: cart item 65 restored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "role": "all",
+      "check": "CSP violations while signed in: 0",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "csp": [],
+  "created": {
+    "label": "E2E TEST 2026-12-13T0756Z",
+    "productId": 69,
+    "savedCart": [
+      {
+        "productId": 68,
+        "quantity": 5
+      },
+      {
+        "productId": 65,
+        "quantity": 20
+      }
+    ],
+    "cartOrderId": 106,
+    "quotationId": 28,
+    "quotedOrderId": 107,
+    "refunds": [
+      {
+        "orderId": 106,
+        "paymentId": 102,
+        "refundId": "867e7234-1390-4192-9321-afe9f11cc838"
+      }
+    ],
+    "cleanedLeftovers": [
+      "E2E TEST 2026-12-13T0753Z"
+    ],
+    "cleanedUp": true
+  }
+}
