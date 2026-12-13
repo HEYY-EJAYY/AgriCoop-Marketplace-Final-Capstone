@@ -41,7 +41,7 @@ Test locations: unit/integration tests are in `server/*.test.ts` and `client/**/
 | Request a quotation, accept/decline, order at quoted price once | Ch. 1.3 obj. 4 | `quotations.*` | U `quotationWorkflow`, `quotationSingleOrder`, `quotationArchive`; E roles test 5, realtime case 4 |
 | Messages with sellers (per order or product) | Table 3-5 | `pages/Messages.tsx`, `conversations.*` | U `inboxAccess`, `messageInputTrim`; R realtime scope test; E realtime case 3 |
 | Notifications bell, live badge | — | `NotificationBell` in `components/AgriShell.tsx` | U `NotificationQueryError`, `usePendingCounts`; E realtime case 2 (badge) |
-| Live updates indicator and fallback | New (realtime) | `lib/useRealtimeInvalidation.tsx`, `lib/realtimeTables.ts` | U `realtimeTables`, `staffFocusRefresh`; R realtime scope test; E `realtime.spec` |
+| Live updates, 30 s fallback, connection-lost notice | New (realtime) | `lib/useRealtimeInvalidation.tsx`, `lib/realtimeTables.ts` | U `realtimeTables`, `staffFocusRefresh`; R realtime scope test; E `realtime.spec` |
 | Support tickets and support chat | Fig. 4-9 | `pages/Support.tsx`, `supportTickets.*`, `server/_core/conversationStream.ts` | U `supportTickets`, `conversationStream`; R ticket owner reply test |
 | Profile, photo, password, identity verification | Ch. 1.5 account approval | `pages/Profile.tsx`, `account.*` | U `profileImageUpload`, `accountVerification`, `profileVerificationWorkflow`; E roles test 2 |
 | Report a cooperative QR code | — | `qrIssueReports` | U `adminPaymentOptions`; L `coop-transparency-qr` |

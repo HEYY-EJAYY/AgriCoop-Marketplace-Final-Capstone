@@ -64,11 +64,12 @@ async function signIn(browser: Browser, role: Role) {
   return page;
 }
 
-/** Opens `path` and waits until the live-updates indicator says Live (socket subscribed). */
+/** Opens `path` and waits until the realtime socket is subscribed. */
 async function openLive(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState("networkidle").catch(() => {});
-  await page.locator('[data-testid="realtime-status"][data-status="live"]').first().waitFor({ timeout: 30_000 });
+  // The socket state is mirrored on <html data-realtime-status> (there is no visible badge).
+  await page.waitForFunction(() => document.documentElement.dataset.realtimeStatus === "live", undefined, { timeout: 30_000 });
   // Let the reconcile-on-subscribe refetch settle so it can't be mistaken for a live update.
   await page.waitForTimeout(1500);
 }
@@ -167,7 +168,9 @@ test("1. everyone signs in and goes Live", async ({ browser }) => {
   const guestContext = await browser.newContext();
   ctx.guest = { context: guestContext, page: await guestContext.newPage() };
   await openLive(ctx.buyer!.page, "/dashboard");
-  await expect(ctx.buyer!.page.getByTestId("realtime-status").first()).toHaveAttribute("data-status", "live");
+  await expect(ctx.buyer!.page.locator("html")).toHaveAttribute("data-realtime-status", "live");
+  // No realtime badge in the header any more.
+  await expect(ctx.buyer!.page.getByTestId("realtime-status")).toHaveCount(0);
 });
 
 test("2. order: placed → seller + officer; ready → buyer; cash recorded → buyer Paid; badge", async () => {

@@ -84,6 +84,8 @@ function App() {
           <RealtimeInvalidator/>
           <RouteTitle/>
           <Toaster richColors position="top-right" closeButton toastOptions={{ closeButtonAriaLabel: "Dismiss notification" }}/>
+          {/* Connection-lost notice only: bottom centre, above the mobile bottom bar, never over header buttons. */}
+          <Toaster id="connection" position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}/>
           <Router/>
           <PrivacyConsentPrompt/>
           <VercelInsights/>

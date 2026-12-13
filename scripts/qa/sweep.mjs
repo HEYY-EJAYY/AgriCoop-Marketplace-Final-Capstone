@@ -67,6 +67,36 @@ async function settle(page) {
 // hidden absolutely positioned layers, e.g. an invisible chart tooltip, which do not cause scrolling.)
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+// Header layout: visible controls must not overlap each other, stay inside the viewport, and text
+// must not be clipped (except where an ellipsis is the intended design, e.g. the profile name).
+const headerProblems = page => page.evaluate(() => {
+  const header = document.querySelector("header");
+  if (!header) return ["no header"];
+  const W = document.documentElement.clientWidth;
+  const items = Array.from(header.querySelectorAll("a, button, [role=status], input")).filter(el => {
+    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none";
+  });
+  const label = el => (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().replace(/\s+/g, " ").slice(0, 30);
+  const out = [];
+  for (const el of items) {
+    const r = el.getBoundingClientRect();
+    if (r.left < -1 || r.right > W + 1) out.push(`outside viewport: ${label(el)}`);
+  }
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = items[i], b = items[j];
+    if (a.contains(b) || b.contains(a)) continue;
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    const ox = Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left), oy = Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top);
+    if (ox > 2 && oy > 2) out.push(`overlap: ${label(a)} / ${label(b)}`);
+  }
+  for (const el of header.querySelectorAll("*")) {
+    const cs = getComputedStyle(el);
+    if (el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.clientWidth > 0 && el.children.length === 0) out.push(`clipped text: ${label(el)}`);
+  }
+  return out;
+});
+
 async function blur(page) {
   await page.evaluate(() => {
     const re = /@|(\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}|\b(street|st\.|brgy|barangay|purok|road)\b/i;
@@ -131,11 +161,15 @@ if (!process.argv.includes("--skip-xbrowser")) {
         // Charts size themselves after a resize observer tick; measure once more after they settle.
         await page.waitForTimeout(1500);
         const ov = await overflow(page);
+        const header = await headerProblems(page);
         await blur(page);
         const shot = `${OUT}/screens/${name}-${role}-${width}.png`;
         await page.screenshot({ path: shot });
-        results.xbrowser.push({ browser: name, role, page: KEY_PAGE[role], width, overflowPx: ov, screenshot: shot });
-        console.log(`${ov > 1 ? "ISSUE" : "ok   "} ${name.padEnd(8)} ${role.padEnd(10)} ${width}${ov > 1 ? ` overflow ${ov}px` : ""}`);
+        // Header-only crop for quick review.
+        await page.screenshot({ path: `${OUT}/screens/header-${name}-${role}-${width}.png`, clip: { x: 0, y: 0, width, height: Math.min(140, (await page.locator("header").first().boundingBox().catch(() => null))?.height ?? 90) } }).catch(() => {});
+        results.xbrowser.push({ browser: name, role, page: KEY_PAGE[role], width, overflowPx: ov, header, screenshot: shot });
+        const bad = ov > 1 || header.length;
+        console.log(`${bad ? "ISSUE" : "ok   "} ${name.padEnd(8)} ${role.padEnd(10)} ${width}${ov > 1 ? ` overflow ${ov}px` : ""}${header.length ? " header: " + header.join("; ") : ""}`);
       }
       await context.close();
     }
@@ -154,6 +188,7 @@ results.summary = {
   errorBoundaries: pages.filter(p => p.errorBoundary).length,
   xbrowserChecks: results.xbrowser.length,
   xbrowserOverflow: results.xbrowser.filter(x => x.overflowPx > 1).length,
+  headerProblems: results.xbrowser.filter(x => x.header?.length).length,
 };
 writeFileSync(`${OUT}/sweep-summary.json`, JSON.stringify(results, null, 2));
 console.log(JSON.stringify(results.summary));

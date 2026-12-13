@@ -1,12 +1,17 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
 import { staffFocusRefreshPaths } from "@/lib/staffFocusRefresh";
 import {
   POLLED_ONLY_QUERIES,
+  CONNECTION_LOST_TOAST_DELAY_MS,
+  CONNECTION_LOST_TOAST_ID,
+  CONNECTION_TOASTER_ID,
   REALTIME_FALLBACK_POLL_MS,
   REALTIME_TABLE_QUERIES,
+  isConnectionLost,
   nextRealtimeStatus,
   shouldPollFallback,
   type RealtimeStatus,
@@ -23,15 +28,42 @@ import {
  *    missed while disconnected are recovered.
  *  - While the channel is not live (connecting, reconnecting, offline) a
  *    polling fallback invalidates every query each 30 s.
- *  - The current state is exposed to the "Live" indicator in the app shell.
+ *  - No badge in the header. If the socket stays down for more than 30 s, a
+ *    small non-blocking toast ("Connection lost — retrying…") appears at the
+ *    bottom and disappears as soon as the connection is back.
+ *  - The state is also mirrored on <html data-realtime-status> for tests.
  */
 
 let currentStatus: RealtimeStatus = "idle";
 const statusListeners = new Set<() => void>();
 
+let lostTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Shows the connection-lost toast only after 30 s without a live socket; clears it on reconnect. */
+function updateConnectionToast(status: RealtimeStatus) {
+  if (isConnectionLost(status)) {
+    if (lostTimer === null) {
+      lostTimer = setTimeout(() => {
+        lostTimer = null;
+        if (isConnectionLost(currentStatus)) {
+          toast("Connection lost — retrying…", { id: CONNECTION_LOST_TOAST_ID, toasterId: CONNECTION_TOASTER_ID, duration: Infinity, dismissible: false });
+        }
+      }, CONNECTION_LOST_TOAST_DELAY_MS);
+    }
+    return;
+  }
+  if (lostTimer !== null) {
+    clearTimeout(lostTimer);
+    lostTimer = null;
+  }
+  toast.dismiss(CONNECTION_LOST_TOAST_ID);
+}
+
 function setRealtimeStatus(next: RealtimeStatus) {
   if (next === currentStatus) return;
   currentStatus = next;
+  if (typeof document !== "undefined") document.documentElement.dataset.realtimeStatus = next;
+  updateConnectionToast(next);
   statusListeners.forEach(listener => listener());
 }
 
@@ -121,36 +153,4 @@ export function RealtimeInvalidator() {
   }, [isAuthenticated, userId, role]);
 
   return null;
-}
-
-const STATUS_LABEL: Record<Exclude<RealtimeStatus, "idle">, string> = {
-  live: "Live",
-  connecting: "Connecting…",
-  reconnecting: "Reconnecting…",
-  offline: "Offline",
-};
-
-/**
- * Small live-updates indicator for the app shell. Fixed width (the dot is
- * always there; the label only shows from sm up inside a fixed box), so
- * switching states never shifts the header layout.
- */
-export function RealtimeStatusIndicator() {
-  const status = useRealtimeStatus();
-  if (status === "idle") return null;
-  const label = STATUS_LABEL[status];
-  const dot = status === "live" ? "bg-[#3f8a50]" : status === "offline" ? "bg-[#a34838]" : "animate-pulse bg-[#c48a1c]";
-  return (
-    <span
-      className="inline-flex h-8 w-4 shrink-0 items-center justify-center gap-1.5 text-xs font-semibold text-[#4c5f52] xl:w-[7.25rem] xl:justify-start"
-      role="status"
-      aria-live="polite"
-      title={status === "live" ? "Live updates are on" : `Live updates: ${label}`}
-      data-testid="realtime-status"
-      data-status={status}
-    >
-      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
-      <span className="sr-only xl:not-sr-only">{label}</span>
-    </span>
-  );
 }

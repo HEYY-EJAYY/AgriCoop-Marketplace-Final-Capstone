@@ -48,7 +48,7 @@ flowchart LR
 
 ## Realtime
 
-Supabase Realtime pushes "table changed" events (RLS-filtered per subscriber); the client invalidates the matching tRPC queries and refetches. There is a 30 s polling fallback and a Live/Reconnecting indicator. Details: [`docs/REALTIME.md`](REALTIME.md).
+Supabase Realtime pushes "table changed" events (RLS-filtered per subscriber); the client invalidates the matching tRPC queries and refetches. There is a 30 s polling fallback, and a small "Connection lost — retrying…" notice if the connection stays down for more than 30 s. Details: [`docs/REALTIME.md`](REALTIME.md).
 
 ## Payments
 
@@ -74,7 +74,7 @@ Refunds are recorded by officers (amount, reference, status); no money is moved 
 | Path | What |
 | --- | --- |
 | `client/src/pages/` | One file per route (`Dashboard.tsx` holds the four role workspaces) |
-| `client/src/components/AgriShell.tsx` | Header, navigation, notification bell, live indicator |
+| `client/src/components/AgriShell.tsx` | Header, navigation, notification bell |
 | `client/src/lib/` | tRPC client, auth session, realtime, images, helpers |
 | `server/routers.ts`, `server/part2Routers.ts` | All tRPC procedures |
 | `server/_core/` | Express app, context, product page, SSE stream, PayMongo webhook route |
