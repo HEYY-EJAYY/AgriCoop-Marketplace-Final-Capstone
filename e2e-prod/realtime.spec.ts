@@ -21,7 +21,7 @@ const missing = ROLES.flatMap(r => [!creds(r).email && `E2E_${r.toUpperCase()}_E
 const STAMP = new Date().toISOString().replace(/[:.]/g, "").slice(0, 15) + "Z";
 const LABEL = `E2E TEST ${STAMP} RT`;
 const OUT = "e2e-results";
-const BUDGET_MS = 5_000;
+const BUDGET_MS = Number(process.env.E2E_RT_BUDGET_MS || 5_000);
 mkdirSync(OUT, { recursive: true });
 
 const cases: Array<{ case: string; ok: boolean; latencyMs: number | null; detail?: string }> = [];

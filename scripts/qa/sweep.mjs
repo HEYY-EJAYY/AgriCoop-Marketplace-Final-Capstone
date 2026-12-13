@@ -92,7 +92,8 @@ const headerProblems = page => page.evaluate(() => {
   }
   for (const el of header.querySelectorAll("*")) {
     const cs = getComputedStyle(el);
-    if (el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.clientWidth > 0 && el.children.length === 0) out.push(`clipped text: ${label(el)}`);
+    const srOnly = el.clientWidth <= 1 || el.clientHeight <= 1 || cs.clip !== "auto" || cs.clipPath !== "none";
+    if (!srOnly && el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.clientWidth > 0 && el.children.length === 0) out.push(`clipped text: ${label(el)}`);
   }
   return out;
 });
