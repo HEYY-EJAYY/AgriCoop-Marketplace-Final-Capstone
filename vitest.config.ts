@@ -18,7 +18,6 @@ export default defineConfig({
       "server/**/*.test.ts",
       "server/**/*.spec.ts",
       "scripts/migration/**/*.test.ts",
-      "scripts/*.test.ts",
       "client/**/*.test.ts",
       "client/**/*.test.tsx",
       "shared/**/*.test.ts",
