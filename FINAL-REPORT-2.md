@@ -16,19 +16,19 @@ Everything below links to evidence a reviewer can open: PRs, CI runs, files in t
 | **2.3 Realtime E2E on production** | Done: 7/7 tests, 12/12 cases within 5 s | `e2e-prod/realtime.spec.ts`, `docs/qa/realtime-summary.json`, section 2 |
 | **2.4 Chat SSE through Vercel** | Done. Stream ends itself with `event: rotate` at 25 s (before the 30 s cap); client reconnects; Realtime + 5 s polling carry messages across instances. | `server/_core/conversationStream.ts` + test |
 | **2.5 Realtime doc** | Done | [`docs/REALTIME.md`](docs/REALTIME.md) |
-| **3.1 Staging** | **Partly.** Previews are now cut off from production (production Supabase URL/key removed from the Preview environment; previews never had DB or service keys). Creating and wiring `agricoop-staging` needs a Supabase and Vercel access token in Ej's name; the one-shot script is ready. | `scripts/handover/setup-services.ps1`; section 6 |
-| **3.2 Email (custom SMTP)** | **Not done: needs a Brevo account in Ej's name.** Branded confirm / reset / email-change templates are ready and the same script installs them with the SMTP settings. | `supabase/templates/`, section 6 |
+| **3.1 Staging** | **Not done (documented).** Previews have no production keys or database access, so they can never touch production. Creating and wiring `agricoop-staging` means moving its service-role key and database URL into Vercel Preview, which needs two short-lived access tokens (declined) or the agent handling secrets (not allowed); Supabase branching would automate it but is paid. One command finishes it later: `pwsh -File scripts/handover/setup-services.ps1 -SkipEmail`. | `docs/KNOWN_LIMITATIONS.md` #2 |
+| **3.2 Email (custom SMTP)** | **Done (13 Dec).** Supabase Auth sends through Brevo (`smtp-relay.brevo.com:587`, sender AgriCoop <joanathancahiyang59@gmail.com>); rate limit raised from 2/hour to 30/hour. Branded confirm-sign-up / reset-password / change-email templates installed with AgriCoop subjects. A reset email to the buyer account was **Sent → Delivered** in Brevo's log (13 Dec, 14:18 PHT). Brevo blocks unknown sending IPs: Supabase's IP `52.77.142.121` was authorized. | Supabase → Authentication → Emails; Brevo → Transactional → Logs |
 | **3.3 Analytics** | Done. Web Analytics enabled in the dashboard (Hobby, free), Speed Insights on, `VITE_VERCEL_ANALYTICS=1` (Production), same-origin scripts so the CSP is unchanged, query strings stripped. Receiving data: 1 visitor / 1 page view recorded today after a real-browser visit (headless test browsers are not counted by design). | `client/src/lib/vercelInsights.tsx` + test |
-| **3.4 Uptime** | **Partly.** GitHub `Uptime check` workflow kept (best-effort; GitHub throttles schedules). External UptimeRobot monitor needs an account in Ej's name; exact settings in `docs/OPERATIONS.md`. | section 6 |
-| **3.5 E2E on GitHub** | Done. `e2e.yml` on `main`: 14 passed, 2 skipped (PayMongo needs its secret locally), 0 failed. | [run 48955662793](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/runs/48955662793) |
+| **3.4 Uptime** | **Partly.** GitHub `Uptime check` workflow green (best-effort schedule). The UptimeRobot session opened during the handover belonged to a different identity (its alert email is not one of Ej's), so no AgriCoop monitors were added to it. Exact monitor settings are in `docs/OPERATIONS.md` → Monitoring. | [Uptime runs](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/workflows/uptime.yml) |
+| **3.5 E2E** | Done. GitHub `e2e.yml` on `main`: 14 passed, 2 skipped (PayMongo runs locally), [run 48955662793](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/runs/48955662793). Final local run against production on 13 Dec: **16/16 tests** — roles 35/35 checks, realtime 12/12 cases, PayMongo 11/11 — all test data cleaned up. | `docs/qa/e2e-2026-12-13/` |
 | **3.6 Load test** | Done on production without a firewall bypass (Hobby has none): realistic 50 users × 120 s with 1.5–4.5 s think time. Found a real bug (DB pool of 1 → 31% timeouts), fixed, re-tested. | section 3, `docs/qa/loadtest-*.json`, `scripts/loadtest*.mjs` |
-| **3.7 Mobile performance** | **Improved, target not met.** First bundle −13 kB gzip, listing photos via Vercel Image Optimization (sugarcane photo 126 kB → 17 kB AVIF), responsive `srcset`. Lighthouse mobile LCP (simulated slow 4G) home 4.16 → 3.68 s, product 5.67 → 4.75 s, marketplace 3.40 → 4.48 s (Lantern estimate worse although observed LCP improved 1.16 → 1.07 s). ≤ 2.5 s would need server rendering of public pages. | section 3, `docs/qa/lighthouse/` |
+| **3.7 Mobile performance** | **Improved, target not met (decision: no server rendering this pass).** Lighthouse mobile LCP on 13 Dec: home 3.68 s, marketplace 4.52 s, product 5.07 s (simulated slow 4G); same runs unthrottled: 1.52 / 0.99 / 1.17 s. Why 2.5 s needs pre/server rendering, and the tested prototype (PR 21, closed), are in `docs/KNOWN_LIMITATIONS.md` #4. | `docs/qa/lighthouse/final-2026-12-13/` |
 | **4.1 Security** | Done. `pnpm audit`: 0 high / 0 critical (was 53 high, 5 critical). gitleaks over all 305 commits: 0 real secrets (12 reviewed false positives: test UUIDs, advisory text) and now runs on every push/PR. Supabase advisors: 1 security WARN (leaked-password protection, a Supabase Pro feature), performance INFO/WARN mostly on legacy schemas. Headers incl. enforced CSP verified on production. | [secret scan workflow](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/workflows/secret-scan.yml), `.gitleaksignore` |
 | **4.2 Accessibility** | Done: see section 3 | `docs/qa/sweep-summary.json` |
 | **4.3 Cross-browser / responsive** | Done: Chromium, Firefox, WebKit × 360/375/768/1280/1920 × 5 roles | `docs/qa/screens/` |
 | **4.4 Quality** | Done: console errors, failed requests, broken pages, 404 page (see section 3) | `docs/qa/sweep-summary.json` |
 | **4.5 Data integrity** | Done on production data: 34/34 order totals equal their items, 0 negative stock, 0 duplicate `(buyerId, clientRequestId)` (unique index present), 0 paid amounts ≠ order total, every `stock_reserved` today has its `stock_reservation_released` on cancel (10/10), 8 refunds recorded with 16 status changes; order actions are audited in `orderEvents` and shown in Audit Logs (E2E role test 4). | SQL in section 3 |
-| **5.1 Production cleanup** | Reviewed, nothing deleted on purpose: remaining test records are cancelled/refunded `E2E TEST …` orders and archived quotations that belong to the audit trail. Listed in `docs/KNOWN_LIMITATIONS.md` #12. | — |
+| **5.1 Production cleanup** | Reviewed, nothing deleted on purpose: remaining test records are cancelled/refunded `E2E TEST …` orders and archived quotations that belong to the audit trail. Listed in `docs/KNOWN_LIMITATIONS.md` #11. | — |
 | **5.2 Demo data** | Already present and labelled: 9 `@agricoop.demo` accounts, 14 orders covering submitted / confirmed / ready / completed / cancelled, 14 conversations, 20 published listings with photos, 3 cooperatives, footer "sample data" notice. One-step removal: `node scripts/demo/demo-data.mjs --remove --yes` (soft, reversible). | `scripts/demo/demo-data.mjs --list` |
 | **5.3 Legal, About, SEO** | Done: new `/terms`, privacy notice finalized (no draft banner), footer Privacy · Terms · About · Contact & support, sign-up consent links both. No "lorem/TODO/coming soon" in pages. SEO: Lighthouse SEO 100 on all 6 runs; `/terms` added to the sitemap. | PR 18, `client/src/pages/Terms.test.ts` |
 | **6.1 Docs** | Done; stale reports moved to `docs/archive/`; PDFs in `docs/pdf/` | [`docs/HANDOVER.md`](docs/HANDOVER.md) |
@@ -107,7 +107,7 @@ Accessibility, Best Practices and SEO are 100 on every run. CLS ≤ 0.067.
 | Health | `{"status":"ok","database":"available"}` |
 | Headers | CSP (enforced), HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP — verified with `curl -I` |
 | Last backup | [48955259826](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/runs/48955259826) (scheduled, 12 Dec 09:00 UTC, success) |
-| Uptime | GitHub `Uptime check` green; external monitor pending (section 6) |
+| Uptime | GitHub `Uptime check` green ([runs](https://github.com/HEYY-EJAYY/AgriCoop-Marketplace-Final-Capstone/actions/workflows/uptime.yml)); UptimeRobot not set up (section 6) |
 | Analytics | Web Analytics enabled and receiving data; Speed Insights enabled |
 | Zip | `deliverables/AgriCoop-Handover-2026-12-12.zip`: 58 MB, built with `git archive` from the final commit (tracked files only, so no `.env*`, dumps, `node_modules` or `e2e-results`; includes `docs/pdf/` and `docs/qa/`). Extracted into an empty folder: `pnpm install --frozen-lockfile` and `pnpm build` both succeed. |
 
@@ -132,20 +132,12 @@ Use two different browsers (or one normal + one private window) for the realtime
 
 ## 6. What Ej must still do
 
-These need accounts or tokens in Ej's name, which the agent must not create or type.
-
-1. **Brevo + staging + Preview wiring (≈15 min).**
-   - Sign up: https://onboarding.brevo.com/account/register → verify your Gmail as a sender (https://app.brevo.com/senders/list) → create an SMTP key (https://app.brevo.com/settings/keys/smtp).
-   - Create tokens: Supabase https://supabase.com/dashboard/account/tokens and Vercel https://vercel.com/account/settings/tokens (scope `ejay5`, 1 day).
-   - In PowerShell at the repo root:
-     ```powershell
-     pwsh -File scripts/handover/setup-services.ps1
-     ```
-     Every secret goes into a hidden prompt. Success = green `OK` lines and "All done. Nothing secret was printed."
-   - Then test: sign up a new buyer with your own inbox (confirmation email arrives from AgriCoop via Brevo) and use "Forgot password?" once.
-2. **Uptime monitor (≈5 min).** Sign up at https://dashboard.uptimerobot.com/sign-up → New monitor → HTTP(s), `https://agricoop-marketplace-final-capstone.vercel.app/`, 5 min, email alert → New monitor → Keyword, `https://agricoop-marketplace-final-capstone.vercel.app/api/health`, keyword `ok`, alert when not present, 5 min. Both should show **Up** within 5 minutes.
-3. **Before commercial use:** Vercel Pro and Supabase Pro (`docs/COSTS_AND_LIMITS.md`); PayMongo business verification before **Jan 29 2027** (`docs/PAYMONGO.md` → Going live); legal review of Privacy/Terms.
+1. **Delete the access tokens** if any were created: https://supabase.com/dashboard/account/tokens and https://vercel.com/account/settings/tokens.
+2. **PayMongo business verification before Jan 29 2027** (`docs/PAYMONGO.md` → Going live).
+3. **Paid plans before commercial use:** Vercel Pro and Supabase Pro (`docs/COSTS_AND_LIMITS.md`).
 4. **Thesis:** apply `docs/MANUSCRIPT_CHANGES.md`.
+
+Optional, free, about 10 minutes each: an UptimeRobot monitor in Ej's own account (settings in `docs/OPERATIONS.md`), and a staging project (`docs/KNOWN_LIMITATIONS.md` #2).
 
 ## 7. Links and logins
 
@@ -159,8 +151,8 @@ These need accounts or tokens in Ej's name, which the agent must not create or t
 
 | Role | Email | Password |
 | --- | --- | --- |
-| System Admin (Joan) | Ej's SuperAdmin email | Password: |
-| System Admin (Erol) | second SuperAdmin email | Password: |
-| Cooperative Officer | `E2E_OFFICER_EMAIL` value | Password: |
-| Buyer | `E2E_BUYER_EMAIL` value | Password: |
-| Seller | `E2E_SELLER_EMAIL` value | Password: |
+| System Admin (Joan) | joanathancahiyang59@gmail.com | Password: |
+| System Admin (Erol) | provided separately | Password: |
+| Cooperative Officer | joanathannellecahiyang60@gmail.com | Password: |
+| Buyer | joanathannellecahiyang19@gmail.com | Password: |
+| Seller | kentoyluterte@gmail.com | Password: |

@@ -74,6 +74,11 @@ if (-not $SkipEmail) {
   }
   Invoke-Supabase PATCH "/v1/projects/$ProductionRef/config/auth" $authEmail | Out-Null
   Ok "Production Auth now sends through Brevo with the AgriCoop templates"
+  # Read back the non-secret settings to prove they are live (the SMTP password is never returned).
+  $live = Invoke-Supabase GET "/v1/projects/$ProductionRef/config/auth"
+  Write-Host ("   check: host={0} port={1} sender={2} name={3}" -f $live.smtp_host, $live.smtp_port, $live.smtp_admin_email, $live.smtp_sender_name)
+  Write-Host ("   check: subjects = '{0}' / '{1}' / '{2}'" -f $live.mailer_subjects_confirmation, $live.mailer_subjects_recovery, $live.mailer_subjects_email_change)
+  Write-Host ("   check: branded templates installed = {0}" -f ([bool]($live.mailer_templates_recovery_content -match "AgriCoop")))
 }
 
 # ---------------------------------------------------------------- Staging project
@@ -161,6 +166,12 @@ if (-not $SkipVercel) {
     Invoke-RestMethod -Method POST -Uri "https://api.vercel.com/v10/projects/$VercelProjectId/env?upsert=true&teamId=$VercelTeamId" -Headers $vh -Body $body | Out-Null
     Ok "Preview $($v.key) set"
   }
+  $envs = Invoke-RestMethod -Method GET -Uri "https://api.vercel.com/v10/projects/$VercelProjectId/env?teamId=$VercelTeamId" -Headers $vh
+  foreach ($k in @("NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "DATABASE_URL")) {
+    $targets = ($envs.envs | Where-Object { $_.key -eq $k } | ForEach-Object { ($_.target -join "+") }) -join ", "
+    Write-Host "   check: $k targets -> $targets"
+  }
 }
 
+if ($staging) { Write-Host "   staging project ref: $($staging.ref)" }
 Write-Host "`nAll done. Nothing secret was printed. Tell Claude: 'setup-services finished'." -ForegroundColor Green

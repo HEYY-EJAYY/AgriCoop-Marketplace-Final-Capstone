@@ -4,7 +4,7 @@ Production: https://agricoop-marketplace-final-capstone.vercel.app · Health: ht
 
 ## Deploy
 
-1. Work on a branch and open a pull request into `main`. Vercel builds a **preview** (connected to the staging database, never production).
+1. Work on a branch and open a pull request into `main`. Vercel builds a **preview**. Previews have no database keys, so they never touch production (they show the UI only until a staging project is added).
 2. Before merging, these must be green on the PR: `DB RLS harness` (typecheck, every unit test, RLS proofs), `Secret scan`, and the Vercel preview build.
 3. Merge. Vercel deploys `main` to production automatically (about 1 minute).
 4. Check: open `/api/health`, sign in once, and optionally run GitHub → Actions → **E2E (production, every role)** → Run workflow.
@@ -29,7 +29,7 @@ Database changes go in **before** the code that needs them (see "Change the data
    insert into supabase_migrations.schema_migrations (version, name) values ('<timestamp>', '<name>');
    commit;
    ```
-5. Apply the same file to staging, then merge the code.
+5. If a staging project exists, apply the same file there too; then merge the code.
 
 ## Back up and restore
 
@@ -51,14 +51,14 @@ Rotate on a schedule (every 6 months) and immediately when someone leaves or a s
 | Brevo SMTP key | Brevo → SMTP & API → SMTP keys | Supabase → Authentication → Emails → SMTP settings → password |
 | Backup passphrase | Generate a new one | GitHub secret `BACKUP_PASSPHRASE`; keep the old one until the last backup made with it expires (7 days) |
 | E2E test passwords | Change in the app (Profile) | `.env.e2e` and GitHub secrets `E2E_*` |
-| Staging | Same as production, on `agricoop-staging` | Vercel **Preview** env vars; `.env.staging` |
+| Staging (only if added later) | Same as production, on `agricoop-staging` | Vercel **Preview** env vars; `.env.staging` |
 
 ## Monitoring
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Uptime | UptimeRobot, monitors "AgriCoop site" (`/`) and "AgriCoop API health" (`/api/health`, keyword `ok`), every 5 minutes, email alerts | Primary monitor |
-| Uptime (backup) | GitHub Actions → **Uptime check** | Scheduled every 30 minutes, but GitHub throttles scheduled runs on free accounts (observed ~2 runs/day). Best-effort only. |
+| Uptime | GitHub Actions → **Uptime check** (home page + `/api/health`). Recommended addition: an UptimeRobot account owned by the cooperative with two monitors — HTTP(s) `https://agricoop-marketplace-final-capstone.vercel.app/` and Keyword `https://agricoop-marketplace-final-capstone.vercel.app/api/health` (keyword `ok`, alert when missing), every 5 minutes, email alerts | Not set up at handover |
+| Uptime schedule | GitHub scheduled workflows are best-effort (observed a few runs per day on free accounts) | Hence the UptimeRobot recommendation |
 | Errors | Vercel → Logs / Observability; Supabase → Logs | CSP violations are logged as `[csp]` |
 | Traffic and speed | Vercel → Analytics, Speed Insights | Built only when `VITE_VERCEL_ANALYTICS=1` (Production env var) |
 | Database health | Supabase → Advisors (security, performance) | Re-run after schema changes |
@@ -74,6 +74,6 @@ Rotate on a schedule (every 6 months) and immediately when someone leaves or a s
 3. **The page itself fails (5xx, blank page):**
    - Vercel status: https://www.vercel-status.com. Vercel → Deployments: did the last deployment fail or break? Promote the previous one (see Roll back).
    - Vercel → Usage: Hobby limits reached? Functions or bandwidth stop until the next cycle; upgrading to Pro restores service immediately.
-4. **Only sign-in or emails fail:** Supabase → Authentication → Logs; Brevo → Transactional → Logs (daily limit 300 on free).
+4. **Only sign-in or emails fail:** Supabase → Authentication → Logs; Brevo → Transactional → Logs (daily limit 300 on free). An `Unauthorized IP address` error means Supabase is sending from a new IP: Brevo → Security → Authorized IPs → authorize it (Supabase's current IP: 52.77.142.121).
 5. **Only Pay Online fails:** SuperAdmin → Settings → switch "Pay Online (instant)" off; buyers fall back to QR receipt or cash. Check PayMongo status and webhook deliveries.
 6. Write down what happened, the time, and the fix in the repo's issues.

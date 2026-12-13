@@ -65,7 +65,7 @@ Refunds are recorded by officers (amount, reference, status); no money is moved 
 | Environment | Web | Database | Notes |
 | --- | --- | --- | --- |
 | Production | `main` → https://agricoop-marketplace-final-capstone.vercel.app | Supabase `adxprwseqawqrwuijata` | Auto-deploy on merge |
-| Preview | every other branch / PR → `*-ejay5.vercel.app` | Supabase `agricoop-staging` (Preview-only env vars) | Never touches production |
+| Preview | every other branch / PR → `*-ejay5.vercel.app` | None: previews get no Supabase or database keys (a staging project can be added, see `KNOWN_LIMITATIONS.md` #2) | Never touches production |
 | Local | `pnpm dev` | `.env.local` (points at production, so never run seeds/resets) or the local QA stack | Use the QA stack for destructive tests |
 | CI | GitHub Actions | Throwaway Postgres service container | RLS harness, unit tests, secret scan |
 

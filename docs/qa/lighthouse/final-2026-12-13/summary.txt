@@ -1,0 +1,6 @@
+home-mobile            perf 82 a11y 100 bp 100 seo 100 LCP 3.68s CLS 0.000 TBT 51ms
+home-desktop           perf 93 a11y 100 bp 100 seo 100 LCP 1.54s CLS 0.001 TBT 0ms
+marketplace-mobile     perf 81 a11y 100 bp 100 seo 100 LCP 4.52s CLS 0.009 TBT 46ms
+marketplace-desktop    perf 84 a11y 100 bp 100 seo 100 LCP 1.95s CLS 0.000 TBT 0ms
+product-mobile         perf 76 a11y 100 bp 100 seo 100 LCP 5.07s CLS 0.000 TBT 73ms
+product-desktop        perf 94 a11y 100 bp 100 seo 100 LCP 1.41s CLS 0.067 TBT 0ms
