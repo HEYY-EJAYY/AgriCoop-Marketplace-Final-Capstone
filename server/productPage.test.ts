@@ -39,7 +39,7 @@ describe("product page HTML", () => {
     const idx = (s: string) => config.rewrites.findIndex(r => r.source === s);
     expect(idx("/products/:id")).toBeGreaterThanOrEqual(0);
     expect(idx("/products/:id")).toBeLessThan(idx("/(.*)"));
-    expect(config.functions["api/index.ts"].includeFiles).toBe("dist/public/{app,index}.html");
+    expect(config.functions["api/index.ts"].includeFiles).toBe("dist/public/index.html");
   });
   it("preloads the optimized responsive photo on Vercel", () => {
     const photo = "https://adxprwseqawqrwuijata.supabase.co/storage/v1/object/public/product-images/catalog/65-sugarcane.webp";
