@@ -1,0 +1,694 @@
+{
+  "base": "https://agricoop-marketplace-final-capstone.vercel.app",
+  "startedAt": "2026-12-13T11:03:59.124Z",
+  "pages": [],
+  "xbrowser": [
+    {
+      "browser": "chromium",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 360,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-guest-360.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 375,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-guest-375.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 768,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-guest-768.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 1280,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-guest-1280.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 1920,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-guest-1920.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 360,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-buyer-360.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 375,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-buyer-375.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 768,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-buyer-768.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 1280,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-buyer-1280.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 1920,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-buyer-1920.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-seller-360.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-seller-375.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-seller-768.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-seller-1280.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-seller-1920.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-officer-360.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-officer-375.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-officer-768.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-officer-1280.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-officer-1920.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-superadmin-360.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-superadmin-375.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-superadmin-768.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-superadmin-1280.png"
+    },
+    {
+      "browser": "chromium",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": -15,
+      "header": [],
+      "screenshot": "docs/qa/screens/chromium-superadmin-1920.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-guest-360.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-guest-375.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-guest-768.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-guest-1280.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-guest-1920.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-buyer-360.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-buyer-375.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-buyer-768.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-buyer-1280.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-buyer-1920.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-seller-360.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-seller-375.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-seller-768.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-seller-1280.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-seller-1920.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-officer-360.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-officer-375.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-officer-768.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-officer-1280.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-officer-1920.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-superadmin-360.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-superadmin-375.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-superadmin-768.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-superadmin-1280.png"
+    },
+    {
+      "browser": "firefox",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/firefox-superadmin-1920.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-guest-360.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-guest-375.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-guest-768.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-guest-1280.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "guest",
+      "page": "/marketplace",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-guest-1920.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-buyer-360.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-buyer-375.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-buyer-768.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-buyer-1280.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "buyer",
+      "page": "/activity",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-buyer-1920.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-seller-360.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-seller-375.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-seller-768.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-seller-1280.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "seller",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-seller-1920.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-officer-360.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-officer-375.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-officer-768.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-officer-1280.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "officer",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-officer-1920.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 360,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-superadmin-360.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 375,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-superadmin-375.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 768,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-superadmin-768.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 1280,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-superadmin-1280.png"
+    },
+    {
+      "browser": "webkit",
+      "role": "superadmin",
+      "page": "/dashboard",
+      "width": 1920,
+      "overflowPx": 0,
+      "header": [],
+      "screenshot": "docs/qa/screens/webkit-superadmin-1920.png"
+    }
+  ],
+  "summary": {
+    "pageChecks": 0,
+    "axeSeriousOrCritical": 0,
+    "consoleErrors": 0,
+    "failedRequests": 0,
+    "overflowPages": 0,
+    "focusProblems": 0,
+    "errorBoundaries": 0,
+    "xbrowserChecks": 75,
+    "xbrowserOverflow": 0,
+    "headerProblems": 0
+  }
+}
