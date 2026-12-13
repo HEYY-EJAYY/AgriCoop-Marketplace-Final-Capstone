@@ -7,7 +7,7 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 30,
-      "includeFiles": "dist/public/index.html"
+      "includeFiles": "dist/public/{app,index}.html"
     }
   },
   "headers": [
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(index|app|about|privacy|terms).html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -86,8 +86,20 @@
       "destination": "/api/index?__vercel_path=sitemap.xml"
     },
     {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "images": {

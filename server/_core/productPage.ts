@@ -14,12 +14,14 @@ const PRODUCT_PATH = /^\/products\/(\d{1,9})\/?$/;
 
 let cachedTemplate: string | null = null;
 
-function templateCandidates(): string[] {
-  return [
-    path.resolve(process.cwd(), "dist", "public", "index.html"),
-    path.resolve(import.meta.dirname ?? ".", "public", "index.html"),
-    path.resolve(import.meta.dirname ?? ".", "..", "..", "dist", "public", "index.html"),
+/** The empty SPA shell. index.html holds the prerendered home page, so app.html comes first. */
+export function templateCandidates(): string[] {
+  const roots = [
+    path.resolve(process.cwd(), "dist", "public"),
+    path.resolve(import.meta.dirname ?? ".", "public"),
+    path.resolve(import.meta.dirname ?? ".", "..", "..", "dist", "public"),
   ];
+  return [...roots.map(root => path.join(root, "app.html")), ...roots.map(root => path.join(root, "index.html"))];
 }
 
 async function loadTemplate(req: Request): Promise<string | null> {
@@ -29,14 +31,14 @@ async function loadTemplate(req: Request): Promise<string | null> {
       if (fs.existsSync(file)) return (cachedTemplate = fs.readFileSync(file, "utf8"));
     } catch { /* try next */ }
   }
-  // Last resort: the static index.html of this same deployment.
+  // Last resort: the static SPA shell of this same deployment.
   try {
     const host = req.get("x-forwarded-host") ?? req.get("host");
     if (!host) return null;
-    const response = await fetch(`https://${host}/index.html`, { signal: AbortSignal.timeout(3000) });
+    const response = await fetch(`https://${host}/app.html`, { signal: AbortSignal.timeout(3000) });
     if (!response.ok) return null;
     const text = await response.text();
-    return text.includes('<div id="root">') ? (cachedTemplate = text) : null;
+    return text.includes('<div id="root"></div>') ? (cachedTemplate = text) : null;
   } catch {
     return null;
   }
