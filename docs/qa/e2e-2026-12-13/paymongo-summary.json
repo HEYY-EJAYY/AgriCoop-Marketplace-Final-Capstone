@@ -1,0 +1,68 @@
+{
+  "label": "E2E TEST 2026-12-13T0605Z PayMongo",
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "check": "superadmin switched Pay Online (instant) on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "buyer placed an online_auto order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "order page shows Pay now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Pay now opens PayMongo's hosted checkout",
+      "ok": true,
+      "detail": "checkout.paymongo.com"
+    },
+    {
+      "check": "open session reused for the same order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "signed simulator 'paid' accepted by the webhook",
+      "ok": true,
+      "detail": "paid → <url> : HTTP 200 {\"received\":true,\"outcome\":\"paid\"}"
+    },
+    {
+      "check": "return page lands on the order showing Paid",
+      "ok": true,
+      "detail": "/orders/101"
+    },
+    {
+      "check": "order payment status is paid",
+      "ok": true,
+      "detail": "paid"
+    },
+    {
+      "check": "cleanup: simulated payment for order #101 recorded as refunded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: order #101 cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cleanup: Pay Online (instant) toggle restored to off",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "created": {
+    "label": "E2E TEST 2026-12-13T0605Z PayMongo",
+    "toggleBefore": false,
+    "orderId": 101,
+    "reference": "bf8f7e0a-e2f6-4a38-b01f-859d18c66552"
+  }
+}

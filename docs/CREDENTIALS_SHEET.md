@@ -10,11 +10,11 @@ Sign-in page: https://agricoop-marketplace-final-capstone.vercel.app/auth
 
 | Role | Who | Email | Password |
 | --- | --- | --- | --- |
-| System Admin (SuperAdmin) | Joan Athan Nelle Cahiyang | (Ej's SuperAdmin email) | Password: |
-| System Admin (SuperAdmin) | Erol Daguinod Jr. | (second SuperAdmin email) | Password: |
-| Cooperative Officer | "Cooperative Officer" account | value of `E2E_OFFICER_EMAIL` | Password: |
-| Buyer | "EJAY" test buyer | value of `E2E_BUYER_EMAIL` | Password: |
-| Seller (Farmer) | "Marketplace Seller" | value of `E2E_SELLER_EMAIL` | Password: |
+| System Admin (SuperAdmin) | Joan Athan Nelle Cahiyang | joanathancahiyang59@gmail.com | Password: |
+| System Admin (SuperAdmin) | Erol Daguinod Jr. | provided separately | Password: |
+| Cooperative Officer | "Cooperative Officer" account | joanathannellecahiyang60@gmail.com | Password: |
+| Buyer | "EJAY" test buyer | joanathannellecahiyang19@gmail.com | Password: |
+| Seller (Farmer) | "Marketplace Seller" | kentoyluterte@gmail.com | Password: |
 | Demo buyers/sellers (`@agricoop.demo`) | Seeded demo people, no real inbox | see Dashboard → Users | Password: (not needed; demo only) |
 
 ## Services
