@@ -5,6 +5,11 @@ name: E2E (production, every role)
 
 on:
   workflow_dispatch:
+    inputs:
+      clean_test_data:
+        description: "Also archive leftover E2E TEST quotations, orders and chats"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +46,7 @@ jobs:
         run: pnpm e2e
         env:
           E2E_CHANNEL: chromium
+          E2E_CLEAN_TEST_DATA: ${{ inputs.clean_test_data && '1' || '' }}
       - name: Keep the results (blurred screenshots, summary) for 7 days
         if: always()
         uses: actions/upload-artifact@v4
@@ -50,5 +56,6 @@ jobs:
             e2e-results/*.png
             e2e-results/summary.json
             e2e-results/created-ids.json
+            e2e-results/cleanup-summary.json
           retention-days: 7
           if-no-files-found: warn
