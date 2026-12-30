@@ -112,14 +112,14 @@ describe("audit log includes order lifecycle actions", () => {
 });
 
 describe("used quotations show 'Ordered (#N)' instead of the place-order button", () => {
-  it("buyer quotations carry orderedOrderId and the dashboard uses it", () => {
+  it("buyer quotations carry orderedOrderId and My Orders uses it", () => {
     const db = read("./db.ts");
     const block = db.match(/export async function getBuyerQuotations[\s\S]*?^}/m)?.[0] ?? "";
     expect(block).toContain("orderedOrderId: sql<number | null>");
     expect(block).toContain("o.status <> 'cancelled'");
-    const dash = read("../client/src/pages/Dashboard.tsx");
-    expect(dash).toContain('row.quotation.status === "accepted" && row.orderedOrderId != null');
+    const dash = read("../client/src/components/BuyerQuotationCard.tsx");
+    expect(dash).toContain('quotation.status === "accepted" && row.orderedOrderId != null');
     expect(dash).toContain("Ordered (#{row.orderedOrderId})");
-    expect(dash).toContain('row.quotation.status === "accepted" && row.orderedOrderId == null');
+    expect(dash).toContain('quotation.status === "accepted" && row.orderedOrderId == null');
   });
 });

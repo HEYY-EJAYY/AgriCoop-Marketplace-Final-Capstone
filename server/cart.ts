@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { cartItems, cooperatives, products, users } from "../drizzle/pg-schema";
@@ -50,7 +50,9 @@ async function loadCartRows(userId: number) {
     .innerJoin(products, eq(cartItems.productId, products.id))
     .innerJoin(users, eq(products.sellerId, users.id))
     .leftJoin(cooperatives, eq(products.cooperativeId, cooperatives.id))
-    .where(eq(cartItems.userId, userId));
+    .where(eq(cartItems.userId, userId))
+    // Items stay in the order they were added; without this, updating a quantity moved the row.
+    .orderBy(asc(cartItems.createdAt), asc(cartItems.id));
 
   const reservations = await getOpenOrderReservationQuantities(db, rows.map(row => row.productId));
   return rows

@@ -18,13 +18,11 @@ export const ROLE_CENTER_NAV: Record<AppRole, NavItem[]> = {
     { label: "Marketplace", href: "/marketplace", matchPrefix: true },
     { label: "My Orders", href: "/activity", matchPrefix: true },
     { label: "Messages", href: "/messages", matchPrefix: true },
-    { label: "Support", href: "/support", matchPrefix: true },
   ],
   seller: [
     { label: "Marketplace", href: "/marketplace", matchPrefix: true },
     { label: "Seller Center", href: "/dashboard", matchPrefix: true },
     { label: "Messages", href: "/messages", matchPrefix: true },
-    { label: "Support", href: "/support", matchPrefix: true },
   ],
   admin: [
     { label: "Dashboard", href: "/dashboard" },
@@ -72,7 +70,7 @@ export function mobileBottomNav(role: string | null | undefined, loggedIn: boole
       { label: "Browse", href: "/marketplace", key: "browse" },
       { label: "Cart", href: "/marketplace#order", key: "cart" },
       { label: "Orders", href: "/activity", key: "orders" },
-      { label: "Account", href: "/dashboard", key: "account" },
+      { label: "Account", href: "/profile", key: "account" },
     ];
   }
   if (role === "seller") {

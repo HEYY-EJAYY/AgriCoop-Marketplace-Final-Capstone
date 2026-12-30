@@ -66,7 +66,7 @@ function orderSelectChain(ownedIds: number[]) {
       if (selectPass === 1) {
         return {
           from: () => ({
-            where: async () => ownedIds.map(id => ({ id })),
+            where: async () => ownedIds.map(id => ({ id, status: "completed" })),
           }),
         };
       }
@@ -125,12 +125,17 @@ describe("orders.updateArchive", () => {
     ).resolves.toMatchObject({ success: true, count: 1 });
   });
 
-  it("scopes buyerMine lists with archived flag", async () => {
-    await caller("buyer", 10).orders.buyerMine({ archived: true });
-    expect(mocks.getBuyerOrders).toHaveBeenCalledWith(10, { archived: true, deleted: false });
+  it("no longer accepts delete, so nobody can hide an order for good", async () => {
+    await expect(caller("buyer", 10).orders.updateArchive({ orderIds: [7], action: "delete" as never })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller("seller", 10).orders.sellerUpdateArchive({ orderIds: [7], action: "delete" as never })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  it("uses the dedicated seller_order channel for seller deletes", async () => {
+  it("scopes buyerMine lists with archived flag", async () => {
+    await caller("buyer", 10).orders.buyerMine({ archived: true });
+    expect(mocks.getBuyerOrders).toHaveBeenCalledWith(10, { archived: true });
+  });
+
+  it("uses the dedicated seller_order channel when a seller archives", async () => {
     const inserted: Array<Record<string, unknown>> = [];
     let selectPass = 0;
     mocks.getDb.mockResolvedValue({
@@ -139,7 +144,7 @@ describe("orders.updateArchive", () => {
         return {
           from: () => ({
             where: () => selectPass === 1
-              ? Promise.resolve([{ id: 7 }])
+              ? Promise.resolve([{ id: 7, status: "cancelled" }])
               : { limit: async () => [] },
           }),
         };
@@ -149,12 +154,12 @@ describe("orders.updateArchive", () => {
 
     await expect(caller("seller", 10).orders.sellerUpdateArchive({
       orderIds: [7],
-      action: "delete",
+      action: "archive",
     })).resolves.toMatchObject({ success: true });
     expect(inserted[0]).toMatchObject({ channel: "seller_order", threadId: 7, userId: 10 });
   });
 
-  it("uses the dedicated quotation channel for quotation deletion", async () => {
+  it("uses the dedicated quotation channel when a quotation is archived", async () => {
     const inserted: Array<Record<string, unknown>> = [];
     let selectPass = 0;
     mocks.getDb.mockResolvedValue({
@@ -163,7 +168,7 @@ describe("orders.updateArchive", () => {
         return {
           from: () => ({
             where: () => selectPass === 1
-              ? Promise.resolve([{ id: 8 }])
+              ? Promise.resolve([{ id: 8, status: "declined" }])
               : { limit: async () => [] },
           }),
         };
@@ -173,7 +178,7 @@ describe("orders.updateArchive", () => {
 
     await expect(caller("buyer", 10).quotations.updateState({
       quotationIds: [8],
-      action: "delete",
+      action: "archive",
       side: "buyer",
     })).resolves.toMatchObject({ success: true });
     expect(inserted[0]).toMatchObject({ channel: "quotation", threadId: 8, userId: 10 });

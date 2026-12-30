@@ -182,7 +182,7 @@ test("2. order: placed → seller + officer; ready → buyer; cash recorded → 
   created.listingId = listing.id;
   created.listingMinQty = listing.minOrderQty ?? 1;
 
-  await openLive(seller, "/dashboard");
+  await openLive(seller, "/dashboard?tab=orders");
   await openLive(officerOrders, "/dashboard?section=orders");
   let orderId = 0;
   const place = async () => {
@@ -242,8 +242,9 @@ test("4. quotation request → seller; response → buyer", async () => {
   const productId = created.listingId as number;
   const p = await trpc(buyer, "marketplace.byId", { id: productId });
   const product = p.data?.product ?? p.data;
-  await openLive(seller, "/dashboard");
-  await openLive(buyer, "/dashboard");
+  await openLive(seller, "/dashboard?tab=quotations");
+  await openLive(buyer, "/activity");
+  await buyer.locator("#quotations").getByRole("tab", { name: /^Responded/ }).click();
   await measure("quotation request appears for seller", seller, () => seller.getByText(`${LABEL} quote`), async () => {
     const r = await trpc(buyer, "quotations.request", { productId, requestedQty: product.minOrderQty ?? 1, buyerNote: `${LABEL} quote` }, "mutation");
     expect(r.ok, r.message).toBeTruthy();

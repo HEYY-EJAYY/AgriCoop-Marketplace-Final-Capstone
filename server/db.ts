@@ -753,101 +753,67 @@ export async function getSellerProducts(sellerId: number) {
   });
 }
 
-export type BuyerOrderListOptions = {
-  archived?: boolean;
-  deleted?: boolean;
-};
+export type BuyerOrderListOptions = { archived?: boolean };
 
-function inboxVisibility(archived: boolean, deleted: boolean) {
-  if (deleted) return sql`${threadStates.deletedAt} is not null`;
-  if (archived) return and(sql`${threadStates.archivedAt} is not null`, isNull(threadStates.deletedAt));
-  return and(isNull(threadStates.archivedAt), isNull(threadStates.deletedAt));
+/** Archived (or, in older data, deleted) by this user. */
+const putAway = sql<boolean>`(${threadStates.archivedAt} is not null or ${threadStates.deletedAt} is not null)`;
+/**
+ * Active orders ignore any archive flag, so no party can lose sight of an order in progress.
+ * A flag set before the order's last change is ignored too: an order hidden while active must
+ * still show up as cancelled or completed until the user archives it again.
+ */
+const orderPutAway = sql<boolean>`(
+  ${orders.status}::text in ('completed', 'delivered', 'cancelled')
+  and greatest(${threadStates.archivedAt}, ${threadStates.deletedAt}) >= ${orders.updatedAt}
+)`;
+
+function inboxVisibility(archived: boolean, isPutAway: typeof putAway) {
+  return archived ? sql`coalesce(${isPutAway}, false)` : sql`not coalesce(${isPutAway}, false)`;
 }
 
-export async function countBuyerOrderInboxStates(buyerId: number) {
-  const db = await getDb();
-  if (!db) return { active: 0, archived: 0, deleted: 0 };
-  const rows = await db
-    .select({
-      archived: sql<boolean>`${threadStates.archivedAt} is not null`,
-      deleted: sql<boolean>`${threadStates.deletedAt} is not null`,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(orders)
-    .leftJoin(threadStates, and(
-      eq(threadStates.userId, buyerId),
-      eq(threadStates.channel, "order"),
-      eq(threadStates.threadId, orders.id),
-    ))
-    .where(eq(orders.buyerId, buyerId))
-    .groupBy(sql`${threadStates.archivedAt} is not null`, sql`${threadStates.deletedAt} is not null`);
-
+function sumInboxStates(rows: Array<{ archived: boolean; count: number }>) {
   let active = 0;
   let archived = 0;
-  let deleted = 0;
   for (const row of rows) {
-    if (row.deleted) deleted += row.count;
-    else if (row.archived) archived += row.count;
+    if (row.archived) archived += row.count;
     else active += row.count;
   }
-  return { active, archived, deleted };
+  return { active, archived };
 }
 
-export async function countSellerOrderInboxStates(sellerId: number) {
+async function countOrderInboxStates(userId: number, side: "buyer" | "seller") {
   const db = await getDb();
-  if (!db) return { active: 0, archived: 0, deleted: 0 };
+  if (!db) return { active: 0, archived: 0 };
   const rows = await db
-    .select({
-      archived: sql<boolean>`${threadStates.archivedAt} is not null`,
-      deleted: sql<boolean>`${threadStates.deletedAt} is not null`,
-      count: sql<number>`count(*)::int`,
-    })
+    .select({ archived: sql<boolean>`coalesce(${orderPutAway}, false)`, count: sql<number>`count(*)::int` })
     .from(orders)
     .leftJoin(threadStates, and(
-      eq(threadStates.userId, sellerId),
-      eq(threadStates.channel, "seller_order"),
+      eq(threadStates.userId, userId),
+      eq(threadStates.channel, side === "buyer" ? "order" : "seller_order"),
       eq(threadStates.threadId, orders.id),
     ))
-    .where(eq(orders.sellerId, sellerId))
-    .groupBy(sql`${threadStates.archivedAt} is not null`, sql`${threadStates.deletedAt} is not null`);
-  let active = 0;
-  let archived = 0;
-  let deleted = 0;
-  for (const row of rows) {
-    if (row.deleted) deleted += row.count;
-    else if (row.archived) archived += row.count;
-    else active += row.count;
-  }
-  return { active, archived, deleted };
+    .where(eq(side === "buyer" ? orders.buyerId : orders.sellerId, userId))
+    .groupBy(sql`1`);
+  return sumInboxStates(rows);
 }
+
+export const countBuyerOrderInboxStates = (buyerId: number) => countOrderInboxStates(buyerId, "buyer");
+export const countSellerOrderInboxStates = (sellerId: number) => countOrderInboxStates(sellerId, "seller");
 
 export async function countQuotationInboxStates(userId: number, side: "buyer" | "seller") {
   const db = await getDb();
-  if (!db) return { active: 0, archived: 0, deleted: 0 };
-  const owner = side === "buyer" ? eq(quotations.buyerId, userId) : eq(quotations.sellerId, userId);
+  if (!db) return { active: 0, archived: 0 };
   const rows = await db
-    .select({
-      archived: sql<boolean>`${threadStates.archivedAt} is not null`,
-      deleted: sql<boolean>`${threadStates.deletedAt} is not null`,
-      count: sql<number>`count(*)::int`,
-    })
+    .select({ archived: sql<boolean>`coalesce(${putAway}, false)`, count: sql<number>`count(*)::int` })
     .from(quotations)
     .leftJoin(threadStates, and(
       eq(threadStates.userId, userId),
       eq(threadStates.channel, "quotation"),
       eq(threadStates.threadId, quotations.id),
     ))
-    .where(owner)
-    .groupBy(sql`${threadStates.archivedAt} is not null`, sql`${threadStates.deletedAt} is not null`);
-  let active = 0;
-  let archived = 0;
-  let deleted = 0;
-  for (const row of rows) {
-    if (row.deleted) deleted += row.count;
-    else if (row.archived) archived += row.count;
-    else active += row.count;
-  }
-  return { active, archived, deleted };
+    .where(eq(side === "buyer" ? quotations.buyerId : quotations.sellerId, userId))
+    .groupBy(sql`1`);
+  return sumInboxStates(rows);
 }
 
 export type PendingActivityCounts = {
@@ -1009,7 +975,6 @@ export async function getPendingActivityCounts(user: { id: number; role: string;
 
 export async function getBuyerOrders(buyerId: number, options: BuyerOrderListOptions = {}) {
   const archived = options.archived ?? false;
-  const deleted = options.deleted ?? false;
   const db = await getDb();
   if (!db) return [];
   const rows = await db
@@ -1029,7 +994,7 @@ export async function getBuyerOrders(buyerId: number, options: BuyerOrderListOpt
     ))
     .where(and(
       eq(orders.buyerId, buyerId),
-      inboxVisibility(archived, deleted),
+      inboxVisibility(archived, orderPutAway),
     ))
     .orderBy(desc(orders.createdAt));
   if (!rows.length) return [];
@@ -1037,7 +1002,8 @@ export async function getBuyerOrders(buyerId: number, options: BuyerOrderListOpt
     .select({ item: orderItems, productName: products.name, unit: products.unit })
     .from(orderItems)
     .innerJoin(products, eq(orderItems.productId, products.id))
-    .where(inArray(orderItems.orderId, rows.map(row => row.order.id)));
+    .where(inArray(orderItems.orderId, rows.map(row => row.order.id)))
+    .orderBy(asc(orderItems.id));
   return rows.map(row => ({
     order: row.order,
     sellerName: row.sellerName,
@@ -1049,7 +1015,6 @@ export async function getBuyerOrders(buyerId: number, options: BuyerOrderListOpt
 
 export async function getSellerOrders(sellerId: number, options: BuyerOrderListOptions = {}) {
   const archived = options.archived ?? false;
-  const deleted = options.deleted ?? false;
   const db = await getDb();
   if (!db) return [];
   return db
@@ -1066,9 +1031,9 @@ export async function getSellerOrders(sellerId: number, options: BuyerOrderListO
     ))
     .where(and(
       eq(orders.sellerId, sellerId),
-      inboxVisibility(archived, deleted),
+      inboxVisibility(archived, orderPutAway),
     ))
-    .orderBy(desc(orders.createdAt));
+    .orderBy(desc(orders.createdAt), desc(orders.id), asc(orderItems.id));
 }
 
 export async function getOrderDetail(orderId: number) {
@@ -1145,7 +1110,8 @@ export async function getOrderDetail(orderId: number) {
     })
     .from(orderItems)
     .innerJoin(products, eq(orderItems.productId, products.id))
-    .where(eq(orderItems.orderId, orderId));
+    .where(eq(orderItems.orderId, orderId))
+    .orderBy(asc(orderItems.id));
 
   const events = await db
     .select({ event: orderEvents, actorName: users.name })
@@ -1194,7 +1160,6 @@ export async function getOrderDetail(orderId: number) {
 
 export async function getBuyerQuotations(buyerId: number, options: BuyerOrderListOptions = {}) {
   const archived = options.archived ?? false;
-  const deleted = options.deleted ?? false;
   const db = await getDb();
   if (!db) return [];
   return db
@@ -1218,13 +1183,12 @@ export async function getBuyerQuotations(buyerId: number, options: BuyerOrderLis
       eq(threadStates.channel, "quotation"),
       eq(threadStates.threadId, quotations.id),
     ))
-    .where(and(eq(quotations.buyerId, buyerId), inboxVisibility(archived, deleted)))
+    .where(and(eq(quotations.buyerId, buyerId), inboxVisibility(archived, putAway)))
     .orderBy(desc(quotations.createdAt));
 }
 
 export async function getSellerQuotations(sellerId: number, options: BuyerOrderListOptions = {}) {
   const archived = options.archived ?? false;
-  const deleted = options.deleted ?? false;
   const db = await getDb();
   if (!db) return [];
   return db
@@ -1237,7 +1201,7 @@ export async function getSellerQuotations(sellerId: number, options: BuyerOrderL
       eq(threadStates.channel, "quotation"),
       eq(threadStates.threadId, quotations.id),
     ))
-    .where(and(eq(quotations.sellerId, sellerId), inboxVisibility(archived, deleted)))
+    .where(and(eq(quotations.sellerId, sellerId), inboxVisibility(archived, putAway)))
     .orderBy(desc(quotations.createdAt));
 }
 

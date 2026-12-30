@@ -1,5 +1,6 @@
 import { PageFrame, shellContainerClass, WorkspaceHeader } from "@/components/AgriShell";
 import { CooperativeSelect, emptyCooperativeSelectValue, type CooperativeSelectValue } from "@/components/CooperativeSelect";
+import { ProfileVerificationPanel } from "@/components/ProfileVerificationPanel";
 import { PasswordVisibilityInput } from "@/components/PasswordVisibilityInput";
 import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, passwordProblem } from "@shared/passwordPolicy";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -51,6 +52,11 @@ export default function Profile() {
       cooperativeId: user.cooperativeId ?? null,
     });
   }, [user]);
+
+  const signedIn = !!user;
+  useEffect(() => {
+    if (signedIn && window.location.hash === "#verification") document.getElementById("verification")?.scrollIntoView();
+  }, [signedIn]);
 
   const assignedCooperative = user?.cooperativeId
     ? cooperatives.find(row => row.id === user.cooperativeId)
@@ -290,6 +296,7 @@ export default function Profile() {
             </section>
           </div>
         </form>
+        {(user.role === "buyer" || user.role === "seller") && <div className="mt-6"><ProfileVerificationPanel /></div>}
       </main>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#dce4d6] bg-[#fffdf8] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3">
         <div className={`${shellContainerClass} flex w-full flex-wrap items-center justify-between gap-2`}>

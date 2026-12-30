@@ -11,7 +11,7 @@ const STATIC_TITLES: Record<string, string> = {
   "/checkout": "Checkout",
   "/payment/return": "Payment",
   "/marketplace": "Marketplace",
-  "/activity": "Activity",
+  "/activity": "My Orders",
   "/messages": "Messages",
   "/profile": "Profile",
   "/support": "Support",
