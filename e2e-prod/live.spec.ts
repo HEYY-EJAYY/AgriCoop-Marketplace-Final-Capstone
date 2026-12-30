@@ -70,6 +70,7 @@ test("chat message and notification arrive without a reload", async ({ browser }
 
     await buyer.goto(`/messages?id=${conversationId}`);
     await buyer.waitForLoadState("networkidle").catch(() => {});
+    await buyer.getByPlaceholder("Write a message…").waitFor({ timeout: 20_000 }).catch(() => {});
     const bell = buyer.getByRole("button", { name: /^Notifications/ }).first();
     let reloads = 0;
     buyer.on("framenavigated", f => { if (f === buyer.mainFrame()) reloads += 1; });

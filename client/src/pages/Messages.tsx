@@ -15,6 +15,8 @@ export default function Messages() {
   const search = useSearch();
   const params = useMemo(() => new URLSearchParams(search.startsWith("?") ? search.slice(1) : search), [search]);
   const [selectedId, setSelectedId] = useState<number | null>(Number(params.get("id")) || null);
+  // The chat a link asked for, until it is found or the user picks another one.
+  const [linkedId, setLinkedId] = useState<number | null>(Number(params.get("id")) || null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [archivedView, setArchivedView] = useState(false);
   const [reply, setReply] = useState("");
@@ -22,7 +24,12 @@ export default function Messages() {
   const utils = trpc.useUtils();
   const threadsQuery = trpc.conversations.mine.useQuery({ kind: "messages", archived: archivedView }, { enabled: !!user, refetchInterval: 15_000 });
   const threads = threadsQuery.data ?? [];
-  const activeId = selectedId && threads.some(t => t.conversation.id === selectedId)
+  const linkedMissing = linkedId !== null && threadsQuery.isSuccess && !threads.some(t => t.conversation.id === linkedId);
+  const otherViewQuery = trpc.conversations.mine.useQuery({ kind: "messages", archived: !archivedView }, { enabled: !!user && linkedMissing });
+  const linkedInOtherView = linkedMissing && (otherViewQuery.data ?? []).some(t => t.conversation.id === linkedId);
+  // Never fall back to another chat while the linked one is still being looked up: a reply could go to the wrong person.
+  const findingLinked = linkedInOtherView || (linkedMissing && otherViewQuery.isLoading);
+  const activeId = findingLinked ? null : selectedId && threads.some(t => t.conversation.id === selectedId)
     ? selectedId
     : threads[0]?.conversation.id ?? null;
   const realtimeStatus = useRealtimeStatus();
@@ -49,8 +56,13 @@ export default function Messages() {
 
   useEffect(() => {
     const id = Number(params.get("id"));
-    if (Number.isFinite(id) && id > 0) { setSelectedId(id); setChatOpen(true); }
+    if (Number.isFinite(id) && id > 0) { setSelectedId(id); setLinkedId(id); setChatOpen(true); }
   }, [params]);
+
+  // A link can point to an archived chat: open the view that holds it.
+  useEffect(() => {
+    if (linkedInOtherView) setArchivedView(view => !view);
+  }, [linkedInOtherView]);
 
   if (loading) {
     return (
@@ -82,6 +94,7 @@ export default function Messages() {
     if (selectedIds.length) inbox.mutate({ threadIds: selectedIds, action });
   };
   const openThread = (id: number) => {
+    setLinkedId(null);
     setSelectedId(id);
     setChatOpen(true);
     if (threads.find(row => row.conversation.id === id)?.inbox?.isRead === 0) inbox.mutate({ threadIds: [id], action: "read" });
@@ -91,7 +104,7 @@ export default function Messages() {
     <>
       <PublicHeader />
       <main className={`${shellContainerClass} ${chatPageClass}`}>
-        <ChatToolbar title="Messages" archived={archivedView} onArchived={value => { setArchivedView(value); setSelectedIds([]); setChatOpen(false); }} selectedCount={selectedIds.length} onAction={runBulk}>
+        <ChatToolbar title="Messages" archived={archivedView} onArchived={value => { setLinkedId(null); setArchivedView(value); setSelectedIds([]); setChatOpen(false); }} selectedCount={selectedIds.length} onAction={runBulk}>
           {!archivedView && (
             <button
               type="button"
