@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
+import { createRefreshQueue } from "@/lib/refreshQueue";
 import { staffFocusRefreshPaths } from "@/lib/staffFocusRefresh";
 import {
   POLLED_ONLY_QUERIES,
@@ -85,7 +86,7 @@ export function useRealtimeStatus(): RealtimeStatus {
 function invalidatePath(utils: ReturnType<typeof trpc.useUtils>, path: string) {
   const [routerName, procName] = path.split(".");
   const router = (utils as unknown as Record<string, Record<string, { invalidate: () => Promise<unknown> }>>)[routerName];
-  router?.[procName]?.invalidate().catch(() => undefined);
+  return router?.[procName]?.invalidate() ?? Promise.resolve();
 }
 
 export function RealtimeInvalidator() {
@@ -100,9 +101,10 @@ export function RealtimeInvalidator() {
       return;
     }
 
+    const queue = createRefreshQueue(path => invalidatePath(utils, path));
     const allPaths = Array.from(new Set([...Object.values(REALTIME_TABLE_QUERIES).flat(), ...POLLED_ONLY_QUERIES]));
     const invalidateAll = () => {
-      for (const p of allPaths) invalidatePath(utils, p);
+      for (const p of allPaths) queue.request(p);
     };
 
     let lastChannelStatus = "CONNECTING";
@@ -112,7 +114,7 @@ export function RealtimeInvalidator() {
     const channel = supabase.channel(`agricoop-realtime-${userId}`);
     for (const table of Object.keys(REALTIME_TABLE_QUERIES)) {
       channel.on("postgres_changes", { event: "*", schema: "agricoop_app", table }, () => {
-        for (const p of REALTIME_TABLE_QUERIES[table]) invalidatePath(utils, p);
+        for (const p of REALTIME_TABLE_QUERIES[table]) queue.request(p);
       });
     }
     channel.subscribe(status => {
@@ -133,7 +135,7 @@ export function RealtimeInvalidator() {
 
     const focusPaths = staffFocusRefreshPaths(role);
     const onFocus = () => {
-      if (document.visibilityState === "visible") for (const p of focusPaths) invalidatePath(utils, p);
+      if (document.visibilityState === "visible") for (const p of focusPaths) queue.request(p);
     };
     if (focusPaths.length) {
       window.addEventListener("focus", onFocus);
@@ -142,6 +144,7 @@ export function RealtimeInvalidator() {
 
     return () => {
       window.clearInterval(poll);
+      queue.dispose();
       window.removeEventListener("online", onConnectivity);
       window.removeEventListener("offline", onConnectivity);
       supabase.removeChannel(channel);
