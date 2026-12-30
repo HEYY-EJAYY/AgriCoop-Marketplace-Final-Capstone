@@ -34,6 +34,12 @@ powershell -ExecutionPolicy Bypass -File scripts\e2e-production.ps1          # a
 powershell -ExecutionPolicy Bypass -File scripts\e2e-paymongo-production.ps1  # Pay Online proof
 ```
 
+## Tidying up test data
+
+In GitHub → Actions → **E2E (production, every role)** → **Run workflow**, tick *Also archive leftover
+E2E TEST quotations, orders and chats*. It only touches rows whose note starts with `E2E TEST`, and only
+archives them in the buyer's and seller's own views. **Restore** brings them back; nothing is deleted.
+
 ## Results so far
 
 | Date | Target | Spec | Result |
@@ -41,6 +47,8 @@ powershell -ExecutionPolicy Bypass -File scripts\e2e-paymongo-production.ps1  # 
 | 2026-12-07 01:12 UTC | production | roles | 7/7 tests, 38/38 checks, 0 CSP violations, cleanup complete |
 | 2026-12-07 05:23 UTC | production | paymongo | 11/11 checks (order #83 paid by signed webhook, then refunded and cancelled; toggle back off) |
 | 2026-12-07 | local QA stack | paymongo / live | 11/11, 6/6 |
+| 2026-12-30 | production | roles / live | 9/9 tests, passed (panel revisions, PR #26) |
+| 2026-12-30 | production | realtime | 11/12: the officer dashboard took longer than 5 s to show a new order (4.9 s on 13 Dec) |
 
 ## Local QA stack
 
