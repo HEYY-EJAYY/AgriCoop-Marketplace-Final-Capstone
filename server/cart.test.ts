@@ -138,7 +138,7 @@ describe("cart router", () => {
             innerJoin: () => ({
               innerJoin: () => ({
                 leftJoin: () => ({
-                  where: async () => cartLoadRows,
+                  where: () => ({ orderBy: async () => cartLoadRows }),
                 }),
               }),
             }),
@@ -192,7 +192,7 @@ describe("cart router", () => {
             innerJoin: () => ({
               innerJoin: () => ({
                 leftJoin: () => ({
-                  where: async () => [],
+                  where: () => ({ orderBy: async () => [] }),
                 }),
               }),
             }),
@@ -328,7 +328,7 @@ describe("cart router", () => {
             innerJoin: () => ({
               innerJoin: () => ({
                 leftJoin: () => ({
-                  where: async () => [cartLoadRow(5, { stockQty: 100, minOrderQty: 50 })],
+                  where: () => ({ orderBy: async () => [cartLoadRow(5, { stockQty: 100, minOrderQty: 50 })] }),
                 }),
               }),
             }),
@@ -366,7 +366,7 @@ describe("cart router", () => {
             innerJoin: () => ({
               innerJoin: () => ({
                 leftJoin: () => ({
-                  where: async () => [cartLoadRow(12, { stockQty: 12, minOrderQty: 1 })],
+                  where: () => ({ orderBy: async () => [cartLoadRow(12, { stockQty: 12, minOrderQty: 1 })] }),
                 }),
               }),
             }),

@@ -122,7 +122,7 @@ test.describe("buyer Stage 6 flows", () => {
     }
   });
 
-  test("quotation can be requested, deleted from the buyer view, and restored", async ({ page }) => {
+  test("a requested quotation can be archived and restored, and never deleted", async ({ page }) => {
     await page.goto("/marketplace");
     await expect(page.getByRole("heading", { name: /Find harvests/i })).toBeVisible({ timeout: 30_000 });
     const card = await firstAddableListing(page);
@@ -133,77 +133,39 @@ test.describe("buyer Stage 6 flows", () => {
     await expect(page.getByText("Quotation request sent.", { exact: true })).toBeVisible({ timeout: 30_000 });
 
     await page.goto("/activity");
-    await expect(page.getByRole("heading", { name: "Quotation requests" })).toBeVisible({ timeout: 30_000 });
-    const quoteCheckbox = page.getByRole("checkbox", { name: /Select quotation request/ }).first();
-    await expect(quoteCheckbox).toBeVisible();
-    const quoteId = await quoteCheckbox.getAttribute("aria-label");
-    await quoteCheckbox.check();
-    const quotationSection = page.getByRole("heading", { name: "Quotation requests" }).locator("xpath=../../..");
-    await quotationSection.getByRole("button", { name: "Delete", exact: true }).first().click();
-    const confirm = page.getByRole("alertdialog");
-    await expect(confirm).toHaveClass(/bg-white/);
-    await confirm.getByRole("button", { name: "Delete from my list" }).click();
-
-    const orderInbox = page.getByRole("tablist", { name: "Order inbox" });
-    await orderInbox.getByRole("tab", { name: /Deleted/ }).click();
-    const deletedQuote = page.getByRole("checkbox", { name: quoteId ?? "" });
-    await expect(deletedQuote).toBeVisible();
-    await deletedQuote.check();
-    await page.getByRole("button", { name: "Restore", exact: true }).first().click();
-    await orderInbox.getByRole("tab", { name: /Active/ }).click();
-    await expect(page.getByRole("checkbox", { name: quoteId ?? "" })).toBeVisible();
+    const quotations = page.locator("#quotations");
+    await expect(quotations).toBeVisible({ timeout: 30_000 });
+    await quotations.getByRole("tab", { name: /^Requested/ }).click();
+    await expect(quotations.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
+    await quotations.getByRole("button", { name: "Archive", exact: true }).first().click();
+    await page.goto("/activity?tab=archived");
+    await quotations.getByRole("tab", { name: /^Requested/ }).click();
+    const restore = quotations.getByRole("button", { name: "Restore", exact: true });
+    await expect(restore.first()).toBeVisible();
+    const before = await restore.count();
+    await restore.first().click();
+    await expect(restore).toHaveCount(before - 1);
   });
 
-  test("buyer can archive and unarchive an order", async ({ page }) => {
+  test("only finished orders can be archived, and archived orders can be restored", async ({ page }) => {
     await page.goto("/activity");
     await expect(page.getByRole("heading", { name: "My Orders" })).toBeVisible({ timeout: 30_000 });
-    const orderInbox = page.getByRole("tablist", { name: "Order inbox" });
-    await orderInbox.getByRole("tab", { name: /Active/ }).click();
-    const orderCheckbox = page.getByRole("checkbox", { name: /Select order \d+/ }).first();
-    test.skip(!(await orderCheckbox.count()), "No active QA order is available to archive.");
-    const orderId = await orderCheckbox.getAttribute("aria-label");
-    const orderCard = orderCheckbox.locator("xpath=../..");
-    await orderCard.getByRole("button", { name: "Archive", exact: true }).click();
-    await orderInbox.getByRole("tab", { name: /Archived/ }).click();
-    const archivedOrder = page.getByRole("checkbox", { name: orderId ?? "" });
-    await expect(archivedOrder).toBeVisible();
-    await archivedOrder.locator("xpath=../..").getByRole("button", { name: "Unarchive", exact: true }).click();
-    await orderInbox.getByRole("tab", { name: /Active/ }).click();
-    await expect(page.getByRole("checkbox", { name: orderId ?? "" })).toBeVisible();
-  });
-
-  test("deleting an in-progress order shows the warning and restores it", async ({ page }) => {
-    await page.goto("/activity");
-    await expect(page.getByRole("heading", { name: "My Orders" })).toBeVisible({ timeout: 30_000 });
-    const orderCheckboxes = page.getByRole("checkbox", { name: /Select order \d+/ });
-    const count = await orderCheckboxes.count();
-    let orderCheckbox: Locator | null = null;
-    for (let index = 0; index < count; index += 1) {
-      const candidate = orderCheckboxes.nth(index);
-      const orderCard = candidate.locator("xpath=../..");
-      const status = (await orderCard.locator(".status-pill").innerText()).trim();
-      if (!["Completed", "Cancelled"].includes(status)) {
-        orderCheckbox = candidate;
-        break;
-      }
+    const orders = page.getByRole("tablist", { name: "Order status" });
+    for (const tab of ["to_confirm", "to_ship", "to_receive"]) {
+      const active = orders.getByTestId(`tab-${tab}`);
+      if (!(await active.count())) continue;
+      await active.click();
+      await expect(page.locator("[data-testid^=buyer-order-]").getByRole("button", { name: /^(Archive|Delete)$/ })).toHaveCount(0);
     }
-    test.skip(!orderCheckbox, "No in-progress QA order is available for the warning and restore flow.");
-    const orderId = await orderCheckbox!.getAttribute("aria-label");
-    await orderCheckbox!.check();
-    await page.getByRole("button", { name: "Delete", exact: true }).first().click();
-    const confirm = page.getByRole("alertdialog");
-    await expect(confirm).toHaveClass(/bg-white/);
-    await expect(confirm).toContainText("This only removes it from your list. The seller can still see it.");
-    await confirm.getByRole("button", { name: "Delete from my list" }).click();
-
-    const orderInbox = page.getByRole("tablist", { name: "Order inbox" });
-    await orderInbox.getByRole("tab", { name: /Deleted/ }).click();
-    const deletedOrder = page.getByRole("checkbox", { name: orderId ?? "" });
-    await expect(deletedOrder).toBeVisible();
-    await deletedOrder.check();
-    await page.getByRole("button", { name: "Restore", exact: true }).first().click();
-    await orderInbox.getByRole("tab", { name: /Active/ }).click();
-    await expect(page.getByRole("checkbox", { name: orderId ?? "" })).toBeVisible();
+    await orders.getByTestId("tab-cancelled").click();
+    const card = page.locator("[data-testid^=buyer-order-]").first();
+    test.skip(!(await card.count()), "No cancelled QA order is available to archive.");
+    const id = (await card.getAttribute("data-testid"))!;
+    await card.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(page.getByTestId(id)).toHaveCount(0);
+    await page.goto("/activity?tab=archived");
+    await page.getByTestId(id).getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByTestId(id)).toHaveCount(0);
   });
 
   test("password eye covers both profile password fields", async ({ page }, testInfo) => {

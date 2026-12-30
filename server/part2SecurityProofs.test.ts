@@ -241,11 +241,11 @@ describe("Part 2 security proofs", () => {
     expect(adminBlock).not.toMatch(/archivedAt/i);
 
     await caller("seller", 20).orders.sellerMine();
-    expect(mocks.getSellerOrders).toHaveBeenCalledWith(20, { archived: false, deleted: false });
+    expect(mocks.getSellerOrders).toHaveBeenCalledWith(20, { archived: false });
     expect(mocks.getSellerOrders).toHaveBeenCalledTimes(1);
 
     await caller("buyer", 10).orders.buyerMine({ archived: true });
-    expect(mocks.getBuyerOrders).toHaveBeenCalledWith(10, { archived: true, deleted: false });
+    expect(mocks.getBuyerOrders).toHaveBeenCalledWith(10, { archived: true });
 
     await expect(
       caller("admin", 99).orders.updateArchive({ orderIds: [1], action: "archive" }),

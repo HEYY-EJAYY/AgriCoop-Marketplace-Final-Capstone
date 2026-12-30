@@ -1,219 +1,105 @@
 import { shellContainerClass, WorkspaceHeader } from "@/components/AgriShell";
+import { BuyerPaymentProof } from "@/components/BuyerPaymentProof";
+import { BuyerQuotationCard } from "@/components/BuyerQuotationCard";
+import { FilterTabs } from "@/components/FilterTabs";
+import { OrderCancelDialog, type OrderCancelTarget } from "@/components/OrderCancelDialog";
 import { StatusPill } from "@/components/StatusPill";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { formatEnumLabel } from "@shared/enumLabels";
+import {
+  BUYER_ORDER_TABS, buyerOrderTab, canPartyCancelOrder, cashDueLabel, countByTab, isFinishedOrderStatus,
+  QUOTATION_TABS, quotationTab, type BuyerOrderTab, type QuotationTab,
+} from "@shared/orderLifecycle";
 import { paymentMethodLabel } from "@shared/paymentMethods";
 import { toUserFacingErrorMessage } from "@shared/userFacingErrors";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ClipboardList, FileText, Leaf, Loader2, MessageCircle, RotateCcw, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ClipboardList, FileText, Leaf, Loader2, MessageCircle } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useSearch } from "wouter";
 
 const peso = (cents: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(cents / 100);
-const Status = StatusPill;
 
-type OrderStatusTab = "all" | "to_pay" | "to_ship" | "to_receive" | "completed" | "cancelled";
-type OrderInboxTab = "active" | "archived" | "deleted";
-
-const ORDER_STATUS_TABS: { id: OrderStatusTab; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "to_pay", label: "To Pay" },
-  { id: "to_ship", label: "To Ship" },
-  { id: "to_receive", label: "To Receive" },
-  { id: "completed", label: "Completed" },
-  { id: "cancelled", label: "Cancelled" },
-];
-
-const ORDER_INBOX_TABS: { id: OrderInboxTab; label: string }[] = [
-  { id: "active", label: "Active" },
-  { id: "archived", label: "Archived" },
-  { id: "deleted", label: "Deleted" },
-];
-
-function parseOrderInboxTab(search: string): OrderInboxTab {
-  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const raw = params.get("tab");
-  return raw === "archived" || raw === "deleted" ? raw : "active";
-}
-
-function matchesOrderTab(status: string, paymentStatus: string, tab: OrderStatusTab) {
-  if (tab === "all") return true;
-  if (tab === "cancelled") return status === "cancelled";
-  if (tab === "completed") return status === "completed" || status === "delivered";
-  if (tab === "to_pay") return paymentStatus === "pending" || paymentStatus === "F2F-pending-confirmation" || paymentStatus === "awaiting_verification";
-  if (tab === "to_ship") return ["submitted", "confirmed", "processing"].includes(status) && paymentStatus !== "failed";
-  if (tab === "to_receive") return status === "ready" || status === "shipped";
-  return true;
+function OfficerApplicationNotice() {
+  const application = trpc.officerApplications.mine.useQuery();
+  const status = application.data?.application.status;
+  if (application.isLoading || status === "approved") return null;
+  return (
+    <div className="mb-6 rounded-2xl border border-[#d7e4cf] bg-[#f3f8ef] p-4" role="status">
+      <p className="font-bold text-[#2f5a3d]">{status === "pending" ? "Application waiting for approval" : "Complete your OfficerAdmin application"}</p>
+      <p className="mt-1 text-sm text-[#5a6d5f]">
+        {status === "pending"
+          ? "Your OfficerAdmin documents are under review. We will contact you once they are reviewed."
+          : "Upload your ID and proof of position so a SuperAdmin can review OfficerAdmin access."}
+      </p>
+      {status !== "pending" && <Link href="/applications/cooperative-admin" className="agri-button mt-3 inline-flex min-h-11 text-sm no-underline">Open application</Link>}
+    </div>
+  );
 }
 
 export default function Activity() {
   const { user, loading } = useAuth();
   const search = useSearch();
-  const [location, setLocation] = useLocation();
-  const inboxTab = parseOrderInboxTab(search);
-  const [statusTab, setStatusTab] = useState<OrderStatusTab>("all");
-  const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([]);
-  const [selectedQuotationIds, setSelectedQuotationIds] = useState<number[]>([]);
-  const [deleteTarget, setDeleteTarget] = useState<{ kind: "orders" | "quotations"; ids: number[] } | null>(null);
-
-  const ordersEnabled = !!user && (user.role === "buyer" || user.role === "seller");
+  const [, setLocation] = useLocation();
+  const showArchived = new URLSearchParams(search).get("tab") === "archived";
+  const [statusTab, setStatusTab] = useState<BuyerOrderTab | "all">("all");
+  const [chosenQuotationTab, setQuotationTab] = useState<QuotationTab | null>(null);
+  const [cancelling, setCancelling] = useState<OrderCancelTarget | null>(null);
+  const enabled = !!user && (user.role === "buyer" || user.role === "seller");
   const utils = trpc.useUtils();
-  const openOrderChat = trpc.conversations.openForOrder.useMutation({
-    onSuccess: data => setLocation(`/messages?id=${data.conversationId}`),
-    onError: error => toast.error(toUserFacingErrorMessage(error.message)),
+
+  const ordersQuery = trpc.orders.buyerMine.useQuery({ archived: showArchived }, { enabled });
+  const orderCounts = trpc.orders.buyerMineCounts.useQuery(undefined, { enabled });
+  const quotationsQuery = trpc.quotations.buyerMine.useQuery({ archived: showArchived }, { enabled });
+  const paymentsQuery = trpc.payments.mine.useQuery(undefined, { enabled });
+  const refresh = () => {
+    void utils.orders.buyerMine.invalidate();
+    void utils.orders.buyerMineCounts.invalidate();
+    void utils.quotations.buyerMine.invalidate();
+    void utils.quotations.counts.invalidate();
+    void utils.payments.mine.invalidate();
+    void utils.notifications.pendingCounts.invalidate();
+  };
+  const onError = (error: { message: string }) => { toast.error(toUserFacingErrorMessage(error.message)); };
+  const openChat = trpc.conversations.openForOrder.useMutation({ onSuccess: data => setLocation(`/messages?id=${data.conversationId}`), onError });
+  const archiveOrder = trpc.orders.updateArchive.useMutation({
+    onSuccess: (_data, variables) => { toast.success(variables.action === "archive" ? "Order archived." : "Order restored."); refresh(); },
+    onError,
   });
-  const ordersQuery = trpc.orders.buyerMine.useQuery(
-    { archived: inboxTab === "archived", deleted: inboxTab === "deleted" },
-    { enabled: ordersEnabled },
-  );
-  const countsQuery = trpc.orders.buyerMineCounts.useQuery(undefined, { enabled: ordersEnabled });
-  const archiveMutation = trpc.orders.updateArchive.useMutation({
-    onSuccess: (_data, variables) => {
-      toast.success(variables.action === "delete"
-        ? "Orders removed from your list."
-        : variables.action === "restore"
-          ? "Orders restored."
-          : variables.action === "archive"
-            ? "Orders archived."
-            : "Orders restored to active.");
-      setSelectedOrderIds([]);
-      setSelectedQuotationIds([]);
-      void utils.orders.buyerMine.invalidate();
-      void utils.orders.buyerMineCounts.invalidate();
-    },
-    onError: error => toast.error(toUserFacingErrorMessage(error.message)),
+  const archiveQuotation = trpc.quotations.updateState.useMutation({
+    onSuccess: (_data, variables) => { toast.success(variables.action === "archive" ? "Quotation archived." : "Quotation restored."); refresh(); },
+    onError,
   });
-  const quotationsQuery = trpc.quotations.buyerMine.useQuery(
-    { archived: inboxTab === "archived", deleted: inboxTab === "deleted" },
-    { enabled: ordersEnabled },
-  );
-  const quotationCountsQuery = trpc.quotations.counts.useQuery(
-    { side: "buyer" },
-    { enabled: ordersEnabled },
-  );
-  const quotationStateMutation = trpc.quotations.updateState.useMutation({
-    onSuccess: (_data, variables) => {
-      toast.success(variables.action === "delete"
-        ? "Quotation requests removed from your list."
-        : variables.action === "restore"
-          ? "Quotation requests restored."
-          : variables.action === "archive"
-            ? "Quotations archived."
-            : "Quotations restored.");
-      setSelectedQuotationIds([]);
-      void utils.quotations.buyerMine.invalidate();
-      void utils.quotations.counts.invalidate();
-    },
-    onError: error => toast.error(toUserFacingErrorMessage(error.message)),
-  });
+  const quotationCounts = trpc.quotations.counts.useQuery({ side: "buyer" }, { enabled });
 
-  const setInboxTab = useCallback(
-    (next: OrderInboxTab) => {
-      const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-      params.set("tab", next);
-      const path = location.split("?")[0] || "/activity";
-      setLocation(`${path}?${params.toString()}`, { replace: false });
-      setSelectedOrderIds([]);
-      setSelectedQuotationIds([]);
-      setStatusTab("all");
-    },
-    [location, search, setLocation],
-  );
-
-  useEffect(() => {
-    setSelectedOrderIds([]);
-    setSelectedQuotationIds([]);
-  }, [inboxTab]);
-
-  const { data: orders = [], isLoading: ordersLoading, error: ordersError } = ordersQuery;
-  const { data: quotations = [], isLoading: quotationsLoading, error: quotationsError } = quotationsQuery;
-  const hasInProgressOrderToDelete = deleteTarget?.kind === "orders"
-    && orders.some(row => deleteTarget.ids.includes(row.order.id)
-      && !["completed", "cancelled"].includes(row.order.status));
-  const filteredOrders = useMemo(
-    () => orders.filter(row => matchesOrderTab(row.order.status, row.order.paymentStatus, statusTab)),
-    [orders, statusTab],
-  );
-
-  const toggleAllOrders = () => {
-    if (selectedOrderIds.length === filteredOrders.length) setSelectedOrderIds([]);
-    else setSelectedOrderIds(filteredOrders.map(row => row.order.id));
-  };
-
-  const toggleOrder = (orderId: number) => {
-    setSelectedOrderIds(prev => (prev.includes(orderId) ? prev.filter(id => id !== orderId) : [...prev, orderId]));
-  };
-
-  const runBulkArchive = (action: "archive" | "unarchive") => {
-    if (!selectedOrderIds.length) {
-      toast.error("Select at least one order.");
-      return;
-    }
-    archiveMutation.mutate({ orderIds: selectedOrderIds, action });
-  };
-
-  const runSingleArchive = (orderId: number, action: "archive" | "unarchive") => {
-    archiveMutation.mutate({ orderIds: [orderId], action });
-  };
-
-  const toggleQuotation = (quotationId: number) => {
-    setSelectedQuotationIds(previous => previous.includes(quotationId)
-      ? previous.filter(id => id !== quotationId)
-      : [...previous, quotationId]);
-  };
-
-  const toggleAllQuotations = () => {
-    if (selectedQuotationIds.length === quotations.length) setSelectedQuotationIds([]);
-    else setSelectedQuotationIds(quotations.map(row => row.quotation.id));
-  };
-
-  const requestOrderDelete = (orderIds: number[]) => setDeleteTarget({ kind: "orders", ids: orderIds });
-  const requestQuotationDelete = (quotationIds: number[]) => setDeleteTarget({ kind: "quotations", ids: quotationIds });
-
-  const confirmDelete = () => {
-    if (!deleteTarget) return;
-    if (deleteTarget.kind === "orders") {
-      archiveMutation.mutate({ orderIds: deleteTarget.ids, action: "delete" });
-    } else {
-      quotationStateMutation.mutate({
-        quotationIds: deleteTarget.ids,
-        action: "delete",
-        side: "buyer",
-      });
-    }
-    setDeleteTarget(null);
-  };
-
-  const restoreOrders = (orderIds: number[]) => archiveMutation.mutate({ orderIds, action: "restore" });
-  const restoreQuotations = (quotationIds: number[]) => quotationStateMutation.mutate({
-    quotationIds,
-    action: "restore",
-    side: "buyer",
-  });
-
-  const activeCount = countsQuery.data?.active ?? 0;
-  const archivedCount = countsQuery.data?.archived ?? 0;
-  const deletedCount = countsQuery.data?.deleted ?? 0;
+  const orders = ordersQuery.data ?? [];
+  const quotations = quotationsQuery.data ?? [];
+  const tabCounts = useMemo(() => countByTab(ordersQuery.data ?? [], row => buyerOrderTab(row.order)), [ordersQuery.data]);
+  const tabs = showArchived
+    ? BUYER_ORDER_TABS.filter(tab => tab.id === "all" || tab.id === "completed" || tab.id === "cancelled")
+    : BUYER_ORDER_TABS;
+  const currentTab = tabs.some(tab => tab.id === statusTab) ? statusTab : "all";
+  const visibleOrders = currentTab === "all" ? orders : orders.filter(row => buyerOrderTab(row.order) === currentTab);
+  const quotationTabCounts = countByTab(quotations, row => quotationTab(row.quotation.status));
+  // A buyer acts on quotes the seller has answered, so open there when one is waiting.
+  const currentQuotationTab = chosenQuotationTab ?? (quotationTabCounts.responded ? "responded" : "requested");
+  const visibleQuotations = quotations.filter(row => quotationTab(row.quotation.status) === currentQuotationTab);
+  const receiptPayments = (paymentsQuery.data ?? []).filter(payment => payment.paymentMethod === "online" || payment.paymentMethod === "gcash");
+  const archivedTotal = (orderCounts.data?.archived ?? 0) + (quotationCounts.data?.archived ?? 0);
+  const error = ordersQuery.error ?? quotationsQuery.error;
 
   if (loading) {
-    return (
-      <div className="grid min-h-[40vh] place-items-center bg-[#f8f5ee]">
-        <Loader2 className="animate-spin text-[#4e8257]" />
-      </div>
-    );
+    return <div className="grid min-h-[40vh] place-items-center bg-[#f8f5ee]"><Loader2 className="animate-spin text-[#4e8257]" aria-label="Loading" /></div>;
   }
-
-  if (!user || (user.role !== "buyer" && user.role !== "seller")) {
+  if (!enabled) {
     return (
       <>
-        <WorkspaceHeader title="Marketplace activity" description="Your outgoing orders and quotation requests." />
+        <WorkspaceHeader title="My Orders" description="Your orders and quotation requests." />
         <main className={`${shellContainerClass} py-10`}>
-          <div className="agri-card p-5 sm:p-6 text-center">
+          <div className="agri-card p-5 text-center sm:p-6">
             <Leaf className="mx-auto text-[#6d9852]" />
             <h2 className="mt-4 font-display text-3xl font-bold text-[#254f37]">Buyer or Farmer access required</h2>
-            <p className="mt-3 text-[#5a6d5f]">Approved Buyer and Farmer accounts can review outgoing activity here.</p>
+            <p className="mt-3 text-[#5a6d5f]">Approved Buyer and Farmer accounts can review their orders here.</p>
           </div>
         </main>
       </>
@@ -222,358 +108,104 @@ export default function Activity() {
 
   return (
     <>
-      <WorkspaceHeader title="Marketplace activity" description="Review the orders and quotations you submitted to other farm sellers." />
-      <main className={`${shellContainerClass} py-8`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-extrabold uppercase tracking-[.13em] text-[#48703a]">Outgoing activity</p>
-            <h2 className="mt-1 font-display text-3xl font-bold text-[#244e36]">Orders and quotations</h2>
-          </div>
-          <Link href="/marketplace" className="agri-button min-h-11 text-sm no-underline">
-            Browse marketplace
-          </Link>
+      <WorkspaceHeader title="My Orders" description="Track the orders and quotations you sent to sellers.">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="agri-ghost min-h-11 text-sm" aria-pressed={showArchived} onClick={() => setLocation(showArchived ? "/activity" : "/activity?tab=archived")}>
+            {showArchived ? "Back to My Orders" : `Archived (${archivedTotal})`}
+          </button>
+          <Link href="/marketplace" className="agri-button min-h-11 text-sm no-underline">Browse marketplace</Link>
         </div>
-
-        {ordersError || quotationsError ? (
-          <div className="mt-6 rounded-xl bg-[#fff1ec] p-4 text-sm text-[#a34838]">
-            <p role="alert">{toUserFacingErrorMessage(ordersError?.message || quotationsError?.message)}</p>
-            <button
-              type="button"
-              className="agri-button mt-4 min-h-11 text-sm"
-              disabled={ordersQuery.isFetching || quotationsQuery.isFetching}
-              onClick={() => void Promise.all([ordersQuery.refetch(), quotationsQuery.refetch()])}
-            >
-              <Loader2 className={ordersQuery.isFetching || quotationsQuery.isFetching ? "animate-spin" : ""} size={15} /> Retry
-            </button>
+      </WorkspaceHeader>
+      <main className={`${shellContainerClass} py-6`}>
+        {user?.role === "buyer" && user.requestedRole === "admin" && <OfficerApplicationNotice />}
+        {user?.verificationStatus !== "approved" && (
+          <p role="status" className="mb-6 rounded-xl border border-[#ead9a8] bg-[#fff8e3] p-4 text-sm text-[#6b4a00]">
+            Your account must be verified before you can order. <Link href="/profile#verification" className="font-bold text-[#1f5a3c] underline">Open profile verification</Link>
+          </p>
+        )}
+        {error ? (
+          <div className="rounded-xl bg-[#fff1ec] p-4 text-sm text-[#a34838]">
+            <p role="alert">{toUserFacingErrorMessage(error.message)}</p>
+            <button type="button" className="agri-button mt-4 min-h-11 text-sm" disabled={ordersQuery.isFetching || quotationsQuery.isFetching} onClick={() => void Promise.all([ordersQuery.refetch(), quotationsQuery.refetch()])}>Retry</button>
           </div>
         ) : (
-          <section className="mt-7 grid grid-cols-1 gap-7 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)]">
-            <div className="agri-card p-5 sm:p-6">
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#edf4e9] text-[#4b814d]">
-                  <ClipboardList size={19} />
-                </span>
-                <div>
-                  <h2 className="font-display text-2xl font-bold text-[#264f37]">My Orders</h2>
-                  <p className="text-sm text-[#5a6d5f]">Track fulfillment the way marketplace status tabs do.</p>
-                </div>
+          <section className="grid grid-cols-1 items-start gap-7 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)]">
+            <div className="agri-card min-w-0 p-5 sm:p-6">
+              <h2 className="flex items-center gap-3 font-display text-2xl font-bold text-[#264f37]"><ClipboardList size={20} className="text-[#4b814d]" /> {showArchived ? "Archived orders" : "Orders"}</h2>
+              <div className="mt-4">
+                <FilterTabs label="Order status" value={currentTab} onChange={setStatusTab} tabs={tabs.map(tab => ({ id: tab.id, label: tab.label, count: tab.id === "all" ? orders.length : tabCounts[tab.id] ?? 0 }))} />
+                <p className="mt-2 text-sm text-[#5a6d5f]">{tabs.find(tab => tab.id === currentTab)?.hint}</p>
               </div>
-
-              <div
-                className="mt-4 flex gap-2 overflow-x-auto pb-1"
-                role="tablist"
-                aria-label="Order inbox"
-              >
-                {ORDER_INBOX_TABS.map(item => {
-                  const selected = inboxTab === item.id;
-                  const count = item.id === "active" ? activeCount : item.id === "archived" ? archivedCount : deletedCount;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-bold ${selected ? "bg-[#1f4f36] text-white" : "bg-[#edf3e9] text-[#315640]"}`}
-                      onClick={() => setInboxTab(item.id)}
-                    >
-                      {item.label}
-                      {countsQuery.isSuccess ? ` (${count})` : ""}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedOrderIds.length > 0 && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#dce4d6] bg-[#fffdf8] p-3">
-                  <span className="text-sm font-bold text-[#315640]">{selectedOrderIds.length} selected</span>
-                  {inboxTab === "active" ? (
-                    <button type="button" className="agri-ghost min-h-11 text-xs" disabled={archiveMutation.isPending} onClick={() => runBulkArchive("archive")}>
-                      Archive
-                    </button>
-                  ) : inboxTab === "archived" ? (
-                    <button type="button" className="agri-ghost min-h-11 text-xs" disabled={archiveMutation.isPending} onClick={() => runBulkArchive("unarchive")}>
-                      Unarchive
-                    </button>
-                  ) : (
-                    <button type="button" className="agri-ghost min-h-11 text-xs" disabled={archiveMutation.isPending} onClick={() => restoreOrders(selectedOrderIds)}>
-                      <RotateCcw size={14} /> Restore
-                    </button>
-                  )}
-                  {inboxTab !== "deleted" && (
-                    <button type="button" className="agri-ghost min-h-11 text-xs text-[#a34838]" disabled={archiveMutation.isPending} onClick={() => requestOrderDelete(selectedOrderIds)}>
-                      <Trash2 size={14} /> Delete
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Order status filters">
-                  {ORDER_STATUS_TABS.map(item => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={statusTab === item.id}
-                      className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-bold ${statusTab === item.id ? "bg-[#1f4f36] text-white" : "bg-[#edf3e9] text-[#315640]"}`}
-                      onClick={() => setStatusTab(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-                {filteredOrders.length > 0 && (
-                  <label className="flex shrink-0 items-center gap-2 text-xs font-bold text-[#56705c]">
-                    <input
-                      type="checkbox"
-                      checked={filteredOrders.length > 0 && selectedOrderIds.length === filteredOrders.length}
-                      onChange={toggleAllOrders}
-                    />
-                    Select all
-                  </label>
-                )}
-              </div>
-
               <div className="mt-5 space-y-3">
-                {ordersLoading ? (
-                  <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" />
-                ) : filteredOrders.length ? (
-                  filteredOrders.map(row => (
-                    <div key={row.order.id} className="rounded-xl border border-[#e2e9dd] p-4">
-                      <div className="flex flex-wrap items-start gap-3">
-                        <input
-                          type="checkbox"
-                          className="mt-1"
-                          checked={selectedOrderIds.includes(row.order.id)}
-                          onChange={() => toggleOrder(row.order.id)}
-                          aria-label={`Select order ${row.order.id}`}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap justify-between gap-2">
-                            <div>
-                              <Link href={`/orders/${row.order.id}`} className="font-bold text-[#315640] no-underline hover:text-[#1f5a3c]">
-                                Order #{row.order.id} · {row.sellerName || "Farm seller"}
-                              </Link>
-                              <p className="mt-1 text-xs text-[#5a6d5f]">{formatEnumLabel(row.order.orderType)} Order</p>
-                            </div>
-                            <Status value={row.order.status} />
-                          </div>
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            {row.items.map(item => (
-                              <span key={item.item.id} className="rounded-lg bg-[#f0f5ed] px-2 py-1 text-xs text-[#45614e]">
-                                {item.productName} × {item.item.quantity} {item.unit}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-[#edf0e9] pt-3">
-                            <strong className="font-display text-[#27573a]">{peso(row.order.totalCents)}</strong>
-                            <span className="text-xs text-[#5a6d5f]">
-                              {paymentMethodLabel(row.order.paymentMethod || "f2f")} · <Status value={row.order.paymentStatus} />
-                            </span>
-                          </div>
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            <button
-                              type="button"
-                              className="agri-button min-h-11 text-sm"
-                              disabled={openOrderChat.isPending}
-                              onClick={() => openOrderChat.mutate({ orderId: row.order.id })}
-                            >
-                              {openOrderChat.isPending ? <Loader2 className="animate-spin" size={15} /> : <MessageCircle size={15} />} Message
-                            </button>
-                            {inboxTab === "deleted" ? (
-                              <button
-                                type="button"
-                                className="agri-ghost min-h-11 text-sm"
-                                disabled={archiveMutation.isPending}
-                                onClick={() => restoreOrders([row.order.id])}
-                              >
-                                <RotateCcw size={15} /> Restore
-                              </button>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  className="agri-ghost min-h-11 text-sm"
-                                  disabled={archiveMutation.isPending}
-                                  onClick={() => runSingleArchive(row.order.id, inboxTab === "active" ? "archive" : "unarchive")}
-                                >
-                                  {inboxTab === "active" ? "Archive" : "Unarchive"}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="agri-ghost min-h-11 text-sm text-[#a34838]"
-                                  disabled={archiveMutation.isPending}
-                                  onClick={() => requestOrderDelete([row.order.id])}
-                                >
-                                  <Trash2 size={15} /> Delete
-                                </button>
-                              </>
-                            )}
-                          </div>
+                {ordersQuery.isLoading ? (
+                  <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" aria-label="Loading" />
+                ) : visibleOrders.length ? visibleOrders.map(({ order, sellerName, items }) => {
+                  const cashDue = cashDueLabel(order);
+                  return (
+                    <article key={order.id} className="rounded-xl border border-[#e2e9dd] p-4" data-testid={`buyer-order-${order.id}`}>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <Link href={`/orders/${order.id}`} className="font-bold text-[#315640] no-underline hover:text-[#1f5a3c]">Order #{order.id} · {sellerName || "Farm seller"}</Link>
+                          <p className="mt-1 text-xs text-[#5a6d5f]">{formatEnumLabel(order.orderType)} Order</p>
                         </div>
+                        {order.status === "confirmed" && order.fulfillmentMethod === "pickup"
+                          ? <span className="status-pill status-confirmed">Preparing</span>
+                          : <StatusPill value={order.status} />}
                       </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="py-9 text-center text-sm text-[#5a6d5f]">
-                    {inboxTab === "archived" ? "No archived orders yet." : "No orders in this status yet."}
-                  </p>
-                )}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {items.map(item => <span key={item.item.id} className="rounded-lg bg-[#f0f5ed] px-2 py-1 text-xs text-[#45614e]">{item.productName} × {item.item.quantity} {item.unit}</span>)}
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf0e9] pt-3">
+                        <strong className="font-display text-[#27573a]">{peso(order.totalCents)}</strong>
+                        <span className="text-xs text-[#5a6d5f]">
+                          {paymentMethodLabel(order.paymentMethod || "f2f")}
+                          {order.status === "cancelled" && order.paymentStatus !== "refunded" ? null : <> · {cashDue ? <span className="font-bold text-[#315640]">{cashDue}</span> : <StatusPill value={order.paymentStatus} />}</>}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {buyerOrderTab(order) === "to_pay" && order.paymentMethod === "online_auto" && <Link href={`/orders/${order.id}`} className="agri-button min-h-11 text-sm no-underline">Pay now</Link>}
+                        <button type="button" className="agri-ghost min-h-11 text-sm" disabled={openChat.isPending} onClick={() => openChat.mutate({ orderId: order.id })}><MessageCircle size={15} /> Message</button>
+                        {canPartyCancelOrder("buyer", order.status) && <button type="button" className="agri-danger min-h-11 text-sm" onClick={() => setCancelling({ orderId: order.id, party: "buyer" })}>Cancel order</button>}
+                        {isFinishedOrderStatus(order.status) && <button type="button" className="agri-ghost min-h-11 text-sm" disabled={archiveOrder.isPending} onClick={() => archiveOrder.mutate({ orderIds: [order.id], action: showArchived ? "restore" : "archive" })}>{showArchived ? "Restore" : "Archive"}</button>}
+                      </div>
+                    </article>
+                  );
+                }) : <p className="py-9 text-center text-sm text-[#5a6d5f]">No orders here.</p>}
               </div>
             </div>
 
-            <div className="agri-card p-5 sm:p-6">
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#edf4e9] text-[#4b814d]">
-                  <FileText size={19} />
-                </span>
-                <div>
-                  <h2 className="font-display text-2xl font-bold text-[#264f37]">Quotation requests</h2>
-                  <p className="text-sm text-[#5a6d5f]">
-                    {inboxTab === "deleted" ? "Deleted" : inboxTab === "archived" ? "Archived" : "Active"} · {quotationCountsQuery.data?.active ?? 0} active / {quotationCountsQuery.data?.archived ?? 0} archived / {quotationCountsQuery.data?.deleted ?? 0} deleted
-                  </p>
+            <div className="grid min-w-0 gap-7">
+              <div className="agri-card min-w-0 p-5 sm:p-6" id="quotations">
+                <h2 className="flex items-center gap-3 font-display text-2xl font-bold text-[#264f37]"><FileText size={20} className="text-[#4b814d]" /> {showArchived ? "Archived quotations" : "Quotation requests"}</h2>
+                <div className="mt-4"><FilterTabs label="Quotation status" value={currentQuotationTab} onChange={setQuotationTab} tabs={QUOTATION_TABS.map(tab => ({ ...tab, count: quotationTabCounts[tab.id] ?? 0 }))} /></div>
+                <div className="mt-5 space-y-3">
+                  {quotationsQuery.isLoading ? <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" aria-label="Loading" />
+                    : visibleQuotations.length ? visibleQuotations.map(row => (
+                      <BuyerQuotationCard
+                        key={row.quotation.id}
+                        row={row}
+                        archived={showArchived}
+                        archivePending={archiveQuotation.isPending}
+                        onArchive={action => archiveQuotation.mutate({ quotationIds: [row.quotation.id], action, side: "buyer" })}
+                        onChanged={refresh}
+                      />
+                    )) : <p className="py-9 text-center text-sm text-[#5a6d5f]">No {currentQuotationTab} quotations.</p>}
                 </div>
               </div>
-              {quotations.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <label className="flex items-center gap-2 text-xs font-bold text-[#56705c]">
-                    <input
-                      type="checkbox"
-                      checked={selectedQuotationIds.length === quotations.length}
-                      onChange={toggleAllQuotations}
-                    />
-                    Select all quotation requests
-                  </label>
-                  {selectedQuotationIds.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-[#315640]">{selectedQuotationIds.length} selected</span>
-                      {inboxTab === "deleted" ? (
-                        <button type="button" className="agri-ghost min-h-11 text-xs" disabled={quotationStateMutation.isPending} onClick={() => restoreQuotations(selectedQuotationIds)}>
-                          <RotateCcw size={14} /> Restore
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="agri-ghost min-h-11 text-xs"
-                          disabled={quotationStateMutation.isPending}
-                          onClick={() => quotationStateMutation.mutate({
-                            quotationIds: selectedQuotationIds,
-                            action: inboxTab === "active" ? "archive" : "unarchive",
-                            side: "buyer",
-                          })}
-                        >
-                          {inboxTab === "active" ? "Archive" : "Unarchive"}
-                        </button>
-                      )}
-                      {inboxTab !== "deleted" && (
-                        <button type="button" className="agri-ghost min-h-11 text-xs text-[#a34838]" disabled={quotationStateMutation.isPending} onClick={() => requestQuotationDelete(selectedQuotationIds)}>
-                          <Trash2 size={14} /> Delete
-                        </button>
-                      )}
-                    </div>
-                  )}
+              {!showArchived && receiptPayments.length > 0 && (
+                <div className="agri-card min-w-0 p-5 sm:p-6">
+                  <h2 className="font-display text-2xl font-bold text-[#264f37]">Payment receipts</h2>
+                  <p className="mt-1 text-sm text-[#5a6d5f]">Submit or resend a receipt after paying with the AgriCoop QR.</p>
+                  <div className="mt-5 max-h-[32rem] space-y-4 overflow-y-auto">
+                    {receiptPayments.map(payment => <BuyerPaymentProof key={payment.id} payment={payment} onSubmitted={refresh} />)}
+                  </div>
                 </div>
               )}
-              <div className="mt-5 space-y-3">
-                {quotationsLoading ? (
-                  <Loader2 className="mx-auto my-8 animate-spin text-[#5d8a5e]" />
-                ) : quotations.length ? (
-                  quotations.map(row => (
-                    <div key={row.quotation.id} className="flex gap-3 rounded-xl bg-[#f2f6ef] p-4">
-                      <input
-                        type="checkbox"
-                        className="mt-1"
-                        checked={selectedQuotationIds.includes(row.quotation.id)}
-                        onChange={() => toggleQuotation(row.quotation.id)}
-                        aria-label={`Select quotation request ${row.quotation.id}`}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex justify-between gap-2">
-                          <div>
-                            <p className="font-bold text-[#315640]">{row.productName}</p>
-                            <p className="mt-1 text-xs text-[#5a6d5f]">
-                              {row.quotation.requestedQty} {row.unit} from {row.sellerName || "farm seller"}
-                            </p>
-                          </div>
-                          <Status value={row.quotation.status} />
-                        </div>
-                        {row.quotation.quotedPriceCents && (
-                          <p className="mt-3 font-display text-lg font-bold text-[#2b603f]">
-                            {peso(row.quotation.quotedPriceCents)} per {row.unit}
-                          </p>
-                        )}
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {inboxTab === "deleted" ? (
-                            <button
-                              type="button"
-                              className="agri-ghost min-h-11 px-3 py-1.5 text-xs"
-                              disabled={quotationStateMutation.isPending}
-                              onClick={() => restoreQuotations([row.quotation.id])}
-                            >
-                              <RotateCcw size={14} /> Restore
-                            </button>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                className="agri-ghost min-h-11 px-3 py-1.5 text-xs"
-                                disabled={quotationStateMutation.isPending}
-                                onClick={() => quotationStateMutation.mutate({
-                                  quotationIds: [row.quotation.id],
-                                  action: inboxTab === "active" ? "archive" : "unarchive",
-                                  side: "buyer",
-                                })}
-                              >
-                                {inboxTab === "active" ? "Archive" : "Unarchive"}
-                              </button>
-                              <button
-                                type="button"
-                                className="agri-ghost min-h-11 px-3 py-1.5 text-xs text-[#a34838]"
-                                disabled={quotationStateMutation.isPending}
-                                onClick={() => requestQuotationDelete([row.quotation.id])}
-                              >
-                                <Trash2 size={14} /> Delete
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="py-9 text-center text-sm text-[#5a6d5f]">
-                    {inboxTab === "deleted" ? "No deleted quotation requests." : inboxTab === "archived" ? "No archived quotation requests." : "No quotation requests yet."}
-                  </p>
-                )}
-              </div>
             </div>
           </section>
         )}
       </main>
-      <AlertDialog open={deleteTarget !== null} onOpenChange={open => { if (!open) setDeleteTarget(null); }}>
-        <AlertDialogContent className="bg-white">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete {deleteTarget?.ids.length === 1 ? "this" : `${deleteTarget?.ids.length ?? 0}`} {deleteTarget?.kind === "orders" ? "order" : "quotation request"}{deleteTarget?.ids.length === 1 ? "" : "s"} from your list?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {hasInProgressOrderToDelete
-                ? "This only removes it from your list. The seller can still see it."
-                : "This only removes the selected item(s) from your list. It does not change the order, quotation, payment, or the other party's view."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={archiveMutation.isPending || quotationStateMutation.isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-[#a34838] text-white hover:bg-[#8f3c30]"
-              disabled={archiveMutation.isPending || quotationStateMutation.isPending}
-              onClick={confirmDelete}
-            >
-              Delete from my list
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <OrderCancelDialog target={cancelling} onClose={() => setCancelling(null)} onDone={refresh} />
     </>
   );
 }

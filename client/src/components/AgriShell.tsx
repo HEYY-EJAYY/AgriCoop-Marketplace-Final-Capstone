@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatUserRoleChip, roleDisplayLabel } from "@/lib/roleLabels";
 import { formatDateTimeManila, formatRelativeTime } from "@/lib/datetime";
+import { notificationHref } from "@/lib/notificationHref";
 import { trpc } from "@/lib/trpc";
 import {
   LOGGED_OUT_CENTER,
@@ -53,7 +54,7 @@ export const fullBleedClass = "agri-full-bleed";
 
 const navLinkClass = (active: boolean) =>
   `inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-bold no-underline ${
-    active ? "text-[#1f5a3c]" : "text-[#5a6d5f] hover:text-[#1f5a3c] hover:bg-[#edf3e9]"
+    active ? "bg-[#dcebd3] text-[#174a31]" : "text-[#4c5f52] hover:bg-[#f1f6ee] hover:text-[#1f5a3c]"
   }`;
 
 function NavLinks({ items, className = "", onNavigate, badges }: { items: NavItem[]; className?: string; onNavigate?: () => void; badges?: Record<string, number> }) {
@@ -131,6 +132,8 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const NOTIFICATION_PAGE = 20;
+
 export function NotificationBell() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -165,10 +168,11 @@ export function NotificationBell() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [sortOldestFirst, setSortOldestFirst] = useState(false);
+  const [shownCount, setShownCount] = useState(NOTIFICATION_PAGE);
   const sortedNotifications = sortOldestFirst
     ? [...notifications].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id - b.id)
     : notifications;
-  const visibleNotifications = sortedNotifications.slice(0, 12);
+  const visibleNotifications = sortedNotifications.slice(0, shownCount);
   const allVisibleSelected = visibleNotifications.length > 0 && visibleNotifications.every(n => selected.has(n.id));
   const toggleSelected = (id: number) => setSelected(prev => {
     const next = new Set(prev);
@@ -184,7 +188,7 @@ export function NotificationBell() {
         className="relative grid h-11 w-11 place-items-center rounded-xl text-[#315640] hover:bg-[#edf3e9]"
         aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
         aria-expanded={open}
-        onClick={() => setOpen(value => !value)}
+        onClick={() => { setShownCount(NOTIFICATION_PAGE); setOpen(value => !value); }}
       >
         <Bell size={18} />
         {unreadCount > 0 && (
@@ -194,14 +198,17 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-96 max-w-[92vw] overflow-hidden rounded-xl border border-[#dce4d6] bg-white shadow-xl">
-          <div className="flex items-center justify-between gap-2 border-b border-[#e3e9de] p-3">
+        <div
+          className="fixed inset-x-3 top-[4.25rem] z-50 flex max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-xl border border-[#dce4d6] bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[min(36rem,calc(100dvh-6rem))] sm:w-96"
+          data-testid="notification-panel"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#e3e9de] p-3">
             <span className="font-bold text-[#264f37]">Notifications</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 className="text-xs font-semibold text-[#1f5a3c] hover:underline"
-                onClick={() => setSortOldestFirst(value => !value)}
+                onClick={() => { setShownCount(NOTIFICATION_PAGE); setSortOldestFirst(value => !value); }}
                 aria-label={sortOldestFirst ? "Sort newest first" : "Sort oldest first"}
               >
                 {sortOldestFirst ? "Newest" : "Oldest"}
@@ -214,7 +221,7 @@ export function NotificationBell() {
             </div>
           </div>
           {notifications.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#edf0e9] bg-[#f7faf5] px-3 py-2 text-xs text-[#4c5f52]">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#edf0e9] bg-[#f7faf5] px-3 py-2 text-xs text-[#4c5f52]">
               <label className="flex items-center gap-1.5">
                 <input
                   type="checkbox"
@@ -241,14 +248,26 @@ export function NotificationBell() {
               )}
             </div>
           )}
+          <div
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+            data-testid="notification-list"
+            tabIndex={0}
+            role="region"
+            aria-label="Notification list"
+            onScroll={event => {
+              const list = event.currentTarget;
+              if (list.scrollHeight - list.scrollTop - list.clientHeight < 160 && shownCount < notifications.length) {
+                setShownCount(count => count + NOTIFICATION_PAGE);
+              }
+            }}
+          >
           {error ? (
             <NotificationQueryError message="Notifications could not be loaded." isRetrying={isFetching} onRetry={() => { void refetch(); }} />
           ) : isLoading ? (
             <p className="p-4 text-sm text-[#5a6d5f]">Loading notifications...</p>
           ) : notifications.length ? (
             visibleNotifications.map(notification => {
-              const href =
-                notification.link?.startsWith("/") && !notification.link.startsWith("//") ? notification.link : "/dashboard";
+              const href = notificationHref(notification, user.role);
               const content = (
                 <>
                   <span className="flex items-start gap-2">
@@ -303,6 +322,7 @@ export function NotificationBell() {
           ) : (
             <p className="p-4 text-sm text-[#5a6d5f]">No notifications yet.</p>
           )}
+          </div>
         </div>
       )}
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
@@ -341,6 +361,7 @@ export function ProfileMenu({ onNavigate }: { onNavigate?: () => void }) {
     setPhotoBroken(false);
   }, [user?.profileImageUrl]);
   if (!user) return null;
+  const isStaff = user.role === "admin" || user.role === "superadmin";
   const showPhoto = Boolean(user.profileImageUrl) && !photoBroken;
   const initials = (user.name?.trim().charAt(0) || "?").toUpperCase();
 
@@ -393,12 +414,17 @@ export function ProfileMenu({ onNavigate }: { onNavigate?: () => void }) {
           <Link href="/profile" className={menuItemClass} role="menuitem" onClick={() => closeAnd()}>
             My Profile
           </Link>
-          <Link href="/dashboard" className={menuItemClass} role="menuitem" onClick={() => closeAnd()}>
-            My Workspace
-          </Link>
-          <Link href="/messages" className={menuItemClass} role="menuitem" onClick={() => closeAnd()}>
-            Messages
-          </Link>
+          {/* Buyers and sellers reach these from the main navigation; staff have no such links there. */}
+          {isStaff && (
+            <>
+              <Link href="/dashboard" className={menuItemClass} role="menuitem" onClick={() => closeAnd()}>
+                My Workspace
+              </Link>
+              <Link href="/messages" className={menuItemClass} role="menuitem" onClick={() => closeAnd()}>
+                Messages
+              </Link>
+            </>
+          )}
           <Link href="/support" className={menuItemClass} role="menuitem" onClick={() => closeAnd()}>
             Support
           </Link>
@@ -548,10 +574,10 @@ function HeaderRightActions({
 
   return (
     <>
-      <div className="hidden shrink-0 items-center gap-1 sm:gap-2 lg:flex">
-        {user.role === "buyer" && <BuyerCartLink />}
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        {user.role === "buyer" && <span className="hidden lg:block"><BuyerCartLink /></span>}
         <NotificationBell />
-        <ProfileMenu />
+        <span className="hidden min-w-0 lg:block"><ProfileMenu /></span>
       </div>
       <MobileMenuToggle open={menuOpen} onToggle={onToggleMenu} toggleRef={toggleRef} />
     </>
@@ -649,60 +675,18 @@ export function PageFrame({ children }: { children: ReactNode }) {
   );
 }
 
+/** The site header plus the page's own title. The header is identical on every page, so the menu never moves. */
 export function WorkspaceHeader({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  const { user, loading, logout } = useAuth();
-  const compactNav = !loading && user ? centerNavForRole(user.role) : LOGGED_OUT_CENTER;
-  const [menuOpen, setMenuOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement | null>(null);
-  const overlayUser = !loading && user ? { name: user.name, role: user.role } : null;
-  const { counts } = usePendingCounts(Boolean(user) && !loading);
-  const navBadges = useMemo(
-    () => (user ? centerNavBadges(counts, user.role) : undefined),
-    [user, counts],
-  );
-
   return (
-    <header className="sticky top-0 z-50 border-b border-[#dde4d9] bg-[#fffdf8]" data-testid="site-header">
-      <div className={`${SHELL} flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-5`}>
-        <div className="flex min-w-0 items-start gap-3">
-          <BrandMark compact />
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold text-[#174a31]">{title}</h1>
-            <p className="mt-1 max-w-xl text-sm text-[#5a6d5f]">{description}</p>
-          </div>
-          <div className="ml-auto lg:hidden">
-            <MobileMenuToggle open={menuOpen} onToggle={() => setMenuOpen(value => !value)} toggleRef={toggleRef} />
-          </div>
+    <>
+      <PublicHeader />
+      <div className={`${SHELL} flex flex-wrap items-end justify-between gap-4 pt-7`} data-testid="page-title">
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-bold text-[#174a31]">{title}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-[#5a6d5f]">{description}</p>
         </div>
-
-        <NavLinks
-          items={compactNav}
-          badges={navBadges}
-          className="hidden flex-wrap items-center gap-0.5 lg:flex lg:justify-center"
-        />
-
-        <div className="hidden shrink-0 flex-wrap items-center gap-2 lg:flex">
-          {loading || !user ? (
-            <LoggedOutAuthActions source="WorkspaceHeader" />
-          ) : (
-            <>
-              {user.role === "buyer" && <BuyerCartLink />}
-              <NotificationBell />
-              <ProfileMenu />
-              {children}
-            </>
-          )}
-        </div>
+        {children}
       </div>
-      <MobileMenuOverlay
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        navItems={compactNav}
-        user={overlayUser}
-        onLogout={() => void logout()}
-        badges={navBadges}
-        toggleRef={toggleRef}
-      />
-    </header>
+    </>
   );
 }

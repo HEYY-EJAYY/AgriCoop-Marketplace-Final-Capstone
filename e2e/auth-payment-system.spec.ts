@@ -101,7 +101,7 @@ test.describe("authenticated system payment E2E", () => {
   test("seller listing has pickup/delivery only and no payment QR UI", async ({ page }) => {
     await signIn(page, sellerEmail, sellerPassword);
     await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: /Farmer workspace|Seller workspace/i }).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /Seller Center/i }).first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/Accepts Online Payment/i)).toHaveCount(0);
     await expect(page.getByText(/Online payment \(seller\)/i)).toHaveCount(0);
     await expect(page.getByText(/Upload QR/i)).toHaveCount(0);

@@ -8,7 +8,7 @@ Screenshots come from the local test system (test data; personal details blurred
 1. Open the site → **Sign in** → **Create account**, choose **Buyer**. Use a password of at least
    8 characters with a letter and a number. Confirm the email Supabase sends you.
 2. On first sign-in, read the Privacy Notice, tick the box and choose **Agree and continue**.
-3. Upload your ID under **Profile → Verification**. A cooperative officer approves it; until then
+3. Upload your ID under **My Profile → Verification**. A cooperative officer approves it; until then
    you can browse but not order.
 
 ![Sign in](guides/images/public-sign-in.png)
@@ -35,8 +35,22 @@ Open a product for photos, the seller and cooperative, and stock.
 ![Checkout](guides/images/buyer-checkout.png)
 
 ## 4. Follow your orders
-**My Orders** shows every order and its status (Submitted → Confirmed → Ready → Completed). Each
-order page shows who is involved, the items, how payment works, and a timeline.
+**My Orders** sorts every order into one tab:
+
+| Tab | What it means |
+| --- | --- |
+| **To Pay** | Online orders waiting for your payment. Cash orders are never here. |
+| **To Confirm** | Waiting for the cooperative officer to approve the order. |
+| **To Ship** | Approved. The seller is preparing it. |
+| **To Receive** | Ready for pickup or on the way to you. |
+| **Completed** | Received and fully paid. |
+| **Cancelled** | Cancelled or declined, with the reason. |
+
+Unpaid cash orders show **Pay at pickup** or **Pay on delivery**. You can choose **Cancel order**
+until an officer approves it. If you already paid, the officer reviews the refund first. Completed
+and cancelled orders can be archived and restored; active orders always stay visible.
+
+Each order page shows who is involved, the items, how payment works, and a timeline.
 **Message about this order** opens a chat with the seller.
 
 ![My orders](guides/images/buyer-my-orders.png)
@@ -44,14 +58,14 @@ order page shows who is involved, the items, how payment works, and a timeline.
 
 ## 5. Quotations for larger quantities
 On a product, **Request quotation** with the quantity you need. The seller replies with a price on
-your **Dashboard**; accept it and choose **Place order at quoted price**. The quotation then shows
+**My Orders → Quotation requests** (Responded tab); accept it and choose **Place order at quoted price**. The quotation then shows
 **Ordered (#N)** with a link to the order.
 
 ![Quotations](guides/images/buyer-dashboard-quotations.png)
 
 ## 6. Messages, notifications, help
 New messages and status changes appear without reloading (bell icon and **Messages**).
-**Support** opens a ticket with the cooperative.
+**Support** (in the account menu at the top right) opens a ticket with the cooperative.
 
 ![Messages](guides/images/buyer-messages.png)
 

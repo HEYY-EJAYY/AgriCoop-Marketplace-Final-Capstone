@@ -229,12 +229,16 @@ export function MobileMenuOverlay({
               <Link href="/profile" onClick={onClose} className={itemClass}>
                 My Profile
               </Link>
-              <Link href="/dashboard" onClick={onClose} className={itemClass}>
-                My Workspace
-              </Link>
-              <Link href="/messages" onClick={onClose} className={itemClass}>
-                Messages
-              </Link>
+              {(user.role === "admin" || user.role === "superadmin") && (
+                <>
+                  <Link href="/dashboard" onClick={onClose} className={itemClass}>
+                    My Workspace
+                  </Link>
+                  <Link href="/messages" onClick={onClose} className={itemClass}>
+                    Messages
+                  </Link>
+                </>
+              )}
               <Link href="/support" onClick={onClose} className={itemClass}>
                 Support
               </Link>

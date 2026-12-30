@@ -210,9 +210,10 @@ test("4. order lifecycle: officer approves → seller marks ready → officer re
   let card = await officerCard();
   await card.getByRole("button", { name: "Approve order" }).click(); await settle(officer, 1500);
   record("officer", "approves the order", true);
-  await seller.goto("/dashboard"); await settle(seller, 1500);
+  await seller.goto("/dashboard?tab=orders"); await settle(seller, 1500);
+  await seller.getByTestId("tab-preparing").click(); await settle(seller, 500);
   record("seller", "sees the new order", (await seller.locator("body").innerText()).includes(`Order #${id}`));
-  const sellerOrder = seller.locator("div.rounded-xl").filter({ hasText: `Order #${id}` }).first();
+  const sellerOrder = seller.getByTestId(`queue-order-${id}`);
   await sellerOrder.getByRole("button", { name: "Mark ready" }).click(); await settle(seller, 1500);
   await blurAndShot(seller, "seller-order-ready");
   card = await officerCard();
@@ -234,6 +235,26 @@ test("4. order lifecycle: officer approves → seller marks ready → officer re
   expect(results.filter(r => !r.ok)).toEqual([]);
 });
 
+test("4b. decline and cancel show the same status to buyer, seller and officer", async () => {
+  const buyer = ctx.buyer!.page, seller = ctx.seller!.page, officer = ctx.officer!.page;
+  const productId = created.productId as number;
+  const qty = ((await trpc(buyer, "marketplace.byId", { id: productId })).data?.product?.minOrderQty as number | undefined) ?? 1;
+  for (const [who, page, path] of [["seller declines", seller, "orders.decline"], ["buyer cancels", buyer, "orders.cancelMine"]] as const) {
+    const placed = await trpc(buyer, "orders.create", { items: [{ productId, quantity: qty }], paymentMethod: "cash_pickup", fulfillmentMethod: "pickup", buyerNote: LABEL, clientRequestId: crypto.randomUUID() }, "mutation");
+    record("buyer", `${who}: order placed`, placed.ok, placed.ok ? "" : placed.message);
+    if (!placed.ok) continue;
+    const orderId = placed.data.orderId as number;
+    ((created.extraOrderIds ??= []) as number[]).push(orderId);
+    const hide = await trpc(seller, "orders.updateArchive", { orderIds: [orderId], action: "archive", side: "seller" }, "mutation");
+    record("seller", `${who}: an active order cannot be hidden`, !hide.ok);
+    const done = await trpc(page, path, { orderId, reason: LABEL }, "mutation");
+    record("all", `${who}: accepted`, done.ok, done.ok ? "" : done.message);
+    const seen = await Promise.all([buyer, seller, officer].map(async p => (await trpc(p, "orders.byId", { id: orderId })).data?.order?.status));
+    record("all", `${who}: all three see Cancelled`, seen.every(status => status === "cancelled"), seen.join(" / "));
+  }
+  expect(results.filter(r => !r.ok)).toEqual([]);
+});
+
 test("5. quotation → accept → double-click place order → 'Ordered (#N)'", async () => {
   const buyer = ctx.buyer!.page, seller = ctx.seller!.page;
   const productId = created.productId as number;
@@ -247,9 +268,14 @@ test("5. quotation → accept → double-click place order → 'Ordered (#N)'", 
   created.quotationId = quote?.id;
   const resp = await trpc(seller, "quotations.respond", { quotationId: quote.id, quotedPriceCents: product.priceCents, sellerNote: LABEL, status: "responded" }, "mutation");
   record("seller", "responds with a price", resp.ok, resp.ok ? "" : resp.message);
-  await buyer.goto("/dashboard"); await settle(buyer, 2000);
-  await buyer.getByRole("button", { name: "Accept quote" }).first().click(); await settle(buyer, 1500);
-  const place = buyer.getByRole("button", { name: "Place order at quoted price" }).first();
+  // Only ever touch this run's own quotation: the account may have others.
+  const card = buyer.getByTestId(`buyer-quotation-${quote.id}`);
+  const showAccepted = () => buyer.locator("#quotations").getByRole("tab", { name: /^Accepted/ }).click();
+  await buyer.goto("/activity"); await settle(buyer, 2000);
+  await buyer.locator("#quotations").getByRole("tab", { name: /^Responded/ }).click();
+  await card.getByRole("button", { name: "Accept quote" }).click(); await settle(buyer, 1500);
+  await showAccepted();
+  const place = card.getByRole("button", { name: "Place order at quoted price" });
   await place.scrollIntoViewIfNeeded();
   await place.dblclick(); await buyer.waitForTimeout(4000); await settle(buyer, 1500);
   const mine = await trpc(buyer, "quotations.buyerMine");
@@ -258,9 +284,10 @@ test("5. quotation → accept → double-click place order → 'Ordered (#N)'", 
   const orders = await trpc(buyer, "orders.buyerMine");
   const fromQuote = (orders.data ?? []).map((r: any) => r.order ?? r).filter((o: any) => o.id === row?.orderedOrderId);
   record("buyer", "double-click created exactly one order from the quotation", Boolean(row?.orderedOrderId) && fromQuote.length === 1, `order ${row?.orderedOrderId}`);
-  await buyer.goto("/dashboard"); await settle(buyer, 2000);
-  const link = buyer.getByRole("link", { name: `Ordered (#${row?.orderedOrderId})` });
-  record("buyer", "dashboard shows 'Ordered (#N)' and hides the place-order button", (await link.count()) === 1 && (await buyer.getByRole("button", { name: "Place order at quoted price" }).count()) === 0);
+  await buyer.goto("/activity"); await settle(buyer, 2000);
+  await showAccepted(); await settle(buyer, 500);
+  const link = card.getByRole("link", { name: `Ordered (#${row?.orderedOrderId})` });
+  record("buyer", "My Orders shows 'Ordered (#N)' and hides the place-order button", (await link.count()) === 1 && (await card.getByRole("button", { name: "Place order at quoted price" }).count()) === 0);
   if (await link.count()) { await link.scrollIntoViewIfNeeded(); await blurAndShot(buyer, "buyer-quotation-ordered"); }
   expect(results.filter(r => !r.ok)).toEqual([]);
 });
@@ -273,10 +300,33 @@ test("6. superadmin pages load", async () => {
   expect(results.filter(r => !r.ok)).toEqual([]);
 });
 
+test("6b. the header menu stays in the same place on every buyer and seller page", async () => {
+  const pages = {
+    buyer: ["/marketplace", "/activity", "/messages", "/support", "/profile"],
+    seller: ["/marketplace", "/dashboard", "/dashboard?tab=orders", "/dashboard?tab=quotations", "/messages", "/support", "/profile"],
+  };
+  for (const role of ["buyer", "seller"] as const) {
+    const page = ctx[role]!.page;
+    const original = page.viewportSize();
+    for (const width of [1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const positions = new Set<string>();
+      for (const path of pages[role]) {
+        await page.goto(path); await settle(page, 1200);
+        const box = await page.getByTestId("nav-link-Marketplace").boundingBox();
+        positions.add(`${Math.round(box?.x ?? -1)},${Math.round(box?.y ?? -1)}`);
+      }
+      record(role, `menu position is identical on ${pages[role].length} pages at ${width}px`, positions.size === 1, Array.from(positions).join(" / "));
+    }
+    if (original) await page.setViewportSize(original);
+  }
+  expect(results.filter(r => !r.ok)).toEqual([]);
+});
+
 async function cleanUp(set: Record<string, unknown>, label: string) {
   const officer = ctx.officer!.page, buyer = ctx.buyer!.page;
-  for (const key of ["cartOrderId", "quotedOrderId"]) {
-    const id = set[key] as number | undefined;
+  const ids = [set.cartOrderId, set.quotedOrderId, ...((set.extraOrderIds as number[] | undefined) ?? [])] as Array<number | undefined>;
+  for (const id of ids) {
     if (!id) continue;
     // A recorded payment must be refunded in full before the order can be cancelled (business rule).
     const queue = await trpc(officer, "payments.refundQueue");

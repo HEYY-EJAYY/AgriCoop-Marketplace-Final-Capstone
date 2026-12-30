@@ -1,6 +1,7 @@
 import { shellContainerClass, WorkspaceHeader } from "@/components/AgriShell";
 import { ProductImage } from "@/components/ProductImage";
 import { FulfillmentBadge } from "@/components/FulfillmentBadge";
+import { OrderCancelDialog, type OrderCancelTarget } from "@/components/OrderCancelDialog";
 import { StatusPill } from "@/components/StatusPill";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { formatDateTimeManila } from "@/lib/datetime";
@@ -12,6 +13,7 @@ import {
   paymentMethodLabel,
   paymentStatusLabel,
 } from "@shared/paymentMethods";
+import { canPartyCancelOrder, cashDueLabel } from "@shared/orderLifecycle";
 import { toUserFacingErrorMessage } from "@shared/userFacingErrors";
 import { formatEnumLabel } from "@shared/enumLabels";
 import { formatPickupAddress } from "@shared/pickupAddress";
@@ -169,6 +171,7 @@ export default function OrderDetail() {
   const [match, params] = useRoute("/orders/:id");
   const rawId = match ? params?.id : undefined;
   const orderId = Number(rawId);
+  const [cancelling, setCancelling] = useState<OrderCancelTarget | null>(null);
   const validId = Number.isSafeInteger(orderId) && orderId > 0;
   const { user } = useAuth();
   const [reviewNote, setReviewNote] = useState("");
@@ -331,6 +334,13 @@ export default function OrderDetail() {
     && order.status !== "cancelled"
     && order.status !== "completed";
 
+  const cancelParty = user?.id === order.buyerId ? "buyer" as const : user?.id === order.sellerId ? "seller" as const : null;
+  const canCancel = cancelParty !== null && canPartyCancelOrder(cancelParty, order.status);
+  const cashDue = cashDueLabel({ status: order.status, paymentStatus: paymentStatus ?? "", paymentMethod });
+  const backLink = isOfficer
+    ? { href: "/dashboard?section=orders", label: "Order Management" }
+    : cancelParty === "seller" ? { href: "/dashboard?tab=orders", label: "Fulfillment Queue" } : { href: "/activity", label: "My Orders" };
+
   return (
     <>
       <WorkspaceHeader
@@ -339,7 +349,7 @@ export default function OrderDetail() {
       />
       <main className={`${shellContainerClass} py-8`}>
         <nav className="mb-5 text-xs font-bold text-[#55705a]" aria-label="Breadcrumb">
-          <Link href="/dashboard" className="no-underline hover:text-[#1f5a3c]">Dashboard</Link>
+          <Link href={backLink.href} className="no-underline hover:text-[#1f5a3c]">{backLink.label}</Link>
           <span className="mx-2">/</span>
           <span className="text-[#214b35]">Order #{order.id}</span>
         </nav>
@@ -467,7 +477,7 @@ export default function OrderDetail() {
             </div>
             <div className="rounded-xl bg-[#f2f6ef] p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-[#5a6d5f]">Payment status</p>
-              <p className="mt-1 font-bold text-[#315640]">{paymentStatusLabel(paymentStatus)}</p>
+              <p className="mt-1 font-bold text-[#315640]">{cashDue ?? paymentStatusLabel(paymentStatus)}</p>
               {showWaitingForConfirmation && (
                 <p className="mt-2 text-sm font-bold text-[#315640]">Waiting for payment confirmation</p>
               )}
@@ -587,7 +597,12 @@ export default function OrderDetail() {
                 </button>
               </div>
             )}
-            {!showRecordCash && !showReviewProof && (
+            {canCancel && cancelParty && (
+              <button type="button" className="agri-danger min-h-11 text-sm" onClick={() => setCancelling({ orderId: order.id, party: cancelParty })}>
+                {cancelParty === "seller" ? "Decline order" : "Cancel order"}
+              </button>
+            )}
+            {!showRecordCash && !showReviewProof && !canCancel && (
               <p className="text-sm text-[#5a6d5f]">
                 {paymentStatusLabel(paymentStatus)}
                 {!canRecordCash && !canReviewProof
@@ -598,6 +613,15 @@ export default function OrderDetail() {
           </div>
         </section>
       </main>
+      <OrderCancelDialog
+        target={cancelling}
+        onClose={() => setCancelling(null)}
+        onDone={() => {
+          void refetch();
+          void utils.orders.buyerMine.invalidate();
+          void utils.orders.sellerMine.invalidate();
+        }}
+      />
     </>
   );
 }

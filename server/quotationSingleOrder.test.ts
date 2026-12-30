@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { findOrderForQuotation } from "./orderIdempotency";
 
 const routers = readFileSync(new URL("./routers.ts", import.meta.url), "utf8");
-const dashboard = readFileSync(new URL("../client/src/pages/Dashboard.tsx", import.meta.url), "utf8");
+const dashboard = readFileSync(new URL("../client/src/components/BuyerQuotationCard.tsx", import.meta.url), "utf8");
 
 describe("one accepted quotation yields one order", () => {
   it("finds the live order placed from a quotation via its order conversation, ignoring cancelled orders", async () => {
@@ -33,7 +33,7 @@ describe("one accepted quotation yields one order", () => {
   });
 
   it("'Place order at quoted price' sends a stable clientRequestId per quotation", () => {
-    expect(dashboard).toContain("const quotedOrderRequestIds = useRef(new Map<string, string>());");
-    expect(dashboard).toContain("clientRequestId: requestIdFor(quotedOrderRequestIds.current, `quotation:${row.quotation.id}:${quotedPaymentMethod}`)");
+    expect(dashboard).toContain("const requestIds = useRef(new Map<string, string>());");
+    expect(dashboard).toContain("clientRequestId: requestIdFor(requestIds.current, `quotation:${quotation.id}:${paymentMethod}`)");
   });
 });

@@ -37,7 +37,7 @@ import {
   upsertUser,
   withRequestDatabaseScope,
 } from "./db";
-import { assertBuyerOwnsOrders } from "./orderArchive";
+import { assertBuyerOwnsOrders, assertOrdersCanBeArchived } from "./orderArchive";
 import { normalizeCooperativeName } from "./cooperativeNames";
 import { isDuplicateSignupError, RegistrationRateLimitError, registrationRateLimiter } from "./registration";
 import { resolveUserCooperativeSelection, type ResolveUserCooperativeResult } from "./userCooperatives";
@@ -687,13 +687,10 @@ export async function upsertPerUserThreadState(args: {
 
 export const orderArchiveProcedures = {
   buyerMine: protectedProcedure
-    .input(z.object({ archived: z.boolean().optional(), deleted: z.boolean().optional() }).optional())
+    .input(z.object({ archived: z.boolean().optional() }).optional())
     .query(({ ctx, input }) => {
       requireOperationalRole(ctx.user, ["buyer", "seller"]);
-      return getBuyerOrders(ctx.user.id, {
-        archived: input?.archived ?? false,
-        deleted: input?.deleted ?? false,
-      });
+      return getBuyerOrders(ctx.user.id, { archived: input?.archived ?? false });
     }),
   buyerMineCounts: protectedProcedure.query(({ ctx }) => {
     requireOperationalRole(ctx.user, ["buyer", "seller"]);
@@ -702,16 +699,17 @@ export const orderArchiveProcedures = {
   updateArchive: protectedProcedure
     .input(z.object({
       orderIds: z.array(z.number().int().positive()).min(1).max(100),
-      action: z.enum(["archive", "unarchive", "delete", "restore"]),
+      action: z.enum(["archive", "restore"]),
     }).strict())
     .mutation(async ({ ctx, input }) => {
       requireOperationalRole(ctx.user, ["buyer", "seller"]);
       const db = await dbOrThrow();
-      const owned = await db.select({ id: orders.id }).from(orders).where(and(
+      const owned = await db.select({ id: orders.id, status: orders.status }).from(orders).where(and(
         eq(orders.buyerId, ctx.user.id),
         inArray(orders.id, input.orderIds),
       ));
       assertBuyerOwnsOrders(input.orderIds, owned);
+      if (input.action === "archive") assertOrdersCanBeArchived(owned);
       for (const order of owned) {
         await upsertPerUserThreadState({
           userId: ctx.user.id,
@@ -723,13 +721,10 @@ export const orderArchiveProcedures = {
       return { success: true, count: owned.length };
     }),
   sellerMine: protectedProcedure
-    .input(z.object({ archived: z.boolean().optional(), deleted: z.boolean().optional() }).optional())
+    .input(z.object({ archived: z.boolean().optional() }).optional())
     .query(({ ctx, input }) => {
       requireOperationalRole(ctx.user, ["seller"]);
-      return getSellerOrders(ctx.user.id, {
-        archived: input?.archived ?? false,
-        deleted: input?.deleted ?? false,
-      });
+      return getSellerOrders(ctx.user.id, { archived: input?.archived ?? false });
     }),
   sellerMineCounts: protectedProcedure.query(({ ctx }) => {
     requireOperationalRole(ctx.user, ["seller"]);
@@ -738,18 +733,19 @@ export const orderArchiveProcedures = {
   sellerUpdateArchive: protectedProcedure
     .input(z.object({
       orderIds: z.array(z.number().int().positive()).min(1).max(100),
-      action: z.enum(["archive", "unarchive", "delete", "restore"]),
+      action: z.enum(["archive", "restore"]),
     }).strict())
     .mutation(async ({ ctx, input }) => {
       requireOperationalRole(ctx.user, ["seller"]);
       const db = await dbOrThrow();
-      const owned = await db.select({ id: orders.id }).from(orders).where(and(
+      const owned = await db.select({ id: orders.id, status: orders.status }).from(orders).where(and(
         eq(orders.sellerId, ctx.user.id),
         inArray(orders.id, input.orderIds),
       ));
       if (owned.length !== input.orderIds.length) {
         throw new TRPCError({ code: "FORBIDDEN", message: "You can only change your own fulfillment queue." });
       }
+      if (input.action === "archive") assertOrdersCanBeArchived(owned);
       for (const order of owned) {
         await upsertPerUserThreadState({
           userId: ctx.user.id,
@@ -764,22 +760,16 @@ export const orderArchiveProcedures = {
 
 export const quotationArchiveProcedures = {
   buyerMine: protectedProcedure
-    .input(z.object({ archived: z.boolean().optional(), deleted: z.boolean().optional() }).optional())
+    .input(z.object({ archived: z.boolean().optional() }).optional())
     .query(({ ctx, input }) => {
       requireOperationalRole(ctx.user, ["buyer", "seller"]);
-      return getBuyerQuotations(ctx.user.id, {
-        archived: input?.archived ?? false,
-        deleted: input?.deleted ?? false,
-      });
+      return getBuyerQuotations(ctx.user.id, { archived: input?.archived ?? false });
     }),
   sellerMine: protectedProcedure
-    .input(z.object({ archived: z.boolean().optional(), deleted: z.boolean().optional() }).optional())
+    .input(z.object({ archived: z.boolean().optional() }).optional())
     .query(({ ctx, input }) => {
       requireOperationalRole(ctx.user, ["seller"]);
-      return getSellerQuotations(ctx.user.id, {
-        archived: input?.archived ?? false,
-        deleted: input?.deleted ?? false,
-      });
+      return getSellerQuotations(ctx.user.id, { archived: input?.archived ?? false });
     }),
   counts: protectedProcedure
     .input(z.object({ side: z.enum(["buyer", "seller"]) }))
@@ -790,18 +780,21 @@ export const quotationArchiveProcedures = {
   updateState: protectedProcedure
     .input(z.object({
       quotationIds: z.array(z.number().int().positive()).min(1).max(100),
-      action: z.enum(["archive", "unarchive", "delete", "restore"]),
+      action: z.enum(["archive", "restore"]),
       side: z.enum(["buyer", "seller"]),
     }).strict())
     .mutation(async ({ ctx, input }) => {
       requireOperationalRole(ctx.user, input.side === "buyer" ? ["buyer", "seller"] : ["seller"]);
       const db = await dbOrThrow();
-      const owned = await db.select({ id: quotations.id }).from(quotations).where(and(
+      const owned = await db.select({ id: quotations.id, status: quotations.status }).from(quotations).where(and(
         input.side === "buyer" ? eq(quotations.buyerId, ctx.user.id) : eq(quotations.sellerId, ctx.user.id),
         inArray(quotations.id, input.quotationIds),
       ));
       if (owned.length !== input.quotationIds.length) {
         throw new TRPCError({ code: "FORBIDDEN", message: "You can only change your own quotation requests." });
+      }
+      if (input.side === "seller" && input.action === "archive" && owned.some(row => row.status === "requested")) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Answer or decline a quotation request before archiving it." });
       }
       for (const row of owned) {
         await upsertPerUserThreadState({

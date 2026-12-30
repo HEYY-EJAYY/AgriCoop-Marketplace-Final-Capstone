@@ -98,7 +98,7 @@ test("chat message and notification arrive without a reload", async ({ browser }
     // Only ever touch the quotation this run created (matched by its unique label).
     const quotationId = ((quotes.data ?? []) as any[]).map(r => r.quotation ?? r).find(q => q.buyerNote === LABEL)?.id;
     record("buyer asked for a quotation", req.ok && Boolean(quotationId), req.ok ? "" : req.message);
-    await buyer.goto("/dashboard"); await buyer.waitForLoadState("networkidle").catch(() => {});
+    await buyer.goto("/activity"); await buyer.waitForLoadState("networkidle").catch(() => {});
     reloads = 0;
     const unreadBefore = unreadFromLabel(await bell.getAttribute("aria-label"));
     const respondedAt = Date.now();

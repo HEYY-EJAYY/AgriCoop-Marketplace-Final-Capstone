@@ -96,6 +96,7 @@ import { PROFILE_VERIFICATION_BUCKET, PROFILE_VERIFICATION_CONTENT_TYPES, PROFIL
 import { COOP_ADMIN_APPLICATION_BUCKET } from "../shared/coopAdminApplication";
 import { createProfileVerificationUploadIntent, isProfileVerificationStorageKey, profileVerificationExtension, verifyProfileVerificationUploadIntent } from "./profileVerification";
 import { resolvePublicRegistrationIdentity } from "./authIdentity";
+import { cancelOrderAsParty } from "./orderCancellation";
 import { adminAccountsRouter, officerApplicationsRouter, orderArchiveProcedures, quotationArchiveProcedures, upsertPerUserThreadState } from "./part2Routers";
 import { cartRouter } from "./cart";
 import { accountInactiveMessage, canSoftDeleteTargetUser } from "./userSoftDelete";
@@ -409,6 +410,35 @@ export async function notifyApprovedOfficers(
       relatedEntityType: input.relatedEntityType ?? "order",
     });
   }
+}
+
+/** Cancels a buyer's or seller's own order for everyone, then tells the other party and the officers. */
+async function cancelPartyOrder(input: { orderId: number; reason: string; actorId: number; party: "buyer" | "seller" }) {
+  const db = await dbOrThrow();
+  return db.transaction(async tx => {
+    const { outcome, order, notify } = await cancelOrderAsParty(tx as any, input);
+    if (notify) {
+      const who = input.party === "buyer" ? "buyer" : "seller";
+      const otherPartyId = input.party === "buyer" ? order.sellerId : order.buyerId;
+      const cancelled = outcome === "cancelled";
+      const title = cancelled
+        ? `Order #${order.id} was ${input.party === "buyer" ? "cancelled by the buyer" : "declined by the seller"}`
+        : `Order #${order.id}: cancellation requested`;
+      const content = cancelled
+        ? `Reason: ${input.reason}`
+        : `The ${who} asked to cancel this order. Its payment must be settled by a cooperative officer first. Reason: ${input.reason}`;
+      if (otherPartyId !== null) {
+        await createNotification(tx as any, {
+          userId: otherPartyId, type: "order_status_updated", title, content,
+          link: `/orders/${order.id}`, relatedEntityId: order.id, relatedEntityType: "order",
+        });
+      }
+      await notifyApprovedOfficers(tx as any, {
+        title, content, link: `/orders/${order.id}`, relatedEntityId: order.id,
+      }, order.cooperativeId);
+    }
+    return { success: true as const, outcome };
+  });
 }
 
 export const appRouter = router({
@@ -1188,7 +1218,7 @@ export const appRouter = router({
               type: "profile_verification_submitted",
               title: "Verification submitted",
               content: "Your profile verification is waiting for an administrator's review.",
-              link: "/dashboard",
+              link: "/profile#verification",
               relatedEntityId: submission.id,
               relatedEntityType: "profile_verification_submission",
             });
@@ -1320,7 +1350,7 @@ export const appRouter = router({
             content: input.decision === "approved"
               ? "Your profile verification has been approved."
               : `Your profile verification was rejected. Reason: ${reviewNote}`,
-            link: "/dashboard",
+            link: "/profile#verification",
             relatedEntityId: target.submissionId,
             relatedEntityType: "profile_verification_submission",
           });
@@ -2173,7 +2203,7 @@ export const appRouter = router({
             content: input.status === "accepted"
               ? "A buyer accepted your quotation. They can place the order next."
               : "A buyer declined your quotation.",
-            link: "/dashboard",
+            link: "/dashboard?tab=quotations",
             relatedEntityId: quotation.id,
             relatedEntityType: "quotation",
           });
@@ -2943,6 +2973,29 @@ export const appRouter = router({
           throw error;
         }
         return { success: true };
+      }),
+    decline: protectedProcedure
+      .input(z.object({
+        orderId: z.number().int().positive(),
+        reason: z.string().trim().min(3, "Give a short reason so the buyer understands.").max(600),
+      }).strict())
+      .mutation(({ ctx, input }) => {
+        const actor = requireVerifiedTransactionActor(requireOperationalRole(ctx.user, ["seller"]));
+        return cancelPartyOrder({ ...input, actorId: actor.id, party: "seller" });
+      }),
+    cancelMine: protectedProcedure
+      .input(z.object({
+        orderId: z.number().int().positive(),
+        reason: z.string().trim().max(600).optional(),
+      }).strict())
+      .mutation(({ ctx, input }) => {
+        const actor = requireOperationalRole(ctx.user, ["buyer", "seller"]);
+        return cancelPartyOrder({
+          orderId: input.orderId,
+          reason: input.reason || "Cancelled by the buyer.",
+          actorId: actor.id,
+          party: "buyer",
+        });
       }),
     requestSellerAvailability: protectedProcedure
       .input(z.object({
